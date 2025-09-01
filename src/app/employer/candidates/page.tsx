@@ -84,22 +84,29 @@ const candidates = [
   },
 ];
 
-const hrTitles = [
-    "HR Manager",
-    "HR Business Partner",
-    "Technical Recruiter",
-    "Talent Acquisition Specialist",
-    "HR Generalist",
-    "Recruitment Coordinator",
-    "Learning & Development Specialist",
-    "Compensation & Benefits Analyst"
-]
+const hrRoles = {
+    "HR Generalist": [],
+    "HR Specialist": [
+        "Recruitment / Talent Acquisition",
+        "Learning & Development (L&D)",
+        "Compensation & Benefits",
+        "HR Operations / HRIS",
+        "Employee Relations",
+        "Diversity, Equity & Inclusion (DEI)",
+        "Organizational Development (OD)",
+        "HR Analytics / People Analytics"
+    ],
+    "HR Business Partner (HRBP)": [],
+    "Agency / External Recruiter": []
+}
+
+const allRoles = Object.keys(hrRoles);
 
 
 export default function FindCandidatesPage() {
     const [filteredCandidates, setFilteredCandidates] = React.useState(candidates);
     const [structuredFilters, setStructuredFilters] = React.useState({
-        title: '',
+        role: '',
         specialty: '',
         jobType: '',
         location: ''
@@ -109,22 +116,24 @@ export default function FindCandidatesPage() {
         location: ''
     });
 
+    const [specialtyOptions, setSpecialtyOptions] = React.useState<string[]>([]);
+
 
     const handleStructuredSearch = () => {
-        const { title, specialty, jobType, location } = structuredFilters;
-        const lowercasedSpecialty = specialty.toLowerCase();
+        const { role, specialty, jobType, location } = structuredFilters;
         const lowercasedLocation = location.toLowerCase();
 
         const filtered = candidates.filter(candidate => {
-            const matchesTitle = title ? candidate.title === title : true;
-            const matchesSpecialty = lowercasedSpecialty ? (
-                candidate.headline.toLowerCase().includes(lowercasedSpecialty) ||
-                candidate.skills.some(s => s.toLowerCase().includes(lowercasedSpecialty))
+            // A simple approximation: check if the candidate title contains the role or specialty
+            const matchesRole = role ? candidate.title.toLowerCase().includes(role.split(" ")[0].toLowerCase()) : true;
+            const matchesSpecialty = specialty ? (
+                candidate.title.toLowerCase().includes(specialty.split(" ")[0].toLowerCase()) ||
+                candidate.skills.some(s => s.toLowerCase().includes(specialty.toLowerCase()))
             ) : true;
             const matchesJobType = jobType ? candidate.jobType.includes(jobType) : true;
             const matchesLocation = lowercasedLocation ? candidate.location.toLowerCase().includes(lowercasedLocation) : true;
             
-            return matchesTitle && matchesSpecialty && matchesJobType && matchesLocation;
+            return matchesRole && matchesSpecialty && matchesJobType && matchesLocation;
         });
 
         setFilteredCandidates(filtered);
@@ -139,6 +148,7 @@ export default function FindCandidatesPage() {
             const matchesKeywords = lowercasedKeywords ? (
                 candidate.name.toLowerCase().includes(lowercasedKeywords) ||
                 candidate.headline.toLowerCase().includes(lowercasedKeywords) ||
+                candidate.title.toLowerCase().includes(lowercasedKeywords) ||
                 candidate.skills.some(s => s.toLowerCase().includes(lowercasedKeywords))
             ) : true;
              const matchesLocation = lowercasedLocation ? candidate.location.toLowerCase().includes(lowercasedLocation) : true;
@@ -149,12 +159,19 @@ export default function FindCandidatesPage() {
         setFilteredCandidates(filtered);
     }
     
-    const handleFilterChange = (form: 'structured' | 'advanced', field: string, value: string) => {
-        if (form === 'structured') {
-            setStructuredFilters(prev => ({ ...prev, [field]: value }));
-        } else {
-            setAdvancedFilters(prev => ({ ...prev, [field]: value }));
+    const handleFilterChange = (field: string, value: string) => {
+        const newFilters = { ...structuredFilters, [field]: value };
+
+        if (field === 'role') {
+            const selectedRole = value as keyof typeof hrRoles;
+            const newSpecialtyOptions = hrRoles[selectedRole] || [];
+            setSpecialtyOptions(newSpecialtyOptions);
+            // Reset specialty if the new role doesn't have it
+            if (!newSpecialtyOptions.includes(newFilters.specialty)) {
+                newFilters.specialty = '';
+            }
         }
+        setStructuredFilters(newFilters);
     }
 
 
@@ -177,23 +194,32 @@ export default function FindCandidatesPage() {
                     <TabsContent value="structured" className="space-y-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                             <div className="space-y-2">
-                                <label htmlFor="title" className="text-sm font-medium">Job Title</label>
-                                <Select onValueChange={(value) => handleFilterChange('structured', 'title', value)}>
-                                    <SelectTrigger id="title">
-                                        <SelectValue placeholder="All HR Titles" />
+                                <label htmlFor="role" className="text-sm font-medium">HR Role</label>
+                                <Select onValueChange={(value) => handleFilterChange('role', value)} value={structuredFilters.role}>
+                                    <SelectTrigger id="role">
+                                        <SelectValue placeholder="Select a role" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        {hrTitles.map(title => <SelectItem key={title} value={title}>{title}</SelectItem>)}
+                                        {allRoles.map(role => <SelectItem key={role} value={role}>{role}</SelectItem>)}
                                     </SelectContent>
                                 </Select>
                             </div>
+                           
                             <div className="space-y-2">
-                                <label htmlFor="specialty" className="text-sm font-medium">Specialty / Skill</label>
-                                <Input id="specialty" placeholder="e.g., Tech Recruiting, L&D" value={structuredFilters.specialty} onChange={e => handleFilterChange('structured', 'specialty', e.target.value)} />
+                                <label htmlFor="specialty" className="text-sm font-medium">Specialty</label>
+                                <Select onValueChange={(value) => handleFilterChange('specialty', value)} value={structuredFilters.specialty} disabled={specialtyOptions.length === 0}>
+                                    <SelectTrigger id="specialty">
+                                        <SelectValue placeholder="Select a specialty" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {specialtyOptions.map(spec => <SelectItem key={spec} value={spec}>{spec}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
                             </div>
+
                              <div className="space-y-2">
                                 <label htmlFor="jobType" className="text-sm font-medium">Job Type</label>
-                                <Select onValueChange={(value) => handleFilterChange('structured', 'jobType', value)}>
+                                <Select onValueChange={(value) => handleFilterChange('jobType', value)} value={structuredFilters.jobType}>
                                     <SelectTrigger id="jobType">
                                         <SelectValue placeholder="Any" />
                                     </SelectTrigger>
@@ -206,7 +232,7 @@ export default function FindCandidatesPage() {
                             </div>
                              <div className="space-y-2">
                                 <label htmlFor="location" className="text-sm font-medium">Location</label>
-                                <Input id="location" placeholder="City or 'Remote'" value={structuredFilters.location} onChange={e => handleFilterChange('structured', 'location', e.target.value)} />
+                                <Input id="location" placeholder="City or 'Remote'" value={structuredFilters.location} onChange={e => handleFilterChange('location', e.target.value)} />
                             </div>
                         </div>
                         <Button onClick={handleStructuredSearch}>
@@ -218,11 +244,11 @@ export default function FindCandidatesPage() {
                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                              <div className="space-y-2">
                                 <label htmlFor="keywords" className="text-sm font-medium">Keywords (Boolean)</label>
-                                <Input id="keywords" placeholder='e.g., "recruiter" AND (startup OR "tech industry")' value={advancedFilters.keywords} onChange={e => handleFilterChange('advanced', 'keywords', e.target.value)} />
+                                <Input id="keywords" placeholder='e.g., "recruiter" AND (startup OR "tech industry")' value={advancedFilters.keywords} onChange={e => setAdvancedFilters(prev => ({ ...prev, keywords: e.target.value }))} />
                             </div>
                              <div className="space-y-2">
                                  <label htmlFor="adv-location" className="text-sm font-medium">Location</label>
-                                <Input id="adv-location" placeholder="City, State, or 'Remote'" value={advancedFilters.location} onChange={e => handleFilterChange('advanced', 'location', e.target.value)} />
+                                <Input id="adv-location" placeholder="City, State, or 'Remote'" value={advancedFilters.location} onChange={e => setAdvancedFilters(prev => ({ ...prev, location: e.target.value }))} />
                             </div>
                         </div>
                         <Button onClick={handleAdvancedSearch}>
