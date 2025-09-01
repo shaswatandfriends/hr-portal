@@ -1,4 +1,6 @@
 
+"use client";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PlusCircle, Trash2, Save, Upload } from "lucide-react";
 import { CircularProgress } from "@/components/ui/circular-progress";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 
 // Mock data - in a real app, this would be fetched for the logged-in user
@@ -29,6 +32,12 @@ const profile = {
 
 
 export default function ProfilePage() {
+  const incompleteSections = [];
+  if (!profile.headline) incompleteSections.push("Headline");
+  if (!profile.resumeUrl) incompleteSections.push("Resume");
+  if (profile.workExperience.length === 0) incompleteSections.push("Work Experience");
+  if (profile.education.length === 0) incompleteSections.push("Education");
+  if (profile.skills.length === 0) incompleteSections.push("Skills");
 
   return (
     <div className="space-y-8">
@@ -52,11 +61,30 @@ export default function ProfilePage() {
         <CardContent className="space-y-6">
             <div className="flex items-center gap-6">
                  <div className="relative">
-                  <CircularProgress progress={profile.profileCompletion} size={104} strokeWidth={8} />
-                  <Avatar className="h-24 w-24 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border-4 border-background">
-                      <AvatarImage src={profile.avatarUrl} alt={profile.name} />
-                      <AvatarFallback>{profile.name.substring(0, 2).toUpperCase()}</AvatarFallback>
-                  </Avatar>
+                   <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <div className="cursor-pointer">
+                          <CircularProgress progress={profile.profileCompletion} size={104} strokeWidth={8} />
+                          <Avatar className="h-24 w-24 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border-4 border-background">
+                              <AvatarImage src={profile.avatarUrl} alt={profile.name} />
+                              <AvatarFallback>{profile.name.substring(0, 2).toUpperCase()}</AvatarFallback>
+                          </Avatar>
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p className="font-semibold mb-2">Profile Completion</p>
+                        {incompleteSections.length > 0 ? (
+                          <ul className="list-disc list-inside text-xs">
+                            <li>Complete the following sections:</li>
+                            {incompleteSections.map(section => <li key={section} className="pl-2">{section}</li>)}
+                          </ul>
+                        ) : (
+                          <p className="text-xs">Your profile is complete!</p>
+                        )}
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
                 </div>
                 <div className="grid gap-2 flex-1">
                     <Label htmlFor="profile-picture">Profile Picture</Label>

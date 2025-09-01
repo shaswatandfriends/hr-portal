@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ArrowLeft, Briefcase, Building, Edit, Mail, Phone, Trash2, UserCog, Gem, CircleDollarSign } from "lucide-react";
 import Link from "next/link";
 import { CircularProgress } from "@/components/ui/circular-progress";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 // Mock data - in a real app, you'd fetch this based on the `params.id`
 const employerData = {
@@ -32,6 +33,12 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
   // In a real app, use params.id to fetch data
   const employer = employerData;
 
+  const incompleteSections = [];
+  if (!employer.phone) incompleteSections.push("Phone Number");
+  if (employer.jobs.length === 0) incompleteSections.push("Post a job");
+  if (!employer.logo.startsWith('https')) incompleteSections.push("Company Logo");
+
+
   return (
     <div className="space-y-6">
        <Link href="/admin/dashboard" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
@@ -42,11 +49,30 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
             <div className="relative">
-              <CircularProgress progress={employer.profileCompletion} size={72} strokeWidth={6} />
-              <Avatar className="h-16 w-16 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border">
-                <AvatarImage src={employer.logo} alt={employer.name} />
-                <AvatarFallback>{employer.name.substring(0, 2).toUpperCase()}</AvatarFallback>
-              </Avatar>
+               <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div className="cursor-pointer">
+                      <CircularProgress progress={employer.profileCompletion} size={72} strokeWidth={6} />
+                      <Avatar className="h-16 w-16 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border">
+                        <AvatarImage src={employer.logo} alt={employer.name} />
+                        <AvatarFallback>{employer.name.substring(0, 2).toUpperCase()}</AvatarFallback>
+                      </Avatar>
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p className="font-semibold mb-2">Profile Completion</p>
+                    {incompleteSections.length > 0 ? (
+                      <ul className="list-disc list-inside text-xs">
+                        <li>Complete your profile for better visibility:</li>
+                        {incompleteSections.map(section => <li key={section} className="pl-2">{section}</li>)}
+                      </ul>
+                    ) : (
+                       <p className="text-xs">Profile is complete!</p>
+                    )}
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             </div>
           <div>
             <div className="flex items-center gap-2">

@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ArrowLeft, Edit, FileText, Mail, Phone, Trash2, UserCog, CheckCircle2, XCircle, Linkedin, BadgeCheck, Send } from "lucide-react";
 import Link from "next/link";
 import { CircularProgress } from "@/components/ui/circular-progress";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 
 // Mock data - in a real app, you'd fetch this based on the `params.id`
@@ -44,6 +45,12 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
     return "outline";
   }
 
+  const incompleteSections = [];
+  if (!candidate.headline) incompleteSections.push("Headline");
+  if (!candidate.resumeUrl) incompleteSections.push("Resume");
+  if (candidate.verification.references.some(ref => ref.status === 'Pending')) incompleteSections.push("Reference verification");
+
+
   return (
     <div className="space-y-6">
        <Link href="/admin/dashboard" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
@@ -54,11 +61,30 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
            <div className="relative">
-              <CircularProgress progress={candidate.profileCompletion} size={72} strokeWidth={6} />
-              <Avatar className="h-16 w-16 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border">
-                <AvatarImage src={candidate.avatarUrl} alt={candidate.name} />
-                <AvatarFallback>{candidate.name.substring(0, 2).toUpperCase()}</AvatarFallback>
-              </Avatar>
+             <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div className="cursor-pointer">
+                      <CircularProgress progress={candidate.profileCompletion} size={72} strokeWidth={6} />
+                       <Avatar className="h-16 w-16 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border">
+                        <AvatarImage src={candidate.avatarUrl} alt={candidate.name} />
+                        <AvatarFallback>{candidate.name.substring(0, 2).toUpperCase()}</AvatarFallback>
+                      </Avatar>
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p className="font-semibold mb-2">Profile Completion</p>
+                    {incompleteSections.length > 0 ? (
+                      <ul className="list-disc list-inside text-xs">
+                        <li>Complete your profile for better visibility:</li>
+                        {incompleteSections.map(section => <li key={section} className="pl-2">{section}</li>)}
+                      </ul>
+                    ) : (
+                       <p className="text-xs">Profile is complete!</p>
+                    )}
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             </div>
           <div>
             <div className="flex items-center gap-2">
