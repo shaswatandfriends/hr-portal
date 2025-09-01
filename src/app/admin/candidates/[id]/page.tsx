@@ -3,7 +3,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Edit, FileText, Mail, Phone, Trash2, UserCog, CheckCircle2, XCircle } from "lucide-react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ArrowLeft, Edit, FileText, Mail, Phone, Trash2, UserCog, CheckCircle2, XCircle, Linkedin, BadgeCheck, Send } from "lucide-react";
 import Link from "next/link";
 
 // Mock data - in a real app, you'd fetch this based on the `params.id`
@@ -16,13 +17,29 @@ const candidateData = {
   status: "Verified",
   memberSince: "2024-02-18",
   headline: "Experienced HR Professional with 5+ years in talent acquisition and employee relations.",
-  resumeUrl: "/resume-placeholder.pdf"
+  resumeUrl: "/resume-placeholder.pdf",
+  verification: {
+    level: "Level 1: Basic Verified",
+    badge: "✅ Basic Verified",
+    linkedIn: "https://www.linkedin.com/in/anjalisharma-hr",
+    idUploaded: true,
+    references: [
+      { id: 1, name: "Ravi Kumar", company: "Innovate Inc.", email: "ravi.k@innovate.com", status: "Pending"},
+      { id: 2, name: "Sunita Reddy", company: "Tech Solutions", email: "sunita.r@techsolutions.com", status: "Pending"},
+    ]
+  }
 };
 
 
 export default function CandidateDetailsPage({ params }: { params: { id: string } }) {
   // In a real app, use params.id to fetch data
   const candidate = candidateData;
+
+  const getVerificationBadgeVariant = (level: string) => {
+    if (level.includes("Reference Verified")) return "default";
+    if (level.includes("Basic Verified")) return "secondary";
+    return "outline";
+  }
 
   return (
     <div className="space-y-6">
@@ -40,8 +57,8 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-3xl font-bold tracking-tight font-heading">{candidate.name}</h1>
-              <Badge variant={candidate.status === "Verified" ? "secondary" : "outline"}>
-                {candidate.status}
+               <Badge variant={getVerificationBadgeVariant(candidate.verification.level)}>
+                {candidate.verification.badge}
               </Badge>
             </div>
             <p className="text-muted-foreground">Candidate ID: {candidate.id}</p>
@@ -85,6 +102,90 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
             </div>
         </CardContent>
       </Card>
+      
+      <div className="grid lg:grid-cols-2 gap-6">
+        <Card>
+            <CardHeader>
+              <CardTitle>Level 1: Basic Verification</CardTitle>
+              <CardDescription>Verify LinkedIn profile and uploaded government ID.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between rounded-md border p-4">
+                <div className="flex items-center gap-3">
+                  <Linkedin className="h-6 w-6 text-blue-600" />
+                  <div className="flex flex-col">
+                    <span className="font-semibold">LinkedIn Profile</span>
+                    <Link href={candidate.verification.linkedIn} target="_blank" className="text-sm text-primary hover:underline">
+                      {candidate.verification.linkedIn}
+                    </Link>
+                  </div>
+                </div>
+                <Button size="sm" variant="outline">View</Button>
+              </div>
+
+               <div className="flex items-center justify-between rounded-md border p-4">
+                <div className="flex items-center gap-3">
+                  <FileText className="h-6 w-6 text-muted-foreground" />
+                  <div>
+                    <span className="font-semibold">Government ID</span>
+                    <p className="text-sm text-muted-foreground">{candidate.verification.idUploaded ? "Document uploaded" : "Not uploaded"}</p>
+                  </div>
+                </div>
+                <Button size="sm" variant="outline" disabled={!candidate.verification.idUploaded}>View</Button>
+              </div>
+            </CardContent>
+             <CardHeader>
+               <Button>
+                  <BadgeCheck className="mr-2 h-4 w-4" />
+                  Approve Basic Verification
+                </Button>
+            </CardHeader>
+        </Card>
+
+        <Card>
+            <CardHeader>
+              <CardTitle>Level 2: Reference Verification</CardTitle>
+              <CardDescription>Contact and verify professional references.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Reference</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Action</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {candidate.verification.references.map(ref => (
+                    <TableRow key={ref.id}>
+                      <TableCell>
+                        <div className="font-medium">{ref.name}</div>
+                        <div className="text-xs text-muted-foreground">{ref.email}</div>
+                      </TableCell>
+                       <TableCell>
+                        <Badge variant={ref.status === "Verified" ? "secondary" : "outline"}>
+                          {ref.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                         <Button variant="ghost" size="icon">
+                            <Send className="h-4 w-4" />
+                         </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+             <CardHeader>
+               <Button disabled={candidate.verification.level.includes("Reference Verified")}>
+                  <BadgeCheck className="mr-2 h-4 w-4" />
+                  Approve Reference Verification
+                </Button>
+            </CardHeader>
+        </Card>
+      </div>
 
       <Card>
           <CardHeader>
@@ -94,7 +195,7 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
           <CardContent className="flex flex-wrap gap-2">
             <Button>
               <CheckCircle2 className="mr-2 h-4 w-4" />
-              Verify Profile
+              Mark as 'Verified'
             </Button>
             <Button variant="secondary">
               <XCircle className="mr-2 h-4 w-4" />
