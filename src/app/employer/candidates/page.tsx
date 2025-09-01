@@ -129,7 +129,7 @@ const hrRoles = {
         "Engineering",
         "Finance & Accounting",
     ],
-     "Austrian Recruiter": [
+    "Austrian Recruiter": [
         "Healthcare Nursing",
         "Healthcare Nursing + Allied",
         "Healthcare Allied",
@@ -459,5 +459,3 @@ export default function FindCandidatesPage() {
     </div>
   )
 }
-
-    
