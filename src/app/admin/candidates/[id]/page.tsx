@@ -29,7 +29,8 @@ const candidateData = {
     idUploaded: true,
     references: [
       { id: 1, name: "Ravi Kumar", company: "Innovate Inc.", email: "ravi.k@innovate.com", status: "Pending"},
-      { id: 2, name: "Sunita Reddy", company: "Tech Solutions", email: "sunita.r@techsolutions.com", status: "Pending"},
+      { id: 2, name: "Sunita Reddy", company: "Tech Solutions", email: "sunita.r@techsolutions.com", status: "Verified"},
+      { id: 3, name: "Amit Singh", company: "Data Corp", email: "amit.s@datacorp.com", status: "Not Verified"},
     ]
   }
 };
@@ -44,6 +45,29 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
     if (level.includes("Basic Verified")) return "secondary";
     return "outline";
   }
+
+  const getReferenceActionVariant = (status: string) => {
+    switch (status) {
+      case "Verified":
+        return "secondary";
+      case "Not Verified":
+        return "destructive";
+      default:
+        return "outline";
+    }
+  };
+
+  const getReferenceActionText = (status: string) => {
+    switch (status) {
+      case "Verified":
+        return "Verified";
+      case "Not Verified":
+        return "Not Verified";
+      default:
+        return "Action Waiting";
+    }
+  };
+
 
   const incompleteSections = [];
   if (!candidate.headline) incompleteSections.push("Add a professional headline to stand out.");
@@ -222,30 +246,13 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                         <TooltipProvider>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                               <Button variant="ghost" size="icon">
-                                  <Send className="h-4 w-4" />
-                               </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <p>Send Reminder</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
-                         <TooltipProvider>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                               <Button variant="ghost" size="icon">
-                                  <Check className="h-4 w-4" />
-                               </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <p>Mark as Verified</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
+                        <Button
+                          variant={getReferenceActionVariant(ref.status)}
+                          size="sm"
+                          disabled={ref.status === 'Verified' || ref.status === 'Not Verified'}
+                        >
+                          {getReferenceActionText(ref.status)}
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}
