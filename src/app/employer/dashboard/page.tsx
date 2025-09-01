@@ -1,14 +1,36 @@
+
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, Gem, PlusCircle } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Briefcase, Gem, PlusCircle, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+
+
+const jobPostings = [
+    {
+        title: "Senior React Developer",
+        applicants: 45,
+        status: "Active",
+    },
+    {
+        title: "Lead DevOps Engineer",
+        applicants: 22,
+        status: "Active",
+    },
+    {
+        title: "UX/UI Designer",
+        applicants: 67,
+        status: "Closed",
+    },
+];
 
 export default function EmployerDashboardPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Employer Dashboard</h1>
+          <h1 className="text-3xl font-bold tracking-tight font-heading">Employer Dashboard</h1>
           <p className="text-muted-foreground">Welcome back, TechCorp!</p>
         </div>
         <div className="flex items-center gap-4">
@@ -34,9 +56,9 @@ export default function EmployerDashboardPage() {
             <Briefcase className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">1</div>
+            <div className="text-2xl font-bold">2</div>
             <p className="text-xs text-muted-foreground">
-              (Free Plan Limit: 2)
+              (Growth Plan Limit: 20)
             </p>
           </CardContent>
         </Card>
@@ -48,7 +70,7 @@ export default function EmployerDashboardPage() {
             <Briefcase className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">72</div>
+            <div className="text-2xl font-bold">134</div>
             <p className="text-xs text-muted-foreground">
               Across all active jobs
             </p>
@@ -60,9 +82,9 @@ export default function EmployerDashboardPage() {
             <Gem className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">Free</div>
+            <div className="text-2xl font-bold">Growth</div>
             <p className="text-xs text-muted-foreground">
-               Upgrade for more features
+               Next renewal on Dec 15, 2024
             </p>
           </CardContent>
         </Card>
@@ -70,14 +92,46 @@ export default function EmployerDashboardPage() {
       
       <Card>
         <CardHeader>
-          <CardTitle>Recent Job Postings</CardTitle>
+            <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle>Recent Job Postings</CardTitle>
+                  <CardDescription>An overview of your current and past job listings.</CardDescription>
+                </div>
+                 <Button variant="outline" size="sm">
+                    View All Jobs
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                 </Button>
+             </div>
         </CardHeader>
         <CardContent>
-          {/* Placeholder for recent jobs table */}
-           <div className="text-center py-10 border-dashed border-2 rounded-lg">
-            <p>You haven't posted any jobs yet.</p>
-            <Button size="sm" className="mt-4">Post Your First Job</Button>
-          </div>
+           <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Job Title</TableHead>
+                <TableHead>Applicants</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {jobPostings.map((job) => (
+                <TableRow key={job.title}>
+                  <TableCell className="font-medium">{job.title}</TableCell>
+                  <TableCell>{job.applicants}</TableCell>
+                  <TableCell>
+                    <Badge variant={job.status === "Active" ? "secondary" : "outline"}>
+                      {job.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="outline" size="sm">
+                        View Applicants
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
     </div>

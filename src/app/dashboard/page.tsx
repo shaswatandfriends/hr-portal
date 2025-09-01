@@ -9,13 +9,46 @@ import {
 } from "@/components/ui/card";
 import { ArrowRight, Briefcase, CheckCircle2, FileText, Linkedin } from "lucide-react";
 import Link from "next/link";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+
+const recentApplications = [
+    {
+        jobTitle: "Senior HR Business Partner",
+        company: "Innovate Inc.",
+        status: "Under Review",
+    },
+    {
+        jobTitle: "Talent Acquisition Specialist",
+        company: "Tech Mahindra",
+        status: "Shortlisted",
+    },
+    {
+        jobTitle: "HR Manager",
+        company: "Wipro",
+        status: "Interview Scheduled",
+    },
+];
+
+const getStatusVariant = (status: string) => {
+  switch (status) {
+    case "Interview Scheduled":
+    case "Shortlisted":
+      return "secondary";
+    case "Not Selected":
+      return "destructive";
+    default:
+      return "outline";
+  }
+};
+
 
 export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+          <h1 className="text-3xl font-bold tracking-tight font-heading">Dashboard</h1>
           <p className="text-muted-foreground">Welcome back, Anjali!</p>
         </div>
       </div>
@@ -77,16 +110,44 @@ export default function DashboardPage() {
       </div>
       <Card>
         <CardHeader>
-          <CardTitle>Recent Applications</CardTitle>
-          <CardDescription>
-            Latest status on your job applications.
-          </CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Recent Applications</CardTitle>
+              <CardDescription>
+                Latest status on your job applications.
+              </CardDescription>
+            </div>
+             <Button variant="outline" size="sm" asChild>
+                <Link href="/dashboard/applications">
+                  View All
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+          </div>
         </CardHeader>
         <CardContent>
-          {/* Placeholder for a table or list of recent applications */}
-          <div className="text-center py-10 border-dashed border-2 rounded-lg">
-            <p>You haven't applied to any jobs yet.</p>
-          </div>
+          <Table>
+              <TableHeader>
+                  <TableRow>
+                      <TableHead>Job Title</TableHead>
+                      <TableHead>Company</TableHead>
+                      <TableHead>Status</TableHead>
+                  </TableRow>
+              </TableHeader>
+              <TableBody>
+                  {recentApplications.map((app, index) => (
+                      <TableRow key={index}>
+                          <TableCell className="font-medium">{app.jobTitle}</TableCell>
+                          <TableCell>{app.company}</TableCell>
+                          <TableCell>
+                              <Badge variant={getStatusVariant(app.status)}>
+                                  {app.status}
+                              </Badge>
+                          </TableCell>
+                      </TableRow>
+                  ))}
+              </TableBody>
+          </Table>
         </CardContent>
       </Card>
     </div>

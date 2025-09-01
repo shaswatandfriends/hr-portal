@@ -225,6 +225,18 @@ const AdminNav = () => {
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
+           <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname === '/admin/pricing'}
+              tooltip="Pricing"
+            >
+              <Link href="/admin/pricing">
+                <CreditCard />
+                <span>Pricing</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         </SidebarMenu>
       </SidebarContent>
        <SidebarFooter>
