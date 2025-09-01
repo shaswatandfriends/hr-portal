@@ -57,10 +57,10 @@ const JobSeekerNav = () => {
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              isActive={pathname.startsWith('/jobs')}
+              isActive={pathname.startsWith('/dashboard/applications')}
               tooltip="Jobs"
             >
-              <Link href="#">
+              <Link href="/dashboard/applications">
                 <Briefcase />
                 <span>My Applications</span>
               </Link>
