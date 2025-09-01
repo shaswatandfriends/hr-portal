@@ -48,26 +48,6 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
               <Link href="/admin/dashboard"><LayoutDashboard /><span>Dashboard</span></Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/jobs')} tooltip="Jobs">
-              <Link href="/admin/jobs"><Briefcase /><span>Job Management</span></Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/users')} tooltip="Users">
-              <Link href="/admin/users"><Users /><span>User Management</span></Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/reports')} tooltip="Reports">
-              <Link href="/admin/reports"><FileText /><span>Reports</span></Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-           <SidebarMenuItem>
-            <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/monetization')} tooltip="Monetization">
-              <Link href="/admin/monetization"><DollarSign /><span>Monetization</span></Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
         </SidebarMenu>
       );
     }
