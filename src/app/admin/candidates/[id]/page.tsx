@@ -91,9 +91,11 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline">
-            <Edit className="mr-2 h-4 w-4" />
-            Edit Profile
+          <Button variant="outline" asChild>
+            <Link href="/dashboard/profile">
+                <Edit className="mr-2 h-4 w-4" />
+                Edit Profile
+            </Link>
           </Button>
            <Button variant="destructive">
             <Trash2 className="mr-2 h-4 w-4" />
