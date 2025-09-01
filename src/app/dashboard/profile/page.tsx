@@ -1,6 +1,7 @@
 
 "use client";
 
+import * as React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,7 +13,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 
 
 // Mock data - in a real app, this would be fetched for the logged-in user
-const profile = {
+const initialProfile = {
   name: "Anjali Sharma",
   email: "anjali.sharma@example.com",
   phone: "+91 99887 76655",
@@ -32,12 +33,32 @@ const profile = {
 
 
 export default function ProfilePage() {
+  const [profile, setProfile] = React.useState(initialProfile);
+  const [newSkill, setNewSkill] = React.useState("");
+
   const incompleteSections = [];
   if (!profile.headline) incompleteSections.push("Headline");
   if (!profile.resumeUrl) incompleteSections.push("Resume");
   if (profile.workExperience.length === 0) incompleteSections.push("Work Experience");
   if (profile.education.length === 0) incompleteSections.push("Education");
   if (profile.skills.length === 0) incompleteSections.push("Skills");
+
+  const handleAddSkill = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && newSkill.trim() !== "") {
+        if (!profile.skills.includes(newSkill.trim())) {
+            setProfile(prev => ({...prev, skills: [...prev.skills, newSkill.trim()]}));
+        }
+        setNewSkill("");
+        e.preventDefault();
+    }
+  }
+
+  const handleRemoveSkill = (skillToRemove: string) => {
+      setProfile(prev => ({
+          ...prev,
+          skills: prev.skills.filter(skill => skill !== skillToRemove)
+      }));
+  }
 
   return (
     <div className="space-y-8">
@@ -202,14 +223,25 @@ export default function ProfilePage() {
         <CardContent>
            <div className="space-y-2">
                 <Label htmlFor="skills">Add Skills</Label>
-                <Input id="skills" placeholder="e.g., Talent Sourcing, HR Analytics" />
+                <Input 
+                    id="skills" 
+                    placeholder="e.g., Talent Sourcing, HR Analytics" 
+                    value={newSkill}
+                    onChange={(e) => setNewSkill(e.target.value)}
+                    onKeyDown={handleAddSkill}
+                />
                 <p className="text-xs text-muted-foreground">Press Enter to add a skill.</p>
             </div>
             <div className="flex flex-wrap gap-2 pt-4">
                 {profile.skills.map(skill => (
                     <div key={skill} className="flex items-center gap-1 bg-secondary text-secondary-foreground rounded-full px-3 py-1 text-sm">
                         <span>{skill}</span>
-                        <Button variant="ghost" size="icon" className="h-5 w-5 rounded-full">
+                        <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-5 w-5 rounded-full"
+                            onClick={() => handleRemoveSkill(skill)}
+                        >
                             <Trash2 className="h-3 w-3" />
                         </Button>
                     </div>
