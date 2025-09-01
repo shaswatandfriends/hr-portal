@@ -87,6 +87,9 @@ const candidates = [
   },
 ];
 
+const topTalent = candidates.filter(c => c.verified);
+
+
 const hrRoles = {
     "HR Generalist": [],
     "HR Specialist": [
@@ -203,7 +206,7 @@ const locations = [
 
 
 export default function FindCandidatesPage() {
-    const [filteredCandidates, setFilteredCandidates] = React.useState(candidates);
+    const [filteredCandidates, setFilteredCandidates] = React.useState(topTalent);
     const [structuredFilters, setStructuredFilters] = React.useState({
         role: '',
         specialty: '',
