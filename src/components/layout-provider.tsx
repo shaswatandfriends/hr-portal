@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -16,96 +15,116 @@ import {
 import {
   Briefcase,
   Home,
-  MessageSquare,
-  User,
   Settings,
-  Search,
+  User,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { UserNav } from './user-nav';
 import { Button } from './ui/button';
 
-export function LayoutProvider({ children }: { children: React.ReactNode }) {
+const JobSeekerNav = () => {
   const pathname = usePathname();
-
   return (
-    <SidebarProvider>
-      <Sidebar>
-        <SidebarHeader>
-          <Link href="/" className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10">
-              <Briefcase className="h-6 w-6" />
-            </Button>
-            <h1 className="text-xl font-semibold text-sidebar-foreground">HR Jobs</h1>
-          </Link>
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname === '/'}
-                tooltip="Dashboard"
-              >
-                <Link href="/">
-                  <Home />
-                  <span>Dashboard</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname.startsWith('/jobs')}
-                tooltip="Jobs"
-              >
-                <Link href="#">
-                  <Briefcase />
-                  <span>Job Postings</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname.startsWith('/candidates')}
-                tooltip="Candidates"
-              >
-                <Link href="#">
-                  <Search />
-                  <span>Find Candidates</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname.startsWith('/messages')}
-                tooltip="Messages"
-              >
-                <Link href="#">
-                  <MessageSquare />
-                  <span>Messages</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarContent>
-        <SidebarFooter>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname.startsWith('/profile')}
-                tooltip="Profile"
-              >
-                <Link href="#">
-                  <User />
-                  <span>Profile</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+    <>
+      <SidebarHeader>
+        <Link href="/" className="flex items-center gap-2">
+          <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10">
+            <Briefcase className="h-6 w-6" />
+          </Button>
+          <h1 className="text-xl font-semibold">HR Jobs</h1>
+        </Link>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname === '/dashboard'}
+              tooltip="Dashboard"
+            >
+              <Link href="/dashboard">
+                <Home />
+                <span>Dashboard</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname.startsWith('/jobs')}
+              tooltip="Jobs"
+            >
+              <Link href="#">
+                <Briefcase />
+                <span>My Applications</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarContent>
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname.startsWith('/profile')}
+              tooltip="Profile"
+            >
+              <Link href="#">
+                <User />
+                <span>Profile</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname.startsWith('/settings')}
+              tooltip="Settings"
+            >
+              <Link href="#">
+                <Settings />
+                <span>Settings</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </>
+  );
+}
+
+const AdminNav = () => {
+  const pathname = usePathname();
+  return (
+    <>
+      <SidebarHeader>
+        <Link href="/admin/dashboard" className="flex items-center gap-2">
+          <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10">
+            <Briefcase className="h-6 w-6" />
+          </Button>
+          <h1 className="text-xl font-semibold">HR Jobs Admin</h1>
+        </Link>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname === '/admin/dashboard'}
+              tooltip="Dashboard"
+            >
+              <Link href="/admin/dashboard">
+                <Home />
+                <span>Dashboard</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarContent>
+       <SidebarFooter>
+        <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
                 asChild
@@ -119,7 +138,28 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
-        </SidebarFooter>
+      </SidebarFooter>
+    </>
+  );
+}
+
+
+export function LayoutProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const isAdmin = pathname.startsWith('/admin');
+
+  if (['/login', '/admin/login'].includes(pathname)) {
+    return <>{children}</>;
+  }
+
+  if (pathname === '/') {
+    return <>{children}</>;
+  }
+
+  return (
+    <SidebarProvider>
+      <Sidebar>
+        {isAdmin ? <AdminNav /> : <JobSeekerNav />}
       </Sidebar>
       <SidebarInset>
         <header className="flex h-16 items-center justify-between border-b bg-card px-4 lg:px-6">
@@ -135,4 +175,3 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
     </SidebarProvider>
   );
 }
-
