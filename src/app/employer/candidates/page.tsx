@@ -11,6 +11,9 @@ import Link from "next/link";
 import * as React from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { cn } from "@/lib/utils";
 
 
 // Mock data
@@ -102,6 +105,60 @@ const hrRoles = {
 
 const allRoles = Object.keys(hrRoles);
 
+const locations = [
+    { value: "Mumbai, MH", label: "Mumbai, MH" },
+    { value: "Delhi, DL", label: "Delhi, DL" },
+    { value: "Bengaluru, KA", label: "Bengaluru, KA" },
+    { value: "Hyderabad, TS", label: "Hyderabad, TS" },
+    { value: "Ahmedabad, GJ", label: "Ahmedabad, GJ" },
+    { value: "Chennai, TN", label: "Chennai, TN" },
+    { value: "Kolkata, WB", label: "Kolkata, WB" },
+    { value: "Surat, GJ", label: "Surat, GJ" },
+    { value: "Pune, MH", label: "Pune, MH" },
+    { value: "Jaipur, RJ", label: "Jaipur, RJ" },
+    { value: "Lucknow, UP", label: "Lucknow, UP" },
+    { value: "Kanpur, UP", label: "Kanpur, UP" },
+    { value: "Nagpur, MH", label: "Nagpur, MH" },
+    { value: "Indore, MP", label: "Indore, MP" },
+    { value: "Thane, MH", label: "Thane, MH" },
+    { value: "Bhopal, MP", label: "Bhopal, MP" },
+    { value: "Visakhapatnam, AP", label: "Visakhapatnam, AP" },
+    { value: "Pimpri-Chinchwad, MH", label: "Pimpri-Chinchwad, MH" },
+    { value: "Patna, BR", label: "Patna, BR" },
+    { value: "Vadodara, GJ", label: "Vadodara, GJ" },
+    { value: "Ghaziabad, UP", label: "Ghaziabad, UP" },
+    { value: "Ludhiana, PB", label: "Ludhiana, PB" },
+    { value: "Agra, UP", label: "Agra, UP" },
+    { value: "Nashik, MH", label: "Nashik, MH" },
+    { value: "Faridabad, HR", label: "Faridabad, HR" },
+    { value: "Meerut, UP", label: "Meerut, UP" },
+    { value: "Rajkot, GJ", label: "Rajkot, GJ" },
+    { value: "Kalyan-Dombivali, MH", label: "Kalyan-Dombivali, MH" },
+    { value: "Vasai-Virar, MH", label: "Vasai-Virar, MH" },
+    { value: "Varanasi, UP", label: "Varanasi, UP" },
+    { value: "Srinagar, JK", label: "Srinagar, JK" },
+    { value: "Aurangabad, MH", label: "Aurangabad, MH" },
+    { value: "Dhanbad, JH", label: "Dhanbad, JH" },
+    { value: "Amritsar, PB", label: "Amritsar, PB" },
+    { value: "Navi Mumbai, MH", label: "Navi Mumbai, MH" },
+    { value: "Allahabad, UP", label: "Allahabad, UP" },
+    { value: "Ranchi, JH", label: "Ranchi, JH" },
+    { value: "Howrah, WB", label: "Howrah, WB" },
+    { value: "Coimbatore, TN", label: "Coimbatore, TN" },
+    { value: "Jabalpur, MP", label: "Jabalpur, MP" },
+    { value: "Gwalior, MP", label: "Gwalior, MP" },
+    { value: "Vijayawada, AP", label: "Vijayawada, AP" },
+    { value: "Jodhpur, RJ", label: "Jodhpur, RJ" },
+    { value: "Madurai, TN", label: "Madurai, TN" },
+    { value: "Raipur, CG", label: "Raipur, CG" },
+    { value: "Kota, RJ", label: "Kota, RJ" },
+    { value: "Guwahati, AS", label: "Guwahati, AS" },
+    { value: "Chandigarh, CH", label: "Chandigarh, CH" },
+    { value: "Noida, UP", label: "Noida, UP" },
+    { value: "Gurugram, HR", label: "Gurugram, HR" },
+    { value: "Remote", label: "Remote" },
+];
+
 
 export default function FindCandidatesPage() {
     const [filteredCandidates, setFilteredCandidates] = React.useState(candidates);
@@ -117,6 +174,7 @@ export default function FindCandidatesPage() {
     });
 
     const [specialtyOptions, setSpecialtyOptions] = React.useState<string[]>([]);
+    const [locationsPopoverOpen, setLocationsPopoverOpen] = React.useState(false);
 
 
     const handleStructuredSearch = () => {
@@ -232,7 +290,49 @@ export default function FindCandidatesPage() {
                             </div>
                              <div className="space-y-2">
                                 <label htmlFor="location" className="text-sm font-medium">Location</label>
-                                <Input id="location" placeholder="City or 'Remote'" value={structuredFilters.location} onChange={e => handleFilterChange('location', e.target.value)} />
+                                 <Popover open={locationsPopoverOpen} onOpenChange={setLocationsPopoverOpen}>
+                                    <PopoverTrigger asChild>
+                                        <Button
+                                            variant="outline"
+                                            role="combobox"
+                                            aria-expanded={locationsPopoverOpen}
+                                            className="w-full justify-between font-normal"
+                                        >
+                                            {structuredFilters.location ? 
+                                                locations.find(l => l.value.toLowerCase() === structuredFilters.location.toLowerCase())?.label : 
+                                                "City or 'Remote'"}
+                                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                        </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                        <Command>
+                                            <CommandInput placeholder="Search location..." />
+                                            <CommandList>
+                                                <CommandEmpty>No location found.</CommandEmpty>
+                                                <CommandGroup>
+                                                    {locations.map((location) => (
+                                                        <CommandItem
+                                                            key={location.value}
+                                                            value={location.value}
+                                                            onSelect={(currentValue) => {
+                                                                handleFilterChange('location', currentValue === structuredFilters.location ? "" : currentValue)
+                                                                setLocationsPopoverOpen(false)
+                                                            }}
+                                                        >
+                                                            <Check
+                                                                className={cn(
+                                                                    "mr-2 h-4 w-4",
+                                                                    structuredFilters.location.toLowerCase() === location.value.toLowerCase() ? "opacity-100" : "opacity-0"
+                                                                )}
+                                                            />
+                                                            {location.label}
+                                                        </CommandItem>
+                                                    ))}
+                                                </CommandGroup>
+                                            </CommandList>
+                                        </Command>
+                                    </PopoverContent>
+                                </Popover>
                             </div>
                         </div>
                         <Button onClick={handleStructuredSearch}>
