@@ -88,7 +88,7 @@ export default function LandingPage() {
           <div className="container px-4 md:px-6 space-y-10 xl:space-y-16">
             <div className="grid max-w-[800px] mx-auto gap-4 px-4 sm:px-6 md:px-10 md:grid-cols-1 md:gap-16">
               <div>
-                <h1 className="lg:leading-tighter text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl xl:text-[3.4rem] 2xl:text-[3.75rem]">
+                <h1 className="lg:leading-tighter text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl xl:text-[3.4rem] 2xl:text-[3.75rem] font-heading">
                   India’s #1 Niche Platform for HR Professionals
                 </h1>
                 <p className="mx-auto max-w-[700px] text-muted-foreground md:text-xl mt-4">
@@ -116,7 +116,7 @@ export default function LandingPage() {
             <div className="flex flex-col justify-center space-y-4">
               <div className="space-y-2 text-center">
                 <div className="inline-block rounded-lg bg-secondary px-3 py-1 text-sm">Key Features</div>
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">Why Choose HR Jobs?</h2>
+                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-heading">Why Choose HR Jobs?</h2>
                 <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed mx-auto">
                   We're more than just a job board. We're a career platform built specifically for HR professionals in India.
                 </p>
@@ -127,7 +127,7 @@ export default function LandingPage() {
                     <div className="flex justify-center items-center mb-4">
                       {feature.icon}
                     </div>
-                    <h3 className="text-lg font-bold">{feature.title}</h3>
+                    <h3 className="text-lg font-bold font-heading">{feature.title}</h3>
                     <p className="text-sm text-muted-foreground">{feature.description}</p>
                   </div>
                 ))}
@@ -138,14 +138,14 @@ export default function LandingPage() {
 
         <section id="jobs" className="w-full py-12 md:py-24 lg:py-32 bg-secondary">
           <div className="container px-4 md:px-6">
-            <h2 className="text-3xl font-bold tracking-tighter text-center mb-8">Featured HR Openings</h2>
+            <h2 className="text-3xl font-bold tracking-tighter text-center mb-8 font-heading">Featured HR Openings</h2>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {jobs.map((job, index) => (
                 <Card key={index} className="flex flex-col">
                   <CardHeader>
                     <div className="flex items-start">
                       <div className="flex-grow">
-                        <CardTitle>{job.title}</CardTitle>
+                        <CardTitle className="font-heading">{job.title}</CardTitle>
                         <p className="text-sm text-muted-foreground pt-1">{job.company}</p>
                       </div>
                       {/* You would need to create these logo files or use a placeholder service */}
@@ -174,7 +174,7 @@ export default function LandingPage() {
         <section className="w-full py-12 md:py-24 lg:py-32">
           <div className="container grid items-center justify-center gap-4 px-4 text-center md:px-6">
             <div className="space-y-3">
-              <h2 className="text-3xl font-bold tracking-tighter md:text-4xl/tight">
+              <h2 className="text-3xl font-bold tracking-tighter md:text-4xl/tight font-heading">
                 Ready to find your dream HR job?
               </h2>
               <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
