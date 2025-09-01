@@ -19,6 +19,10 @@ import {
   User,
   Settings,
   Search,
+  LayoutDashboard,
+  Users,
+  FileText,
+  DollarSign
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -32,7 +36,128 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
   }
 
-  const isEmployerRoute = pathname.startsWith('/jobs') || pathname.startsWith('/candidates') || pathname.startsWith('/settings') || pathname.startsWith('/messages');
+  const isAdminRoute = pathname.startsWith('/admin');
+  const isEmployerRoute = !isAdminRoute && (pathname.startsWith('/jobs') || pathname.startsWith('/candidates') || pathname.startsWith('/settings') || pathname.startsWith('/messages'));
+
+  const getSidebarContent = () => {
+    if (isAdminRoute) {
+      return (
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/dashboard')} tooltip="Dashboard">
+              <Link href="/admin/dashboard"><LayoutDashboard /><span>Dashboard</span></Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/jobs')} tooltip="Jobs">
+              <Link href="/admin/jobs"><Briefcase /><span>Job Management</span></Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/users')} tooltip="Users">
+              <Link href="/admin/users"><Users /><span>User Management</span></Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/reports')} tooltip="Reports">
+              <Link href="/admin/reports"><FileText /><span>Reports</span></Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+           <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/monetization')} tooltip="Monetization">
+              <Link href="/admin/monetization"><DollarSign /><span>Monetization</span></Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      );
+    }
+
+    if (isEmployerRoute) {
+      return (
+        <SidebarMenu>
+         <SidebarMenuItem>
+           <SidebarMenuButton
+             asChild
+             isActive={pathname.startsWith('/jobs')}
+             tooltip="Jobs"
+           >
+             <Link href="/jobs">
+               <Briefcase />
+               <span>Job Postings</span>
+             </Link>
+           </SidebarMenuButton>
+         </SidebarMenuItem>
+         <SidebarMenuItem>
+           <SidebarMenuButton
+             asChild
+             isActive={pathname.startsWith('/candidates')}
+             tooltip="Candidates"
+           >
+             <Link href="/candidates">
+               <Search />
+               <span>Find Candidates</span>
+             </Link>
+           </SidebarMenuButton>
+         </SidebarMenuItem>
+         <SidebarMenuItem>
+           <SidebarMenuButton
+             asChild
+             isActive={pathname.startsWith('/messages')}
+             tooltip="Messages"
+           >
+             <Link href="/messages">
+               <MessageSquare />
+               <span>Messages</span>
+             </Link>
+           </SidebarMenuButton>
+         </SidebarMenuItem>
+       </SidebarMenu>
+      );
+    }
+    
+    // Default to candidate view
+    return (
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            asChild
+            isActive={pathname === '/'}
+            tooltip="Dashboard"
+          >
+            <Link href="/">
+              <Home />
+              <span>Dashboard</span>
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            asChild
+            isActive={pathname.startsWith('/profile')}
+            tooltip="Profile"
+          >
+            <Link href="/profile">
+              <User />
+              <span>My Profile</span>
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            asChild
+            isActive={pathname.startsWith('/messages')}
+            tooltip="Messages"
+          >
+            <Link href="/messages">
+              <MessageSquare />
+              <span>Messages</span>
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    );
+  };
+
 
   return (
     <SidebarProvider>
@@ -46,85 +171,7 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
           </div>
         </SidebarHeader>
         <SidebarContent>
-          {isEmployerRoute ? (
-             <SidebarMenu>
-             <SidebarMenuItem>
-               <SidebarMenuButton
-                 asChild
-                 isActive={pathname.startsWith('/jobs')}
-                 tooltip="Jobs"
-               >
-                 <Link href="/jobs">
-                   <Briefcase />
-                   <span>Job Postings</span>
-                 </Link>
-               </SidebarMenuButton>
-             </SidebarMenuItem>
-             <SidebarMenuItem>
-               <SidebarMenuButton
-                 asChild
-                 isActive={pathname.startsWith('/candidates')}
-                 tooltip="Candidates"
-               >
-                 <Link href="/candidates">
-                   <Search />
-                   <span>Find Candidates</span>
-                 </Link>
-               </SidebarMenuButton>
-             </SidebarMenuItem>
-             <SidebarMenuItem>
-               <SidebarMenuButton
-                 asChild
-                 isActive={pathname.startsWith('/messages')}
-                 tooltip="Messages"
-               >
-                 <Link href="/messages">
-                   <MessageSquare />
-                   <span>Messages</span>
-                 </Link>
-               </SidebarMenuButton>
-             </SidebarMenuItem>
-           </SidebarMenu>
-          ) : (
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  asChild
-                  isActive={pathname === '/'}
-                  tooltip="Dashboard"
-                >
-                  <Link href="/">
-                    <Home />
-                    <span>Dashboard</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  asChild
-                  isActive={pathname.startsWith('/profile')}
-                  tooltip="Profile"
-                >
-                  <Link href="/profile">
-                    <User />
-                    <span>My Profile</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  asChild
-                  isActive={pathname.startsWith('/messages')}
-                  tooltip="Messages"
-                >
-                  <Link href="/messages">
-                    <MessageSquare />
-                    <span>Messages</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          )}
+          {getSidebarContent()}
         </SidebarContent>
         <SidebarFooter>
           <SidebarMenu>

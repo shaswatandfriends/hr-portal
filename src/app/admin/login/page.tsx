@@ -41,8 +41,8 @@ export default function AdminLoginPage() {
               <Input id="password" type="password" required />
             </div>
           </div>
-          <Button type="submit" className="w-full mt-6">
-            <Link href="/jobs">Sign In</Link>
+          <Button type="submit" className="w-full mt-6" asChild>
+            <Link href="/admin/dashboard">Sign In</Link>
           </Button>
         </CardContent>
       </Card>
