@@ -4,8 +4,8 @@ import { LayoutProvider } from '@/components/layout-provider';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'HR Compass',
-  description: 'The premier job platform for HR professionals.',
+  title: 'HR Jobs',
+  description: 'India’s first niche platform dedicated only to HR jobs.',
 };
 
 export default function RootLayout({

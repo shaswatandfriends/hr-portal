@@ -78,7 +78,7 @@ export default function CandidatesPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-headline text-3xl font-bold tracking-tight">Candidate Search</h1>
-        <p className="text-muted-foreground">Find the perfect candidate with our intelligent search.</p>
+        <p className="text-muted-foreground">This page is for employers. A candidate-centric view is on the main dashboard.</p>
       </div>
       
       <Card>

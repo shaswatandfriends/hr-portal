@@ -16,7 +16,7 @@ import {
   Briefcase,
   Home,
   MessageSquare,
-  Search,
+  User,
   Settings,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -35,7 +35,7 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
             <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10">
               <Briefcase className="h-6 w-6" />
             </Button>
-            <h1 className="font-headline text-xl font-semibold text-primary">HR Compass</h1>
+            <h1 className="font-headline text-xl font-semibold text-primary">HR Jobs</h1>
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -60,19 +60,19 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
               >
                 <Link href="/jobs">
                   <Briefcase />
-                  <span>Job Postings</span>
+                  <span>Find Jobs</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton
                 asChild
-                isActive={pathname.startsWith('/candidates')}
-                tooltip="Candidates"
+                isActive={pathname.startsWith('/profile')}
+                tooltip="Profile"
               >
-                <Link href="/candidates">
-                  <Search />
-                  <span>Candidate Search</span>
+                <Link href="/profile">
+                  <User />
+                  <span>My Profile</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
