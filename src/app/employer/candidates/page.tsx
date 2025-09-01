@@ -90,7 +90,7 @@ const candidates = [
 const topTalent = candidates.filter(c => c.verified);
 
 
-const hrRoles = {
+const hrRoles: Record<string, string[]> = {
     "HR Generalist": [],
     "HR Specialist": [
         "Recruitment / Talent Acquisition",
@@ -220,9 +220,11 @@ export default function FindCandidatesPage() {
 
     const [specialtyOptions, setSpecialtyOptions] = React.useState<string[]>([]);
     const [locationsPopoverOpen, setLocationsPopoverOpen] = React.useState(false);
+    const [isDefaultView, setIsDefaultView] = React.useState(true);
 
 
     const handleStructuredSearch = () => {
+        setIsDefaultView(false);
         const { role, specialty, jobType, location } = structuredFilters;
         const lowercasedLocation = location.toLowerCase();
 
@@ -243,6 +245,7 @@ export default function FindCandidatesPage() {
     }
 
     const handleAdvancedSearch = () => {
+        setIsDefaultView(false);
         const { keywords, location } = advancedFilters;
         const lowercasedKeywords = keywords.toLowerCase();
         const lowercasedLocation = location.toLowerCase();
@@ -405,53 +408,59 @@ export default function FindCandidatesPage() {
             </Tabs>
         </Card>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredCandidates.map((candidate) => (
-            <Card key={candidate.id} className="flex flex-col">
-              <CardHeader className="flex-1">
-                <div className="flex items-start gap-4">
-                    <Avatar className="h-16 w-16 border">
-                        <AvatarImage src={candidate.avatarUrl} alt={candidate.name} />
-                        <AvatarFallback>{candidate.name.substring(0, 2).toUpperCase()}</AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1">
-                        <div className="flex items-center justify-between">
-                            <CardTitle className="text-lg font-bold">{candidate.name}</CardTitle>
-                            {candidate.verified && (
-                                <Badge variant="secondary">
-                                    <Star className="mr-1 h-3 w-3" />
-                                    Verified
-                                </Badge>
-                            )}
-                        </div>
-                        <p className="text-sm font-medium text-primary">{candidate.title}</p>
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
-                            <MapPin className="h-4 w-4" />
-                            <span>{candidate.location}</span>
+        <div className="space-y-4">
+            <h2 className="text-2xl font-bold tracking-tight font-heading">
+                {isDefaultView ? "Top Talent" : `Search Results (${filteredCandidates.length})`}
+            </h2>
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {filteredCandidates.map((candidate) => (
+                <Card key={candidate.id} className="flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+                  <CardHeader className="flex-1">
+                    <div className="flex items-start gap-4">
+                        <Avatar className="h-16 w-16 border">
+                            <AvatarImage src={candidate.avatarUrl} alt={candidate.name} />
+                            <AvatarFallback>{candidate.name.substring(0, 2).toUpperCase()}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1">
+                            <div className="flex items-center justify-between">
+                                <CardTitle className="text-lg font-bold">{candidate.name}</CardTitle>
+                                {candidate.verified && (
+                                    <Badge variant="secondary">
+                                        <Star className="mr-1 h-3 w-3" />
+                                        Verified
+                                    </Badge>
+                                )}
+                            </div>
+                            <p className="text-sm font-medium text-primary">{candidate.title}</p>
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+                                <MapPin className="h-4 w-4" />
+                                <span>{candidate.location}</span>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <CardDescription className="mt-4 line-clamp-2">{candidate.headline}</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="mb-4">
-                    <h4 className="text-sm font-medium mb-2">Top Skills</h4>
-                    <div className="flex flex-wrap gap-1">
-                        {candidate.skills.slice(0, 4).map(skill => (
-                            <Badge key={skill} variant="outline">{skill}</Badge>
-                        ))}
+                    <CardDescription className="mt-4 line-clamp-2">{candidate.headline}</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="mb-4">
+                        <h4 className="text-sm font-medium mb-2">Top Skills</h4>
+                        <div className="flex flex-wrap gap-1">
+                            {candidate.skills.slice(0, 4).map(skill => (
+                                <Badge key={skill} variant="outline">{skill}</Badge>
+                            ))}
+                        </div>
                     </div>
-                </div>
-                <Button className="w-full" asChild>
-                    <Link href={`/admin/candidates/${encodeURIComponent(candidate.id)}`}>
-                        View Profile
-                        <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
+                    <Button className="w-full" asChild>
+                        <Link href={`/admin/candidates/${encodeURIComponent(candidate.id)}`}>
+                            View Profile
+                            <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
         </div>
+
         {filteredCandidates.length === 0 && (
             <div className="text-center py-10 border-dashed border-2 rounded-lg col-span-full">
                 <Users className="mx-auto h-12 w-12 text-muted-foreground" />
