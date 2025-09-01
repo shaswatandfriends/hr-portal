@@ -10,7 +10,8 @@ import { Label } from "@/components/ui/label";
 import { PlusCircle, Trash2, Save, Upload } from "lucide-react";
 import { CircularProgress } from "@/components/ui/circular-progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 
 // Mock data - in a real app, this would be fetched for the logged-in user
 const initialProfile = {
@@ -21,8 +22,8 @@ const initialProfile = {
   headline: "Experienced HR Professional with 5+ years in talent acquisition and employee relations.",
   resumeUrl: "/resume-placeholder.pdf",
   workExperience: [
-    { id: 1, title: "HR Manager", company: "Innovate Inc.", duration: "Jan 2021 - Present" },
-    { id: 2, title: "HR Associate", company: "Tech Solutions", duration: "Jun 2018 - Dec 2020" },
+    { id: 1, title: "HR Manager", company: "Innovate Inc.", duration: "Jan 2021 - Present", description: "Managed full-cycle recruiting, employee onboarding, and performance reviews." },
+    { id: 2, title: "HR Associate", company: "Tech Solutions", duration: "Jun 2018 - Dec 2020", description: "Assisted with HR administration, payroll processing, and policy implementation." },
   ],
   education: [
     { id: 1, degree: "MBA in Human Resources", institution: "University of Delhi", year: "2018" },
@@ -59,6 +60,34 @@ export default function ProfilePage() {
           skills: prev.skills.filter(skill => skill !== skillToRemove)
       }));
   }
+
+  const handleAddExperience = (newExp: Omit<typeof profile.workExperience[0], 'id'>) => {
+    setProfile(prev => ({
+      ...prev,
+      workExperience: [...prev.workExperience, { ...newExp, id: Date.now() }]
+    }));
+  };
+
+  const handleRemoveExperience = (id: number) => {
+    setProfile(prev => ({
+      ...prev,
+      workExperience: prev.workExperience.filter(exp => exp.id !== id)
+    }));
+  };
+
+  const handleAddEducation = (newEdu: Omit<typeof profile.education[0], 'id'>) => {
+    setProfile(prev => ({
+      ...prev,
+      education: [...prev.education, { ...newEdu, id: Date.now() }]
+    }));
+  };
+
+  const handleRemoveEducation = (id: number) => {
+    setProfile(prev => ({
+      ...prev,
+      education: prev.education.filter(edu => edu.id !== id)
+    }));
+  };
 
   return (
     <div className="space-y-8">
@@ -157,7 +186,6 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
 
-
       {/* Work Experience */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
@@ -165,20 +193,17 @@ export default function ProfilePage() {
               <CardTitle>Work Experience</CardTitle>
               <CardDescription>Detail your professional journey. Add your most recent job first.</CardDescription>
             </div>
-            <Button variant="outline" size="sm">
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Add Experience
-            </Button>
+            <AddExperienceDialog onAdd={handleAddExperience} />
         </CardHeader>
         <CardContent className="space-y-4">
             {profile.workExperience.map(exp => (
                 <div key={exp.id} className="flex items-start gap-4 p-4 border rounded-lg">
                     <div className="flex-1 space-y-1">
                         <h4 className="font-semibold">{exp.title}</h4>
-                        <p className="text-sm">{exp.company}</p>
-                        <p className="text-xs text-muted-foreground">{exp.duration}</p>
+                        <p className="text-sm text-muted-foreground">{exp.company} &bull; {exp.duration}</p>
+                        <p className="text-sm">{exp.description}</p>
                     </div>
-                    <Button variant="ghost" size="icon">
+                    <Button variant="ghost" size="icon" onClick={() => handleRemoveExperience(exp.id)}>
                         <Trash2 className="h-4 w-4" />
                     </Button>
                 </div>
@@ -193,10 +218,7 @@ export default function ProfilePage() {
                 <CardTitle>Education</CardTitle>
                 <CardDescription>List your academic qualifications. Add your highest degree first.</CardDescription>
              </div>
-            <Button variant="outline" size="sm">
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Add Education
-            </Button>
+             <AddEducationDialog onAdd={handleAddEducation} />
         </CardHeader>
         <CardContent className="space-y-4">
             {profile.education.map(edu => (
@@ -206,7 +228,7 @@ export default function ProfilePage() {
                         <p className="text-sm">{edu.institution}</p>
                         <p className="text-xs text-muted-foreground">Graduated: {edu.year}</p>
                     </div>
-                     <Button variant="ghost" size="icon">
+                     <Button variant="ghost" size="icon" onClick={() => handleRemoveEducation(edu.id)}>
                         <Trash2 className="h-4 w-4" />
                     </Button>
                 </div>
@@ -252,4 +274,118 @@ export default function ProfilePage() {
 
     </div>
   )
+}
+
+
+function AddExperienceDialog({ onAdd }: { onAdd: (exp: any) => void }) {
+  const [isOpen, setIsOpen] = React.useState(false);
+  const [title, setTitle] = React.useState("");
+  const [company, setCompany] = React.useState("");
+  const [duration, setDuration] = React.useState("");
+  const [description, setDescription] = React.useState("");
+
+  const handleSubmit = () => {
+    if (title && company && duration) {
+      onAdd({ title, company, duration, description });
+      setIsOpen(false);
+      setTitle("");
+      setCompany("");
+      setDuration("");
+      setDescription("");
+    }
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm">
+          <PlusCircle className="mr-2 h-4 w-4" />
+          Add Experience
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>Add Work Experience</DialogTitle>
+          <DialogDescription>
+            Fill in the details of your past role. Click save when you're done.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-4 py-4">
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="title" className="text-right">Title</Label>
+            <Input id="title" value={title} onChange={e => setTitle(e.target.value)} className="col-span-3" placeholder="e.g. HR Manager" />
+          </div>
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="company" className="text-right">Company</Label>
+            <Input id="company" value={company} onChange={e => setCompany(e.target.value)} className="col-span-3" placeholder="e.g. Innovate Inc." />
+          </div>
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="duration" className="text-right">Duration</Label>
+            <Input id="duration" value={duration} onChange={e => setDuration(e.target.value)} className="col-span-3" placeholder="e.g. Jan 2021 - Present" />
+          </div>
+           <div className="grid grid-cols-4 items-start gap-4">
+            <Label htmlFor="description" className="text-right pt-2">Description</Label>
+            <Textarea id="description" value={description} onChange={e => setDescription(e.target.value)} className="col-span-3" placeholder="Describe your responsibilities..." />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button type="button" onClick={handleSubmit}>Save changes</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+
+function AddEducationDialog({ onAdd }: { onAdd: (edu: any) => void }) {
+  const [isOpen, setIsOpen] = React.useState(false);
+  const [degree, setDegree] = React.useState("");
+  const [institution, setInstitution] = React.useState("");
+  const [year, setYear] = React.useState("");
+
+  const handleSubmit = () => {
+    if (degree && institution && year) {
+      onAdd({ degree, institution, year });
+      setIsOpen(false);
+      setDegree("");
+      setInstitution("");
+      setYear("");
+    }
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm">
+          <PlusCircle className="mr-2 h-4 w-4" />
+          Add Education
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>Add Education</DialogTitle>
+          <DialogDescription>
+            Add your academic qualifications. Click save when you're done.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-4 py-4">
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="degree" className="text-right">Degree</Label>
+            <Input id="degree" value={degree} onChange={e => setDegree(e.target.value)} className="col-span-3" placeholder="e.g. MBA in Human Resources" />
+          </div>
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="institution" className="text-right">Institution</Label>
+            <Input id="institution" value={institution} onChange={e => setInstitution(e.target.value)} className="col-span-3" placeholder="e.g. University of Delhi" />
+          </div>
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="year" className="text-right">Year</Label>
+            <Input id="year" value={year} onChange={e => setYear(e.target.value)} className="col-span-3" placeholder="e.g. 2018" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button type="button" onClick={handleSubmit}>Save changes</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 }
