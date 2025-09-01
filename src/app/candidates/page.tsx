@@ -3,7 +3,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { candidateSearchWithAISuggestions, CandidateSearchOutput } from "@/ai/flows/candidate-search-suggestions";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -22,9 +21,8 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
-import { Loader2, Search, Wand2, User, Briefcase, Sparkles } from "lucide-react";
+import { Loader2, Search, User, Briefcase, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 
 const formSchema = z.object({
   keywords: z.string().min(2, {
@@ -32,8 +30,31 @@ const formSchema = z.object({
   }),
 });
 
+const sampleCandidates = [
+    {
+      name: 'Aisha Khan',
+      skills: ['React', 'Node.js', 'TypeScript', 'GraphQL'],
+      experience: '5 years of experience developing and maintaining web applications. Proven ability to work in a fast-paced, agile environment.',
+    },
+    {
+      name: 'Ben Carter',
+      skills: ['UX Design', 'Figma', 'Prototyping', 'User Research'],
+      experience: '3 years of experience in user-centered design. Passionate about creating intuitive and visually appealing interfaces.',
+    },
+    {
+        name: 'Carlos Gomez',
+        skills: ['Java', 'Spring Boot', 'Microservices', 'AWS'],
+        experience: '8 years of experience in building scalable backend systems. Expertise in cloud-native technologies and distributed systems.',
+    },
+    {
+        name: 'Diana Smith',
+        skills: ['Python', 'Django', 'PostgreSQL', 'Docker'],
+        experience: '6 years of experience as a full-stack developer. Strong background in data modeling and API design.',
+    }
+]
+
 export default function CandidatesPage() {
-  const [searchResult, setSearchResult] = useState<CandidateSearchOutput | null>(null);
+  const [searchResult, setSearchResult] = useState<typeof sampleCandidates | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -46,14 +67,11 @@ export default function CandidatesPage() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     setSearchResult(null);
-    try {
-      const result = await candidateSearchWithAISuggestions(values);
-      setSearchResult(result);
-    } catch (error) {
-      console.error("Error fetching candidates:", error);
-    } finally {
-      setIsLoading(false);
-    }
+    // Simulate API call
+    setTimeout(() => {
+        setSearchResult(sampleCandidates.filter(c => c.skills.some(s => s.toLowerCase().includes(values.keywords.toLowerCase())) || c.name.toLowerCase().includes(values.keywords.toLowerCase())));
+        setIsLoading(false);
+    }, 1000)
   }
 
   return (
@@ -76,7 +94,7 @@ export default function CandidatesPage() {
                       <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                         <Input
-                          placeholder="e.g. 'Senior React Developer with GraphQL experience'"
+                          placeholder="e.g. 'Senior React Developer'"
                           className="pl-10"
                           {...field}
                         />
@@ -101,7 +119,7 @@ export default function CandidatesPage() {
         {isLoading && (
            <CardContent className="text-center py-10">
              <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
-             <p className="mt-2 text-muted-foreground">AI is searching for candidates...</p>
+             <p className="mt-2 text-muted-foreground">Searching for candidates...</p>
            </CardContent>
         )}
 
@@ -114,28 +132,10 @@ export default function CandidatesPage() {
 
         {searchResult && (
           <CardContent className="space-y-8">
-            {searchResult.suggestedSkills.length > 0 && (
-              <div className="rounded-lg border bg-accent/10 p-4">
-                <h3 className="font-headline text-lg font-semibold mb-3 flex items-center gap-2 text-accent-foreground/90">
-                  <Wand2 className="text-accent" />
-                  AI-Suggested Skills to Broaden Your Search
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {searchResult.suggestedSkills.map((skill, index) => (
-                    <Badge key={index} variant="secondary" className="bg-background hover:bg-background/80">
-                      {skill}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            )}
-            
-            <Separator />
-
             <div>
-              <h3 className="font-headline text-xl font-semibold mb-4">Matching Candidates ({searchResult.candidates.length})</h3>
+              <h3 className="font-headline text-xl font-semibold mb-4">Matching Candidates ({searchResult.length})</h3>
               <div className="grid gap-4 md:grid-cols-2">
-                {searchResult.candidates.map((candidate, index) => (
+                {searchResult.map((candidate, index) => (
                   <Card key={index}>
                     <CardHeader>
                       <div className="flex items-center gap-3">
