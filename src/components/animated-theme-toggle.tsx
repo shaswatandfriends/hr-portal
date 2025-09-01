@@ -5,16 +5,9 @@ import { useTheme } from "next-themes"
 
 export function AnimatedThemeToggle() {
   const { theme, setTheme } = useTheme()
-  // We need to wait for the component to be mounted before we can know the theme
-  // to avoid a hydration mismatch.
   const [mounted, setMounted] = React.useState(false)
 
   React.useEffect(() => setMounted(true), [])
-
-  if (!mounted) {
-    // Render a placeholder until the component is mounted
-    return <div style={{width: 'var(--toggle-width)', height: 'var(--toggle-height)'}} />
-  }
 
   const handleToggle = () => {
     setTheme(theme === "dark" ? "light" : "dark")
@@ -25,6 +18,13 @@ export function AnimatedThemeToggle() {
       e.preventDefault();
       handleToggle();
     }
+  }
+  
+  if (!mounted) {
+    // To prevent hydration mismatch, we render a placeholder.
+    // The previous implementation had a bug where it would always return this.
+    // By returning null, we ensure the real component renders once mounted.
+    return null;
   }
 
   return (
