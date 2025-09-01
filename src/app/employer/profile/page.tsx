@@ -66,7 +66,7 @@ export default function EmployerProfilePage() {
             <h1 className="text-3xl font-bold tracking-tight font-heading">Company Profile</h1>
             <p className="text-muted-foreground">Update your company's information to attract top talent.</p>
         </div>
-        <Button onClick={handleSaveChanges}>
+        <Button onClick={handleSaveChanges} className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
             <Save className="mr-2 h-4 w-4" />
             Save Changes
         </Button>
@@ -89,7 +89,7 @@ export default function EmployerProfilePage() {
                       <Label htmlFor="company-logo">Company Logo</Label>
                        <div className="flex items-center gap-2">
                           <Input id="company-logo" type="file" accept="image/*" onChange={handleFileSelect} />
-                           <Button variant="outline" onClick={handleUpload} disabled={!selectedFile}>
+                           <Button variant="outline" onClick={handleUpload} disabled={!selectedFile} className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                               <Upload className="mr-2 h-4 w-4" />
                               Upload
                           </Button>
@@ -117,7 +117,7 @@ export default function EmployerProfilePage() {
                   <div className="space-y-2">
                       <Label htmlFor="company-size">Company Size</Label>
                       <Select defaultValue={profile.companySize}>
-                          <SelectTrigger id="company-size">
+                          <SelectTrigger id="company-size" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                               <SelectValue placeholder="Select company size" />
                           </SelectTrigger>
                           <SelectContent>

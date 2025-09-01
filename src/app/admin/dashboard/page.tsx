@@ -132,7 +132,7 @@ export default function AdminDashboardPage() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button variant="outline" size="sm" asChild>
+                      <Button variant="outline" size="sm" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                         <Link href={`/admin/employers/${encodeURIComponent(employer.id)}`}>
                           View
                           <ArrowRight className="ml-2 h-4 w-4" />
@@ -178,7 +178,7 @@ export default function AdminDashboardPage() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button variant="outline" size="sm" asChild>
+                      <Button variant="outline" size="sm" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                         <Link href={`/admin/candidates/${encodeURIComponent(candidate.id)}`}>
                           View
                           <ArrowRight className="ml-2 h-4 w-4" />

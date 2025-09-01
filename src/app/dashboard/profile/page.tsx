@@ -238,7 +238,7 @@ export default function ProfilePage() {
             <h1 className="text-3xl font-bold tracking-tight font-heading">My Profile</h1>
             <p className="text-muted-foreground">Update your professional information to stand out to employers.</p>
         </div>
-        <Button onClick={handleSaveChanges}>
+        <Button onClick={handleSaveChanges} className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
             <Save className="mr-2 h-4 w-4" />
             Save Changes
         </Button>
@@ -316,7 +316,7 @@ export default function ProfilePage() {
                 <Label htmlFor="resume-file">Upload Resume</Label>
                 <div className="flex items-center gap-2">
                     <Input id="resume-file" type="file" accept=".pdf,.doc,.docx" onChange={handleFileSelect} />
-                    <Button variant="outline" onClick={handleUpload} disabled={!selectedFile}>
+                    <Button variant="outline" onClick={handleUpload} disabled={!selectedFile} className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                         <Upload className="mr-2 h-4 w-4" />
                         Upload
                     </Button>
@@ -372,7 +372,7 @@ export default function ProfilePage() {
                             variant="outline"
                             role="combobox"
                             aria-expanded={locationsPopoverOpen}
-                            className="w-full justify-between"
+                            className="w-full justify-between transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
                         >
                             Add location...
                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -445,7 +445,7 @@ export default function ProfilePage() {
                         <p className="text-sm text-muted-foreground">{exp.company} &bull; {exp.duration}</p>
                         <p className="text-sm">{exp.description}</p>
                     </div>
-                    <Button variant="ghost" size="icon" onClick={() => handleRemoveExperience(exp.id)}>
+                    <Button variant="ghost" size="icon" onClick={() => handleRemoveExperience(exp.id)} className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                         <Trash2 className="h-4 w-4" />
                     </Button>
                 </div>
@@ -475,7 +475,7 @@ export default function ProfilePage() {
                         <p className="text-sm">{edu.institution}</p>
                         <p className="text-xs text-muted-foreground">Graduated: {edu.year}</p>
                     </div>
-                     <Button variant="ghost" size="icon" onClick={() => handleRemoveEducation(edu.id)}>
+                     <Button variant="ghost" size="icon" onClick={() => handleRemoveEducation(edu.id)} className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                         <Trash2 className="h-4 w-4" />
                     </Button>
                 </div>
@@ -506,7 +506,7 @@ export default function ProfilePage() {
                         <p className="text-sm">{cert.organization}</p>
                         <p className="text-xs text-muted-foreground">Issued: {cert.year}</p>
                     </div>
-                     <Button variant="ghost" size="icon" onClick={() => handleRemoveCertificate(cert.id)}>
+                     <Button variant="ghost" size="icon" onClick={() => handleRemoveCertificate(cert.id)} className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                         <Trash2 className="h-4 w-4" />
                     </Button>
                 </div>
@@ -582,7 +582,7 @@ function AddExperienceDialog({ onAdd }: { onAdd: (exp: any) => void }) {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button variant="outline" size="sm" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
           <PlusCircle className="mr-2 h-4 w-4" />
           Add Experience
         </Button>
@@ -640,7 +640,7 @@ function AddEducationDialog({ onAdd }: { onAdd: (edu: any) => void }) {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button variant="outline" size="sm" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
           <PlusCircle className="mr-2 h-4 w-4" />
           Add Education
         </Button>
@@ -694,7 +694,7 @@ function AddCertificateDialog({ onAdd }: { onAdd: (cert: any) => void }) {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button variant="outline" size="sm" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
           <PlusCircle className="mr-2 h-4 w-4" />
           Add Certificate
         </Button>

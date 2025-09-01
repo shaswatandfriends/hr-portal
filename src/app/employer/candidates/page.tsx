@@ -383,7 +383,7 @@ export default function FindCandidatesPage() {
                                 </Popover>
                             </div>
                         </div>
-                        <Button onClick={handleStructuredSearch}>
+                        <Button onClick={handleStructuredSearch} className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                             <Search className="mr-2 h-4 w-4" />
                             Search Candidates
                         </Button>
@@ -399,7 +399,7 @@ export default function FindCandidatesPage() {
                                 <Input id="adv-location" placeholder="City, State, or 'Remote'" value={advancedFilters.location} onChange={e => setAdvancedFilters(prev => ({ ...prev, location: e.target.value }))} />
                             </div>
                         </div>
-                        <Button onClick={handleAdvancedSearch}>
+                        <Button onClick={handleAdvancedSearch} className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                             <Search className="mr-2 h-4 w-4" />
                             Search Candidates
                         </Button>
@@ -449,7 +449,7 @@ export default function FindCandidatesPage() {
                             ))}
                         </div>
                     </div>
-                    <Button className="w-full" asChild>
+                    <Button className="w-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1" asChild>
                         <Link href={`/admin/candidates/${encodeURIComponent(candidate.id)}`}>
                             View Profile
                             <ArrowRight className="ml-2 h-4 w-4" />

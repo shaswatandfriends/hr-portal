@@ -81,7 +81,7 @@ export default function ApplicationsPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="outline" size="sm">
+                    <Button variant="outline" size="sm" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                         View Details
                     </Button>
                   </TableCell>

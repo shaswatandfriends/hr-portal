@@ -1,3 +1,4 @@
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -59,7 +60,7 @@ export default function VerificationPage() {
 
                     </CardContent>
                     <CardHeader>
-                        <Button>
+                        <Button className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                             <BadgeCheck className="mr-2 h-4 w-4" />
                             Submit for Basic Verification
                         </Button>
@@ -103,7 +104,7 @@ export default function VerificationPage() {
                         </div>
                     </CardContent>
                     <CardHeader>
-                        <Button>
+                        <Button className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                              <ShieldCheck className="mr-2 h-4 w-4" />
                             Submit References
                         </Button>

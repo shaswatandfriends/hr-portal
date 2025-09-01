@@ -41,13 +41,13 @@ export default function EmployerDashboardPage() {
           <p className="text-muted-foreground">Welcome back, TechCorp!</p>
         </div>
         <div className="flex items-center gap-4">
-           <Button asChild variant="outline">
+           <Button asChild variant="outline" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
             <Link href="/employer/pricing">
               <Gem className="mr-2 h-4 w-4" />
               Upgrade Plan
             </Link>
            </Button>
-          <Button asChild>
+          <Button asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
             <Link href="#">
               <PlusCircle className="mr-2 h-4 w-4" />
               Post a New Job
@@ -128,7 +128,7 @@ export default function EmployerDashboardPage() {
                   <CardTitle>Recent Job Postings</CardTitle>
                   <CardDescription>An overview of your current and past job listings.</CardDescription>
                 </div>
-                 <Button variant="outline" size="sm" asChild>
+                 <Button variant="outline" size="sm" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                    <Link href="#">
                     View All Jobs
                     <ArrowRight className="ml-2 h-4 w-4" />
@@ -157,7 +157,7 @@ export default function EmployerDashboardPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="outline" size="sm" asChild>
+                    <Button variant="outline" size="sm" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                       <Link href="#">
                         View Applicants
                       </Link>

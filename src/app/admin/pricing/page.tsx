@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Check } from "lucide-react";
@@ -83,7 +84,7 @@ export default function PricingPage() {
               </ul>
             </CardContent>
             <CardFooter>
-              <Button className="w-full" variant={plan.highlight ? "default" : "outline"}>
+              <Button className="w-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1" variant={plan.highlight ? "default" : "outline"}>
                 {plan.cta}
               </Button>
             </CardFooter>

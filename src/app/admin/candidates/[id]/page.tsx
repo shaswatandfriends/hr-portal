@@ -151,7 +151,7 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" asChild>
+          <Button variant="outline" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
             <Link href="/dashboard/profile">
                 <Edit className="mr-2 h-4 w-4" />
                 Edit Profile
@@ -159,7 +159,7 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
           </Button>
            <AlertDialog>
                 <AlertDialogTrigger asChild>
-                    <Button variant="destructive">
+                    <Button variant="destructive" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                       <Trash2 className="mr-2 h-4 w-4" />
                       Delete Account
                     </Button>
@@ -199,7 +199,7 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
                   </div>
               </div>
               <div className="flex items-center gap-4 pt-2">
-                  <Button variant="outline" asChild>
+                  <Button variant="outline" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                       <Link href={candidate.resumeUrl} target="_blank">
                           <FileText className="mr-2 h-4 w-4" />
                           View Resume
@@ -250,7 +250,7 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
                     </Link>
                   </div>
                 </div>
-                <Button size="sm" variant="outline" asChild><Link href={candidate.verification.linkedIn} target="_blank">View</Link></Button>
+                <Button size="sm" variant="outline" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1"><Link href={candidate.verification.linkedIn} target="_blank">View</Link></Button>
               </div>
 
                <div className="flex items-center justify-between rounded-md border p-4">
@@ -261,11 +261,11 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
                     <p className="text-sm text-muted-foreground">{candidate.verification.idUploaded ? "Document uploaded" : "Not uploaded"}</p>
                   </div>
                 </div>
-                <Button size="sm" variant="outline" disabled={!candidate.verification.idUploaded}>View</Button>
+                <Button size="sm" variant="outline" disabled={!candidate.verification.idUploaded} className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">View</Button>
               </div>
             </CardContent>
              <CardHeader>
-               <Button>
+               <Button className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                   <BadgeCheck className="mr-2 h-4 w-4" />
                   Approve Basic Verification
                 </Button>
@@ -303,6 +303,7 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
                           variant={getReferenceActionVariant(ref.status)}
                           size="sm"
                           onClick={() => handleReferenceStatusChange(ref.id)}
+                          className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
                         >
                           {getReferenceActionText(ref.status)}
                         </Button>
@@ -313,7 +314,7 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
               </Table>
             </CardContent>
              <CardHeader>
-               <Button disabled={candidate.verification.level.includes("Reference Verified")}>
+               <Button disabled={candidate.verification.level.includes("Reference Verified")} className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                   <BadgeCheck className="mr-2 h-4 w-4" />
                   Approve Reference Verification
                 </Button>
@@ -327,17 +328,17 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
             <CardDescription>Manage this candidate's profile and status.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
-            <Button onClick={() => handleStatusUpdate('Verified')}>
+            <Button onClick={() => handleStatusUpdate('Verified')} className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
               <CheckCircle2 className="mr-2 h-4 w-4" />
               Mark as 'Verified'
             </Button>
-            <Button variant="secondary" onClick={() => handleStatusUpdate('Rejected')}>
+            <Button variant="secondary" onClick={() => handleStatusUpdate('Rejected')} className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
               <XCircle className="mr-2 h-4 w-4" />
               Reject Profile
             </Button>
             <AlertDialog>
                 <AlertDialogTrigger asChild>
-                    <Button variant="outline">
+                    <Button variant="outline" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                       <UserCog className="mr-2 h-4 w-4" />
                       Reset Password
                     </Button>
@@ -357,7 +358,7 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
             </AlertDialog>
              <AlertDialog>
                 <AlertDialogTrigger asChild>
-                    <Button variant="destructive" className="bg-red-700 hover:bg-red-800">
+                    <Button variant="destructive" className="bg-red-700 hover:bg-red-800 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                       <Trash2 className="mr-2 h-4 w-4" />
                       Suspend Account
                     </Button>

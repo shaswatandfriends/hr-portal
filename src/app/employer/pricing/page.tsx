@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Check } from "lucide-react";
@@ -62,7 +63,7 @@ export default function PricingPage() {
         {plans.map((plan) => (
           <Card
             key={plan.name}
-            className={`flex flex-col ${plan.highlight ? "border-primary ring-2 ring-primary" : ""}`}
+            className={`flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-1 ${plan.highlight ? "border-primary ring-2 ring-primary" : ""}`}
           >
             <CardHeader className="pb-4">
               <CardTitle className="text-2xl font-heading">{plan.name}</CardTitle>
@@ -83,7 +84,7 @@ export default function PricingPage() {
               </ul>
             </CardContent>
             <CardFooter>
-              <Button className="w-full" variant={plan.highlight ? "default" : "outline"}>
+              <Button className="w-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1" variant={plan.highlight ? "default" : "outline"}>
                 {plan.cta}
               </Button>
             </CardFooter>

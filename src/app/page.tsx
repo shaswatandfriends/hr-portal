@@ -88,7 +88,7 @@ export default function RootPage() {
             <h2 className="text-3xl font-bold tracking-tight text-center font-heading mb-10">Featured Jobs</h2>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {jobs.map((job, index) => (
-                <Card key={index} className="overflow-hidden hover:shadow-lg transition-shadow duration-300">
+                <Card key={index} className="overflow-hidden hover:shadow-lg transition-shadow duration-300 hover:-translate-y-1">
                   <CardHeader className="flex flex-row items-start gap-4 p-6">
                     <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-muted flex items-center justify-center">
                       <Briefcase className="h-6 w-6 text-muted-foreground"/>
@@ -115,10 +115,10 @@ export default function RootPage() {
                       <span>{job.type}</span>
                     </div>
                     <div className="flex gap-2 pt-4">
-                      <Button className="w-full" asChild>
+                      <Button className="w-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1" asChild>
                         <Link href="/login">Apply Now</Link>
                       </Button>
-                      <Button variant="outline" className="w-full" asChild>
+                      <Button variant="outline" className="w-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1" asChild>
                          <Link href="/login">View Details</Link>
                       </Button>
                     </div>
@@ -127,7 +127,7 @@ export default function RootPage() {
               ))}
             </div>
              <div className="text-center mt-12">
-              <Button size="lg" variant="outline">
+              <Button size="lg" variant="outline" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                 Load More Jobs
               </Button>
             </div>

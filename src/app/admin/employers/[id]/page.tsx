@@ -87,7 +87,7 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" asChild>
+          <Button variant="outline" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
             <Link href="/employer/profile">
                 <Edit className="mr-2 h-4 w-4" />
                 Edit Profile
@@ -95,7 +95,7 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
           </Button>
            <AlertDialog>
                 <AlertDialogTrigger asChild>
-                    <Button variant="destructive">
+                    <Button variant="destructive" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                       <Trash2 className="mr-2 h-4 w-4" />
                       Delete Account
                     </Button>
@@ -182,7 +182,7 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
         <CardContent className="flex flex-wrap gap-2">
              <AlertDialog>
                 <AlertDialogTrigger asChild>
-                    <Button variant="outline">
+                    <Button variant="outline" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                       <UserCog className="mr-2 h-4 w-4" />
                       Reset Password
                     </Button>
@@ -200,17 +200,17 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
-            <Button variant="outline">
+            <Button variant="outline" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                <Briefcase className="mr-2 h-4 w-4" />
               Add Credits
             </Button>
-            <Button variant="outline">
+            <Button variant="outline" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                <Gem className="mr-2 h-4 w-4" />
               Change Plan
             </Button>
              <AlertDialog>
                 <AlertDialogTrigger asChild>
-                    <Button variant="destructive">
+                    <Button variant="destructive" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                       <Trash2 className="mr-2 h-4 w-4" />
                       Suspend Account
                     </Button>
@@ -257,7 +257,7 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="outline" size="sm" asChild>
+                    <Button variant="outline" size="sm" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                       <Link href="#">
                         View Job
                       </Link>
