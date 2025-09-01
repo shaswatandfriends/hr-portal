@@ -1,4 +1,6 @@
 
+"use client";
+
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -9,8 +11,12 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { auth } from "@/lib/firebase";
+import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { Briefcase } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -23,6 +29,18 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 export default function EmployerSignupPage() {
+  const router = useRouter();
+
+  const handleGoogleSignIn = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(auth, provider);
+      router.push("/employer/dashboard");
+    } catch (error) {
+      console.error("Error during Google sign-in:", error);
+    }
+  };
+
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
       <Card className="w-full max-w-sm">
@@ -36,7 +54,7 @@ export default function EmployerSignupPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-            <Button variant="outline" className="w-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+            <Button variant="outline" className="w-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1" onClick={handleGoogleSignIn}>
                 <GoogleIcon className="mr-2 h-4 w-4" />
                 Sign up with Google
             </Button>
@@ -78,4 +96,3 @@ export default function EmployerSignupPage() {
     </div>
   );
 }
-
