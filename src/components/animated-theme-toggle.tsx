@@ -21,10 +21,8 @@ export function AnimatedThemeToggle() {
   }
   
   if (!mounted) {
-    // To prevent hydration mismatch, we render a placeholder.
-    // The previous implementation had a bug where it would always return this.
-    // By returning null, we ensure the real component renders once mounted.
-    return null;
+    // To prevent hydration mismatch, we render a placeholder or nothing.
+    return <div className="toggle" style={{width: 'var(--toggle-width)', height: 'var(--toggle-height)'}} />;
   }
 
   return (
