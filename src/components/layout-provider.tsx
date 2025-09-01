@@ -158,6 +158,18 @@ const EmployerNav = () => {
             <SidebarMenuItem>
               <SidebarMenuButton
                 asChild
+                isActive={pathname.startsWith('/employer/profile')}
+                tooltip="Profile"
+              >
+                <Link href="/employer/profile">
+                  <User />
+                  <span>Company Profile</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
                 isActive={pathname.startsWith('/settings')}
                 tooltip="Settings"
               >

@@ -12,31 +12,43 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 
 export function UserNav() {
+  const pathname = usePathname();
+  const isEmployer = pathname.startsWith('/employer');
+
+  const profileLink = isEmployer ? "/employer/profile" : "/dashboard/profile";
+  const user = {
+    name: isEmployer ? "TechCorp" : "Anjali Sharma",
+    email: isEmployer ? "hr@techcorp.com" : "anjali.sharma@example.com",
+    avatar: isEmployer ? "/placeholder.svg?text=TC" : "https://i.pravatar.cc/36?img=1",
+    fallback: isEmployer ? "TC" : "AS"
+  }
+
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-9 w-9">
-            <AvatarImage src="https://i.pravatar.cc/36?img=1" alt="User avatar" />
-            <AvatarFallback>AS</AvatarFallback>
+            <AvatarImage src={user.avatar} alt="User avatar" />
+            <AvatarFallback>{user.fallback}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">Anjali Sharma</p>
+            <p className="text-sm font-medium leading-none">{user.name}</p>
             <p className="text-xs leading-none text-muted-foreground">
-              anjali.sharma@example.com
+              {user.email}
             </p>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href="/dashboard/profile">Profile</Link>
+          <Link href={profileLink}>Profile</Link>
         </DropdownMenuItem>
         <DropdownMenuItem>
           Settings
