@@ -36,6 +36,7 @@ const initialProfile = {
 export default function ProfilePage() {
   const [profile, setProfile] = React.useState(initialProfile);
   const [newSkill, setNewSkill] = React.useState("");
+  const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
 
   const incompleteSections = [];
   if (!profile.headline) incompleteSections.push("Headline");
@@ -64,7 +65,7 @@ export default function ProfilePage() {
   const handleAddExperience = (newExp: Omit<typeof profile.workExperience[0], 'id'>) => {
     setProfile(prev => ({
       ...prev,
-      workExperience: [...prev.workExperience, { ...newExp, id: Date.now() }]
+      workExperience: [{ ...newExp, id: Date.now() }, ...prev.workExperience]
     }));
   };
 
@@ -78,7 +79,7 @@ export default function ProfilePage() {
   const handleAddEducation = (newEdu: Omit<typeof profile.education[0], 'id'>) => {
     setProfile(prev => ({
       ...prev,
-      education: [...prev.education, { ...newEdu, id: Date.now() }]
+      education: [{ ...newEdu, id: Date.now() }, ...prev.education]
     }));
   };
 
@@ -87,6 +88,21 @@ export default function ProfilePage() {
       ...prev,
       education: prev.education.filter(edu => edu.id !== id)
     }));
+  };
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      setSelectedFile(e.target.files[0]);
+    }
+  };
+
+  const handleUpload = () => {
+    if (selectedFile) {
+      // In a real app, you would upload the file to a server.
+      // Here, we'll just update the profile state to show the change.
+      setProfile(prev => ({...prev, resumeUrl: selectedFile.name}));
+      setSelectedFile(null); // Reset after "upload"
+    }
   };
 
   return (
@@ -173,14 +189,14 @@ export default function ProfilePage() {
            <div className="space-y-2">
                 <Label htmlFor="resume-file">Upload Resume</Label>
                 <div className="flex items-center gap-2">
-                    <Input id="resume-file" type="file" accept=".pdf,.doc,.docx" />
-                    <Button variant="outline">
+                    <Input id="resume-file" type="file" accept=".pdf,.doc,.docx" onChange={handleFileSelect} />
+                    <Button variant="outline" onClick={handleUpload} disabled={!selectedFile}>
                         <Upload className="mr-2 h-4 w-4" />
                         Upload
                     </Button>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                    Current file: {profile.resumeUrl}
+                    Current file: {selectedFile ? selectedFile.name : profile.resumeUrl}
                 </p>
             </div>
         </CardContent>
@@ -389,3 +405,5 @@ function AddEducationDialog({ onAdd }: { onAdd: (edu: any) => void }) {
     </Dialog>
   );
 }
+
+    
