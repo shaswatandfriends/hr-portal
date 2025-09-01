@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -85,10 +86,10 @@ const JobSeekerNav = () => {
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              isActive={pathname.startsWith('/profile')}
+              isActive={pathname.startsWith('/dashboard/profile')}
               tooltip="Profile"
             >
-              <Link href="#">
+              <Link href="/dashboard/profile">
                 <User />
                 <span>Profile</span>
               </Link>
