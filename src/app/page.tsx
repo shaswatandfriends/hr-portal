@@ -1,45 +1,140 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, User, Building } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Briefcase, MapPin, Search, DollarSign, Building, Clock } from "lucide-react";
 import Link from "next/link";
+
+const jobs = [
+  {
+    title: "Senior HR Business Partner",
+    company: "Innovate Inc.",
+    location: "Bengaluru, KA",
+    salary: "₹18,00,000 - ₹25,00,000 PA",
+    type: "Full-time",
+    logo: "/placeholder.svg?text=II"
+  },
+  {
+    title: "Talent Acquisition Specialist",
+    company: "Tech Mahindra",
+    location: "Pune, MH",
+    salary: "₹8,00,000 - ₹12,00,000 PA",
+    type: "Full-time",
+    logo: "/placeholder.svg?text=TM"
+  },
+  {
+    title: "HR Manager",
+    company: "Wipro",
+    location: "Remote",
+    salary: "₹15,00,000 - ₹20,00,000 PA",
+    type: "Full-time",
+    logo: "/placeholder.svg?text=W"
+  },
+  {
+    title: "Recruitment Coordinator",
+    company: "Infosys",
+    location: "Hyderabad, TS",
+    salary: "₹5,00,000 - ₹7,00,000 PA",
+    type: "Contract",
+    logo: "/placeholder.svg?text=I"
+  },
+  {
+    title: "Learning & Development Lead",
+    company: "Tata Consultancy Services",
+    location: "Mumbai, MH",
+    salary: "₹20,00,000 - ₹28,00,000 PA",
+    type: "Full-time",
+    logo: "/placeholder.svg?text=TCS"
+  },
+  {
+    title: "HR Generalist",
+    company: "HCLTech",
+    location: "Chennai, TN",
+    salary: "₹7,00,000 - ₹10,00,000 PA",
+    type: "Full-time",
+    logo: "/placeholder.svg?text=HCL"
+  },
+];
 
 export default function RootPage() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-background">
-      <div className="text-center mb-12">
-        <Briefcase className="h-16 w-16 text-primary mx-auto mb-4" />
-        <h1 className="text-4xl font-bold tracking-tight font-heading">Welcome to HR Jobs</h1>
-        <p className="text-muted-foreground mt-2">The #1 platform for Human Resources professionals in India.</p>
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl w-full px-8">
-        <Card className="text-center">
-          <CardHeader>
-            <User className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-            <CardTitle className="font-heading">For Candidates</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground mb-6">Find your dream job, connect with top employers, and grow your career.</p>
-            <Button className="w-full" asChild>
-              <Link href="/login">Candidate Login</Link>
-            </Button>
-          </CardContent>
-        </Card>
-        <Card className="text-center">
-          <CardHeader>
-            <Building className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-            <CardTitle className="font-heading">For Employers</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground mb-6">Access a curated pool of HR talent and post your job openings.</p>
-            <Button className="w-full" asChild>
-              <Link href="/admin/login">Employer Login</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-       <footer className="absolute bottom-6 text-xs text-muted-foreground">
-        &copy; {new Date().getFullYear()} HR Jobs. All rights reserved.
+    <div className="flex flex-col min-h-screen bg-background">
+      <main className="flex-1">
+        <section className="w-full py-12 md:py-24 lg:py-32 bg-primary/10">
+          <div className="container px-4 md:px-6 text-center">
+            <div className="max-w-3xl mx-auto">
+              <h1 className="text-4xl font-bold tracking-tight font-heading sm:text-5xl md:text-6xl">
+                Find Your Next HR Opportunity
+              </h1>
+              <p className="mt-4 text-lg text-muted-foreground md:text-xl">
+                India’s first niche platform dedicated only to HR jobs.
+              </p>
+            </div>
+            <div className="mt-8 max-w-2xl mx-auto">
+              <div className="relative">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input
+                  type="search"
+                  placeholder="Search for jobs, companies, or keywords..."
+                  className="w-full pl-12 pr-4 py-3 rounded-full text-base"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="py-12 md:py-20">
+          <div className="container">
+            <h2 className="text-3xl font-bold tracking-tight text-center font-heading mb-10">Featured Jobs</h2>
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {jobs.map((job, index) => (
+                <Card key={index} className="overflow-hidden hover:shadow-lg transition-shadow duration-300">
+                  <CardHeader className="flex flex-row items-start gap-4 p-6">
+                    <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-muted flex items-center justify-center">
+                      <Briefcase className="h-6 w-6 text-muted-foreground"/>
+                    </div>
+                    <div className="flex-1">
+                      <CardTitle className="text-lg font-bold">{job.title}</CardTitle>
+                       <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+                        <Building className="h-4 w-4" />
+                        <span>{job.company}</span>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="px-6 pb-6 space-y-3">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <MapPin className="h-4 w-4" />
+                      <span>{job.location}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <DollarSign className="h-4 w-4" />
+                      <span>{job.salary}</span>
+                    </div>
+                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Clock className="h-4 w-4" />
+                      <span>{job.type}</span>
+                    </div>
+                    <div className="flex gap-2 pt-4">
+                      <Button className="w-full">Apply Now</Button>
+                      <Button variant="outline" className="w-full">View Details</Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+             <div className="text-center mt-12">
+              <Button size="lg" variant="outline">
+                Load More Jobs
+              </Button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+       <footer className="py-6 border-t">
+          <div className="container text-center text-sm text-muted-foreground">
+              &copy; {new Date().getFullYear()} HR Jobs. All rights reserved.
+          </div>
       </footer>
     </div>
   );

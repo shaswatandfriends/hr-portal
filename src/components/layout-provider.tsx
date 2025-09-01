@@ -17,6 +17,7 @@ import {
   Home,
   Settings,
   User,
+  LogIn,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -144,6 +145,27 @@ const AdminNav = () => {
   );
 }
 
+const PublicNav = () => {
+  return (
+     <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm lg:px-6">
+        <Link href="/" className="flex items-center gap-2">
+          <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10">
+            <Briefcase className="h-6 w-6" />
+          </Button>
+          <h1 className="text-xl font-semibold">HR Jobs</h1>
+        </Link>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" asChild>
+            <Link href="/admin/login">Employer Login</Link>
+          </Button>
+           <Button asChild>
+            <Link href="/login">Candidate Login</Link>
+          </Button>
+          <AnimatedThemeToggle />
+        </div>
+      </header>
+  )
+}
 
 export function LayoutProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -154,7 +176,12 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
   }
 
   if (pathname === '/') {
-    return <>{children}</>;
+    return (
+      <div>
+        <PublicNav />
+        <main>{children}</main>
+      </div>
+    )
   }
 
   return (
