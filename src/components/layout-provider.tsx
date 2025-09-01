@@ -22,7 +22,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { UserNav } from './user-nav';
 import { Button } from './ui/button';
-import { ThemeToggle } from './theme-toggle';
+import { AnimatedThemeToggle } from './animated-theme-toggle';
 
 const JobSeekerNav = () => {
   const pathname = usePathname();
@@ -166,7 +166,7 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
         <header className="flex h-16 items-center justify-between border-b bg-card px-4 lg:px-6">
           <SidebarTrigger className="md:hidden" />
           <div className="flex w-full items-center justify-end gap-4">
-            <ThemeToggle />
+            <AnimatedThemeToggle />
             <UserNav />
           </div>
         </header>

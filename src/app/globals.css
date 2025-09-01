@@ -68,3 +68,235 @@
     @apply bg-background text-foreground;
   }
 }
+
+:root {
+  --toggle-width: 140px;
+  --toggle-height: 56px;
+  --toggle-padding: 4px;
+  --knob-size: calc(var(--toggle-height) - 2 * var(--toggle-padding));
+  --sun-color: #ffba08;
+  --moon-color: #f0e68c;
+  --knob-bg-light: #fff;
+  --knob-bg-dark: #222;
+}
+
+.toggle {
+  position: relative;
+  width: var(--toggle-width);
+  height: var(--toggle-height);
+  border-radius: var(--toggle-height);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  background: #87ceeb;
+  transition: background-color 1s ease;
+}
+.dark .toggle {
+  background: #0a1a3a;
+  box-shadow: 0 0 20px 5px rgba(255 255 255 / 0.3);
+}
+
+/* Scenes container */
+.scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 1s ease;
+  border-radius: var(--toggle-height);
+}
+.scene svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.scene.day {
+  opacity: 1;
+}
+.dark .scene.day {
+  opacity: 0;
+}
+.scene.night {
+  opacity: 0;
+}
+.dark .scene.night {
+  opacity: 1;
+}
+
+/* Day Scene Animations */
+
+/* Sun rays pulsing */
+.sun-rays {
+  transform-origin: center;
+  animation: rotateRays 10s linear infinite;
+}
+
+@keyframes rotateRays {
+  0% { transform: rotate(0deg);}
+  100% { transform: rotate(360deg);}
+}
+
+/* Clouds drifting */
+.cloud {
+  fill: #fff;
+  filter: drop-shadow(0 0 2px rgba(255 255 255 / 0.7));
+  animation: drift 20s linear infinite;
+}
+.cloud:nth-child(1) {
+  animation-delay: 0s;
+}
+.cloud:nth-child(2) {
+  animation-delay: 10s;
+}
+
+@keyframes drift {
+  0% { transform: translateX(-20px);}
+  100% { transform: translateX(140px);}
+}
+
+/* Birds flying */
+.bird {
+  stroke: #fff;
+  stroke-width: 2;
+  fill: none;
+  animation: fly 12s linear infinite;
+}
+.bird:nth-child(1) {
+  animation-delay: 0s;
+}
+.bird:nth-child(2) {
+  animation-delay: 6s;
+}
+
+@keyframes fly {
+  0% { transform: translateX(-30px) translateY(0);}
+  50% { transform: translateX(70px) translateY(-10px);}
+  100% { transform: translateX(140px) translateY(0);}
+}
+
+/* Night Scene Animations */
+
+/* Moon glow pulse */
+.moon-glow {
+  fill: none;
+  stroke: #f0e68c;
+  stroke-width: 6;
+  filter: drop-shadow(0 0 6px #f0e68c);
+  animation: pulseGlow 3s ease-in-out infinite;
+}
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.6;}
+  50% { opacity: 1;}
+}
+
+/* Clouds slow drifting */
+.night-cloud {
+  fill: rgba(255, 255, 255, 0.15);
+  animation: driftNight 30s linear infinite;
+}
+.night-cloud:nth-child(1) {
+  animation-delay: 0s;
+}
+.night-cloud:nth-child(2) {
+  animation-delay: 15s;
+}
+
+@keyframes driftNight {
+  0% { transform: translateX(140px);}
+  100% { transform: translateX(-40px);}
+}
+
+/* Stars twinkle */
+.star {
+  fill: white;
+  filter: drop-shadow(0 0 1.5px white);
+  animation: twinkle 3s infinite ease-in-out;
+}
+.star:nth-child(1) { animation-delay: 0s; }
+.star:nth-child(2) { animation-delay: 1s; }
+.star:nth-child(3) { animation-delay: 2s; }
+.star:nth-child(4) { animation-delay: 1.5s; }
+
+@keyframes twinkle {
+  0%, 100% {opacity: 0.3;}
+  50% {opacity: 1;}
+}
+
+/* Toggle knob */
+.toggle-knob {
+  position: absolute;
+  top: var(--toggle-padding);
+  left: var(--toggle-padding);
+  width: var(--knob-size);
+  height: var(--knob-size);
+  background: var(--knob-bg-light);
+  border-radius: 50%;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.25),
+    inset 0 -3px 8px rgba(255, 255, 255, 0.9);
+  transition:
+    left 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.4s ease,
+    box-shadow 0.4s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  z-index: 10;
+}
+.dark .toggle-knob {
+  left: calc(100% - var(--toggle-height) + var(--toggle-padding));
+  background: var(--knob-bg-dark);
+  box-shadow:
+    0 0 18px 6px rgba(240 230 140 / 0.9),
+    inset 0 0 12px rgba(255 255 255 / 0.4);
+}
+
+/* Icons inside knob */
+.icon {
+  position: absolute;
+  width: 60%;
+  height: 60%;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.icon.sun {
+  stroke: var(--sun-color);
+  fill: none;
+  stroke-width: 2;
+}
+.icon.moon {
+  fill: var(--moon-color);
+  stroke: var(--moon-color);
+  stroke-width: 2;
+}
+
+html:not(.dark) .icon.sun {
+  opacity: 1;
+  transform: scale(1);
+  z-index: 2;
+}
+html:not(.dark) .icon.moon {
+  opacity: 0;
+  transform: scale(0.5);
+  z-index: 1;
+}
+
+.dark .icon.sun {
+  opacity: 0;
+  transform: scale(0.5);
+  z-index: 1;
+}
+.dark .icon.moon {
+  opacity: 1;
+  transform: scale(1);
+  z-index: 2;
+}
+
+/* Focus outline */
+.toggle:focus-visible {
+  outline: 3px solid var(--sun-color);
+  outline-offset: 4px;
+}
