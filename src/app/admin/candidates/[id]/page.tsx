@@ -11,6 +11,8 @@ import { ArrowLeft, Edit, FileText, Mail, Phone, Trash2, UserCog, CheckCircle2, 
 import Link from "next/link";
 import { CircularProgress } from "@/components/ui/circular-progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
 
 
 // Mock data - in a real app, you'd fetch this based on the `params.id`
@@ -42,6 +44,15 @@ const initialCandidateData = {
 export default function CandidateDetailsPage({ params }: { params: { id: string } }) {
   // In a real app, use params.id to fetch data
   const [candidate, setCandidate] = React.useState(initialCandidateData);
+  const { toast } = useToast();
+
+  const handleStatusUpdate = (newStatus: string) => {
+    setCandidate(prev => ({...prev, status: newStatus}));
+    toast({
+      title: "Candidate Status Updated",
+      description: `${candidate.name}'s status has been set to '${newStatus}'.`,
+    });
+  }
 
   const getVerificationBadgeVariant = (level: string) => {
     if (level.includes("Reference Verified")) return "default";
@@ -146,10 +157,27 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
                 Edit Profile
             </Link>
           </Button>
-           <Button variant="destructive">
-            <Trash2 className="mr-2 h-4 w-4" />
-            Delete Account
-          </Button>
+           <AlertDialog>
+                <AlertDialogTrigger asChild>
+                    <Button variant="destructive">
+                      <Trash2 className="mr-2 h-4 w-4" />
+                      Delete Account
+                    </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        This action cannot be undone. This will permanently delete the candidate's
+                        account and remove their data from our servers.
+                    </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction>Delete</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
       </div>
 
@@ -222,7 +250,7 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
                     </Link>
                   </div>
                 </div>
-                <Button size="sm" variant="outline">View</Button>
+                <Button size="sm" variant="outline" asChild><Link href={candidate.verification.linkedIn} target="_blank">View</Link></Button>
               </div>
 
                <div className="flex items-center justify-between rounded-md border p-4">
@@ -299,22 +327,54 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
             <CardDescription>Manage this candidate's profile and status.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
-            <Button>
+            <Button onClick={() => handleStatusUpdate('Verified')}>
               <CheckCircle2 className="mr-2 h-4 w-4" />
               Mark as 'Verified'
             </Button>
-            <Button variant="secondary">
+            <Button variant="secondary" onClick={() => handleStatusUpdate('Rejected')}>
               <XCircle className="mr-2 h-4 w-4" />
               Reject Profile
             </Button>
-            <Button variant="outline">
-              <UserCog className="mr-2 h-4 w-4" />
-              Reset Password
-            </Button>
-             <Button variant="destructive" className="bg-red-700 hover:bg-red-800">
-               <Trash2 className="mr-2 h-4 w-4" />
-              Suspend Account
-            </Button>
+            <AlertDialog>
+                <AlertDialogTrigger asChild>
+                    <Button variant="outline">
+                      <UserCog className="mr-2 h-4 w-4" />
+                      Reset Password
+                    </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                    <AlertDialogTitle>Are you sure you want to reset the password?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        This will send a password reset link to the candidate's email address. They will be logged out of all active sessions.
+                    </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction>Reset Password</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+             <AlertDialog>
+                <AlertDialogTrigger asChild>
+                    <Button variant="destructive" className="bg-red-700 hover:bg-red-800">
+                      <Trash2 className="mr-2 h-4 w-4" />
+                      Suspend Account
+                    </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                    <AlertDialogTitle>Are you sure you want to suspend this account?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        This will temporarily disable the candidate's account. They will not be able to log in or apply for jobs.
+                    </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction>Suspend</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
           </CardContent>
         </Card>
       

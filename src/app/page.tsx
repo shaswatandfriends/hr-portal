@@ -115,8 +115,12 @@ export default function RootPage() {
                       <span>{job.type}</span>
                     </div>
                     <div className="flex gap-2 pt-4">
-                      <Button className="w-full">Apply Now</Button>
-                      <Button variant="outline" className="w-full">View Details</Button>
+                      <Button className="w-full" asChild>
+                        <Link href="/login">Apply Now</Link>
+                      </Button>
+                      <Button variant="outline" className="w-full" asChild>
+                         <Link href="/login">View Details</Link>
+                      </Button>
                     </div>
                   </CardContent>
                 </Card>

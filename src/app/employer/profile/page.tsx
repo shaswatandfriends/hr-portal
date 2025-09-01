@@ -11,6 +11,7 @@ import { CheckCircle2, Lightbulb, Save, Upload } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CircularProgress } from "@/components/ui/circular-progress";
+import { useToast } from "@/hooks/use-toast";
 
 
 // Mock data - in a real app, this would be fetched for the logged-in employer
@@ -28,6 +29,7 @@ const initialProfile = {
 export default function EmployerProfilePage() {
   const [profile, setProfile] = React.useState(initialProfile);
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
+  const { toast } = useToast();
 
   const incompleteSections = [];
   if (!profile.phone) incompleteSections.push("Add a contact phone number.");
@@ -49,6 +51,13 @@ export default function EmployerProfilePage() {
       setProfile(prev => ({...prev, logoUrl: URL.createObjectURL(selectedFile) }));
     }
   };
+  
+  const handleSaveChanges = () => {
+    toast({
+      title: "Profile Saved",
+      description: "Your company's profile has been successfully updated.",
+    });
+  };
 
   return (
     <div className="space-y-8">
@@ -57,7 +66,7 @@ export default function EmployerProfilePage() {
             <h1 className="text-3xl font-bold tracking-tight font-heading">Company Profile</h1>
             <p className="text-muted-foreground">Update your company's information to attract top talent.</p>
         </div>
-        <Button>
+        <Button onClick={handleSaveChanges}>
             <Save className="mr-2 h-4 w-4" />
             Save Changes
         </Button>

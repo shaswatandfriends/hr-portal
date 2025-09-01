@@ -16,6 +16,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 
 
 // Mock data - in a real app, this would be fetched for the logged-in user
@@ -102,6 +103,7 @@ export default function ProfilePage() {
   const [profile, setProfile] = React.useState(initialProfile);
   const [newSkill, setNewSkill] = React.useState("");
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
+  const { toast } = useToast();
   
   const [locationsPopoverOpen, setLocationsPopoverOpen] = React.useState(false);
 
@@ -221,6 +223,13 @@ export default function ProfilePage() {
       return { ...prev, preferences: { ...prev.preferences, workArrangement: newArrangements } };
     });
   };
+  
+  const handleSaveChanges = () => {
+    toast({
+      title: "Profile Saved",
+      description: "Your changes have been successfully saved.",
+    });
+  };
 
   return (
     <div className="space-y-8">
@@ -229,7 +238,7 @@ export default function ProfilePage() {
             <h1 className="text-3xl font-bold tracking-tight font-heading">My Profile</h1>
             <p className="text-muted-foreground">Update your professional information to stand out to employers.</p>
         </div>
-        <Button>
+        <Button onClick={handleSaveChanges}>
             <Save className="mr-2 h-4 w-4" />
             Save Changes
         </Button>
