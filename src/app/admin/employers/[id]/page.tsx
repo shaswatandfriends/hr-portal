@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ArrowLeft, Briefcase, Building, Edit, Mail, Phone, Trash2, UserCog, Gem, CircleDollarSign } from "lucide-react";
+import { ArrowLeft, Briefcase, Building, Edit, Mail, Phone, Trash2, UserCog, Gem, CircleDollarSign, Lightbulb, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { CircularProgress } from "@/components/ui/circular-progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -34,9 +34,10 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
   const employer = employerData;
 
   const incompleteSections = [];
-  if (!employer.phone) incompleteSections.push("Phone Number");
-  if (employer.jobs.length === 0) incompleteSections.push("Post a job");
-  if (!employer.logo.startsWith('https')) incompleteSections.push("Company Logo");
+  if (!employer.phone) incompleteSections.push("Add a contact phone number.");
+  if (employer.jobs.length === 0) incompleteSections.push("Post the first job to start attracting talent.");
+  if (employer.logo.includes('placeholder')) incompleteSections.push("Upload a company logo to improve brand visibility.");
+  if (employer.profileCompletion < 100) incompleteSections.push("Complete all profile sections to build trust with candidates.");
 
 
   return (
@@ -61,15 +62,8 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
                     </div>
                   </TooltipTrigger>
                   <TooltipContent>
-                    <p className="font-semibold mb-2">Profile Completion</p>
-                    {incompleteSections.length > 0 ? (
-                      <ul className="list-disc list-inside text-xs">
-                        <li>Complete your profile for better visibility:</li>
-                        {incompleteSections.map(section => <li key={section} className="pl-2">{section}</li>)}
-                      </ul>
-                    ) : (
-                       <p className="text-xs">Profile is complete!</p>
-                    )}
+                     <p className="font-semibold mb-2">Profile Completion</p>
+                    <p className="text-xs">{employer.profileCompletion}% complete</p>
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
@@ -96,48 +90,70 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle>Contact Information</CardTitle>
+      <div className="grid gap-6 md:grid-cols-3">
+        <Card className="md:col-span-2">
+           <CardHeader>
+            <CardTitle>Company Overview</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex items-center gap-2">
-              <Mail className="h-4 w-4 text-muted-foreground" />
-              <span>{employer.email}</span>
+          <CardContent className="grid md:grid-cols-2 gap-6">
+            <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Mail className="h-4 w-4 text-muted-foreground" />
+                  <span>{employer.email}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Phone className="h-4 w-4 text-muted-foreground" />
+                  <span>{employer.phone}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Building className="h-4 w-4 text-muted-foreground" />
+                  <span>Joined: {employer.memberSince}</span>
+                </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Phone className="h-4 w-4 text-muted-foreground" />
-              <span>{employer.phone}</span>
-            </div>
-             <div className="flex items-center gap-2">
-              <Building className="h-4 w-4 text-muted-foreground" />
-              <span>Joined: {employer.memberSince}</span>
-            </div>
+             <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                    <Gem className="h-4 w-4 text-muted-foreground" />
+                    <span className="font-semibold">{employer.plan} Plan</span>
+                </div>
+                <div className="flex items-center gap-2">
+                    <CircleDollarSign className="h-4 w-4 text-muted-foreground" />
+                    <span className="font-semibold">{employer.credits} Credits Remaining</span>
+                </div>
+                 <p className="text-sm text-muted-foreground pt-2">Next renewal: 2024-12-15</p>
+             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardHeader>
-            <CardTitle>Subscription & Credits</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-             <div className="flex items-center gap-2">
-                <Gem className="h-4 w-4 text-muted-foreground" />
-                <span className="font-semibold">{employer.plan} Plan</span>
-             </div>
-             <div className="flex items-center gap-2">
-                <CircleDollarSign className="h-4 w-4 text-muted-foreground" />
-                <span className="font-semibold">{employer.credits} Credits Remaining</span>
-             </div>
-             <p className="text-sm text-muted-foreground pt-2">Next renewal: 2024-12-15</p>
-          </CardContent>
+            <CardHeader>
+              <CardTitle>Suggestions for Employer</CardTitle>
+            </CardHeader>
+            <CardContent>
+                {incompleteSections.length > 0 ? (
+                <ul className="space-y-3">
+                    {incompleteSections.map((tip, index) => (
+                    <li key={index} className="flex items-start gap-3">
+                        <Lightbulb className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                        <span className="text-sm text-muted-foreground">{tip}</span>
+                    </li>
+                    ))}
+                </ul>
+                ) : (
+                <div className="text-center text-muted-foreground py-4">
+                    <CheckCircle2 className="h-8 w-8 mx-auto mb-2 text-green-500" />
+                    <p className="text-sm">Profile is looking great!</p>
+                </div>
+                )}
+            </CardContent>
         </Card>
-         <Card>
-          <CardHeader>
-            <CardTitle>Admin Actions</CardTitle>
-          </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-2">
-            <Button variant="outline">
+      </div>
+
+       <Card>
+        <CardHeader>
+          <CardTitle>Admin Actions</CardTitle>
+          <CardDescription>Manage this employer's account and subscription.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap gap-2">
+             <Button variant="outline">
               <UserCog className="mr-2 h-4 w-4" />
               Reset Password
             </Button>
@@ -149,13 +165,12 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
                <Gem className="mr-2 h-4 w-4" />
               Change Plan
             </Button>
-             <Button variant="outline">
+             <Button variant="destructive">
                <Trash2 className="mr-2 h-4 w-4" />
-              Suspend
+              Suspend Account
             </Button>
-          </CardContent>
-        </Card>
-      </div>
+        </CardContent>
+       </Card>
 
       <Card>
         <CardHeader>
