@@ -47,9 +47,11 @@ export default function EmployerDashboardPage() {
               Upgrade Plan
             </Link>
            </Button>
-          <Button>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Post a New Job
+          <Button asChild>
+            <Link href="#">
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Post a New Job
+            </Link>
           </Button>
         </div>
       </div>
@@ -126,9 +128,11 @@ export default function EmployerDashboardPage() {
                   <CardTitle>Recent Job Postings</CardTitle>
                   <CardDescription>An overview of your current and past job listings.</CardDescription>
                 </div>
-                 <Button variant="outline" size="sm">
+                 <Button variant="outline" size="sm" asChild>
+                   <Link href="#">
                     View All Jobs
                     <ArrowRight className="ml-2 h-4 w-4" />
+                   </Link>
                  </Button>
              </div>
         </CardHeader>
@@ -153,8 +157,10 @@ export default function EmployerDashboardPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="outline" size="sm">
+                    <Button variant="outline" size="sm" asChild>
+                      <Link href="#">
                         View Applicants
+                      </Link>
                     </Button>
                   </TableCell>
                 </TableRow>

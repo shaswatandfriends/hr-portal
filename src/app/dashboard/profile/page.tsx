@@ -196,7 +196,7 @@ export default function ProfilePage() {
   const handleRemoveCertificate = (id: number) => {
     setProfile(prev => ({
       ...prev,
-      certifications: prev.certifications.filter(cert => cert.id !== id)
+      certifications: prev.certifications.filter(cert => cert.id !== cert.id)
     }));
   };
 
@@ -727,7 +727,3 @@ function AddCertificateDialog({ onAdd }: { onAdd: (cert: any) => void }) {
     </Dialog>
   );
 }
-
-    
-
-    

@@ -257,8 +257,10 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="outline" size="sm">
+                    <Button variant="outline" size="sm" asChild>
+                      <Link href="#">
                         View Job
+                      </Link>
                     </Button>
                   </TableCell>
                 </TableRow>
