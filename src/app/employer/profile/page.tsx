@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Save, Upload, Link as LinkIcon, Building } from "lucide-react";
+import { Save, Upload } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
 
 // Mock data - in a real app, this would be fetched for the logged-in employer
 const initialProfile = {
@@ -18,6 +20,7 @@ const initialProfile = {
   logoUrl: "/placeholder.svg?text=TC",
   website: "https://www.techcorp.com",
   about: "TechCorp is a leading innovator in enterprise software solutions, dedicated to helping businesses streamline their operations and achieve digital transformation. We foster a culture of collaboration and growth.",
+  companySize: "501-1000 employees",
 };
 
 export default function EmployerProfilePage() {
@@ -91,6 +94,23 @@ export default function EmployerProfilePage() {
                 <div className="space-y-2">
                     <Label htmlFor="website">Website</Label>
                     <Input id="website" defaultValue={profile.website} placeholder="https://yourcompany.com"/>
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="company-size">Company Size</Label>
+                    <Select defaultValue={profile.companySize}>
+                        <SelectTrigger id="company-size">
+                            <SelectValue placeholder="Select company size" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="1-10 employees">1-10 employees</SelectItem>
+                            <SelectItem value="11-50 employees">11-50 employees</SelectItem>
+                            <SelectItem value="51-200 employees">51-200 employees</SelectItem>
+                            <SelectItem value="201-500 employees">201-500 employees</SelectItem>
+                            <SelectItem value="501-1000 employees">501-1000 employees</SelectItem>
+                            <SelectItem value="1001-5000 employees">1001-5000 employees</SelectItem>
+                            <SelectItem value="5000+ employees">5000+ employees</SelectItem>
+                        </SelectContent>
+                    </Select>
                 </div>
              </div>
              <div className="space-y-2">
