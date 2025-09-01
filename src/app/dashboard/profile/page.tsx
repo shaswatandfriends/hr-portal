@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { PlusCircle, Trash2, Save, Upload, Award } from "lucide-react";
+import { PlusCircle, Trash2, Save, Upload, Award, MapPin } from "lucide-react";
 import { CircularProgress } from "@/components/ui/circular-progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 // Mock data - in a real app, this would be fetched for the logged-in user
 const initialProfile = {
@@ -32,6 +33,10 @@ const initialProfile = {
   certifications: [
     { id: 1, name: "Certified Professional in Human Resources (PHR)", organization: "HRCI", year: "2020" },
   ],
+  preferences: {
+    workArrangement: "Hybrid",
+    locations: ["Bengaluru, KA", "Gurugram, HR"],
+  },
   profileCompletion: 85,
 };
 
@@ -39,6 +44,7 @@ const initialProfile = {
 export default function ProfilePage() {
   const [profile, setProfile] = React.useState(initialProfile);
   const [newSkill, setNewSkill] = React.useState("");
+  const [newLocation, setNewLocation] = React.useState("");
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
 
   const incompleteSections = [];
@@ -48,6 +54,8 @@ export default function ProfilePage() {
   if (profile.education.length === 0) incompleteSections.push("Education");
   if (profile.skills.length === 0) incompleteSections.push("Skills");
   if (profile.certifications.length === 0) incompleteSections.push("Certifications");
+  if (profile.preferences.locations.length === 0) incompleteSections.push("Preferred Locations");
+
 
   const handleAddSkill = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && newSkill.trim() !== "") {
@@ -63,6 +71,32 @@ export default function ProfilePage() {
       setProfile(prev => ({
           ...prev,
           skills: prev.skills.filter(skill => skill !== skillToRemove)
+      }));
+  }
+
+    const handleAddLocation = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && newLocation.trim() !== "") {
+        if (!profile.preferences.locations.includes(newLocation.trim())) {
+            setProfile(prev => ({
+              ...prev, 
+              preferences: {
+                ...prev.preferences, 
+                locations: [...prev.preferences.locations, newLocation.trim()]
+              }
+            }));
+        }
+        setNewLocation("");
+        e.preventDefault();
+    }
+  }
+
+  const handleRemoveLocation = (locationToRemove: string) => {
+      setProfile(prev => ({
+        ...prev,
+        preferences: {
+          ...prev.preferences,
+          locations: prev.preferences.locations.filter(loc => loc !== locationToRemove)
+        }
       }));
   }
 
@@ -219,6 +253,65 @@ export default function ProfilePage() {
             </div>
         </CardContent>
       </Card>
+
+      {/* Job Preferences */}
+      <Card>
+        <CardHeader>
+            <CardTitle>Job Preferences</CardTitle>
+            <CardDescription>Help us find the best opportunities for you.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+            <div className="space-y-3">
+                <Label>What is your preferred work arrangement?</Label>
+                <RadioGroup 
+                  defaultValue={profile.preferences.workArrangement} 
+                  className="flex flex-col md:flex-row gap-4"
+                   onValueChange={(value) => setProfile(p => ({...p, preferences: {...p.preferences, workArrangement: value}}))}
+                >
+                    <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="On-site" id="r-onsite" />
+                        <Label htmlFor="r-onsite">On-site</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="Hybrid" id="r-hybrid" />
+                        <Label htmlFor="r-hybrid">Hybrid</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="Remote" id="r-remote" />
+                        <Label htmlFor="r-remote">Remote</Label>
+                    </div>
+                </RadioGroup>
+            </div>
+             <div className="space-y-3">
+                <Label htmlFor="locations">What are your preferred work locations?</Label>
+                <Input 
+                    id="locations" 
+                    placeholder="e.g., Mumbai, MH" 
+                    value={newLocation}
+                    onChange={(e) => setNewLocation(e.target.value)}
+                    onKeyDown={handleAddLocation}
+                />
+                <p className="text-xs text-muted-foreground">Press Enter to add a location.</p>
+                <div className="flex flex-wrap gap-2 pt-2">
+                    {profile.preferences.locations.map(loc => (
+                        <div key={loc} className="flex items-center gap-1 bg-secondary text-secondary-foreground rounded-full pl-3 pr-1 py-1 text-sm">
+                            <MapPin className="h-3 w-3 mr-1" />
+                            <span>{loc}</span>
+                            <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className="h-5 w-5 rounded-full"
+                                onClick={() => handleRemoveLocation(loc)}
+                            >
+                                <Trash2 className="h-3 w-3" />
+                            </Button>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </CardContent>
+      </Card>
+
 
       {/* Work Experience */}
       <Card>
