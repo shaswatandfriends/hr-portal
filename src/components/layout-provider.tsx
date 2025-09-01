@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import {
@@ -22,6 +23,7 @@ import {
   CreditCard,
   Shield,
   BadgeCheck,
+  Users,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -136,6 +138,18 @@ const EmployerNav = () => {
               <Link href="/employer/dashboard">
                 <Home />
                 <span>Dashboard</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname.startsWith('/employer/candidates')}
+              tooltip="Find Candidates"
+            >
+              <Link href="/employer/candidates">
+                <Users />
+                <span>Find Candidates</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
