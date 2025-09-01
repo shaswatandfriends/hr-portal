@@ -100,10 +100,10 @@ const JobSeekerNav = () => {
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              isActive={pathname.startsWith('/settings')}
+              isActive={pathname.startsWith('/dashboard/settings')}
               tooltip="Settings"
             >
-              <Link href="#">
+              <Link href="/dashboard/settings">
                 <Settings />
                 <span>Settings</span>
               </Link>
@@ -184,10 +184,10 @@ const EmployerNav = () => {
             <SidebarMenuItem>
               <SidebarMenuButton
                 asChild
-                isActive={pathname.startsWith('/settings')}
+                isActive={pathname.startsWith('/employer/settings')}
                 tooltip="Settings"
               >
-                <Link href="#">
+                <Link href="/employer/settings">
                   <Settings />
                   <span>Settings</span>
                 </Link>
@@ -247,7 +247,7 @@ const AdminNav = () => {
                 isActive={pathname.startsWith('/admin/settings')}
                 tooltip="Settings"
               >
-                <Link href="#">
+                <Link href="/admin/settings">
                   <Settings />
                   <span>Settings</span>
                 </Link>
