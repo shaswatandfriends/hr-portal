@@ -3,8 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Briefcase, Users, FileText, ArrowRight } from "lucide-react";
+import { Briefcase, Users, FileText, ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
+import { Input } from "@/components/ui/input";
 
 const employers = [
   {
@@ -99,8 +100,14 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle>Manage Employers</CardTitle>
-            <p className="text-sm text-muted-foreground pt-1">
+            <div className="flex items-center justify-between gap-4">
+              <CardTitle>Manage Employers</CardTitle>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input placeholder="Search employers..." className="pl-9" />
+              </div>
+            </div>
+            <p className="text-sm text-muted-foreground pt-2">
               View, edit, and manage all employer accounts.
             </p>
           </CardHeader>
@@ -141,8 +148,14 @@ export default function AdminDashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Manage Candidates</CardTitle>
-             <p className="text-sm text-muted-foreground pt-1">
+             <div className="flex items-center justify-between gap-4">
+              <CardTitle>Manage Candidates</CardTitle>
+               <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input placeholder="Search candidates..." className="pl-9" />
+              </div>
+            </div>
+             <p className="text-sm text-muted-foreground pt-2">
               Review, verify, and manage candidate profiles.
             </p>
           </CardHeader>
