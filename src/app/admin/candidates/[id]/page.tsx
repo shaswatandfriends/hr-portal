@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ArrowLeft, Edit, FileText, Mail, Phone, Trash2, UserCog, CheckCircle2, XCircle, Linkedin, BadgeCheck, Send, Lightbulb } from "lucide-react";
+import { ArrowLeft, Edit, FileText, Mail, Phone, Trash2, UserCog, CheckCircle2, XCircle, Linkedin, BadgeCheck, Send, Lightbulb, Check } from "lucide-react";
 import Link from "next/link";
 import { CircularProgress } from "@/components/ui/circular-progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -222,9 +222,30 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                         <Button variant="ghost" size="icon">
-                            <Send className="h-4 w-4" />
-                         </Button>
+                         <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                               <Button variant="ghost" size="icon">
+                                  <Send className="h-4 w-4" />
+                               </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Send Reminder</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                         <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                               <Button variant="ghost" size="icon">
+                                  <Check className="h-4 w-4" />
+                               </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Mark as Verified</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
                       </TableCell>
                     </TableRow>
                   ))}
