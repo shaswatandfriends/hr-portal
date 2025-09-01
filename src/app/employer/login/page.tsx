@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -66,12 +67,12 @@ export default function EmployerLoginPage() {
               </div>
             </TabsContent>
           </Tabs>
-          <Button type="submit" className="w-full mt-6" asChild>
+          <Button type="submit" className="w-full mt-6 transition-all duration-300 hover:shadow-lg hover:-translate-y-1" asChild>
             <Link href="/employer/dashboard">Sign In</Link>
           </Button>
            <div className="mt-4 text-center text-sm">
             Don't have an account?{" "}
-            <Link href="#" className="underline">
+            <Link href="/employer/signup" className="underline">
               Sign up
             </Link>
           </div>

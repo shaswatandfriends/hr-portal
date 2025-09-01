@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import {
@@ -37,7 +36,7 @@ const JobSeekerNav = () => {
     <>
       <SidebarHeader>
         <Link href="/" className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10">
+          <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
             <Briefcase className="h-6 w-6" />
           </Button>
           <h1 className="text-xl font-semibold">HR Jobs</h1>
@@ -121,7 +120,7 @@ const EmployerNav = () => {
     <>
       <SidebarHeader>
         <Link href="/employer/dashboard" className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10">
+          <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
             <Briefcase className="h-6 w-6" />
           </Button>
           <h1 className="text-xl font-semibold">HR Jobs Employer</h1>
@@ -205,7 +204,7 @@ const AdminNav = () => {
     <>
       <SidebarHeader>
         <Link href="/admin/dashboard" className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10">
+          <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
             <Shield className="h-6 w-6" />
           </Button>
           <h1 className="text-xl font-semibold">Admin Panel</h1>
@@ -264,16 +263,16 @@ const PublicNav = () => {
   return (
      <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm lg:px-6">
         <Link href="/" className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10">
+          <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
             <Briefcase className="h-6 w-6" />
           </Button>
           <h1 className="text-xl font-semibold">HR Jobs</h1>
         </Link>
         <div className="flex items-center gap-2">
-          <Button variant="outline" asChild>
+          <Button variant="outline" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
             <Link href="/employer/login">Employer Login</Link>
           </Button>
-           <Button asChild>
+           <Button asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
             <Link href="/login">Candidate Login</Link>
           </Button>
           <AnimatedThemeToggle />
@@ -287,7 +286,7 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
   const isEmployer = pathname.startsWith('/employer');
   const isAdmin = pathname.startsWith('/admin');
 
-  if (['/login', '/employer/login', '/admin/login'].includes(pathname)) {
+  if (['/login', '/employer/login', '/admin/login', '/signup', '/employer/signup'].includes(pathname)) {
     return <>{children}</>;
   }
 
