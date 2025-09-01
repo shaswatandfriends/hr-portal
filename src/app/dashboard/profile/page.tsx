@@ -1,17 +1,13 @@
 
-'use client';
-
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { PlusCircle, Trash2, Save, Loader2 } from "lucide-react";
-import { useState } from "react";
-import { parseResume, ParsedResume } from "@/ai/flows/parse-resume-flow";
+import { PlusCircle, Trash2, Save, Upload } from "lucide-react";
 
 // Mock data - in a real app, this would be fetched for the logged-in user
-const initialProfile = {
+const profile = {
   name: "Anjali Sharma",
   email: "anjali.sharma@example.com",
   phone: "+91 99887 76655",
@@ -30,39 +26,6 @@ const initialProfile = {
 
 
 export default function ProfilePage() {
-  const [profile, setProfile] = useState(initialProfile);
-  const [isParsing, setIsParsing] = useState(false);
-  const [newResumeFile, setNewResumeFile] = useState<File | null>(null);
-
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      setNewResumeFile(file);
-      setIsParsing(true);
-      try {
-        const reader = new FileReader();
-        reader.onloadend = async () => {
-          const dataUri = reader.result as string;
-          const parsedData: ParsedResume = await parseResume({ resumeDataUri: dataUri });
-          
-          setProfile(prevProfile => ({
-            ...prevProfile,
-            headline: parsedData.headline || prevProfile.headline,
-            workExperience: parsedData.workExperience.map((exp, index) => ({...exp, id: index + 1})) || prevProfile.workExperience,
-            education: parsedData.education.map((edu, index) => ({...edu, id: index + 1})) || prevProfile.education,
-            skills: parsedData.skills || prevProfile.skills,
-            resumeUrl: file.name,
-          }));
-        };
-        reader.readAsDataURL(file);
-      } catch (error) {
-        console.error("Failed to parse resume:", error);
-        // Optionally, show a toast notification to the user
-      } finally {
-        setIsParsing(false);
-      }
-    }
-  };
 
   return (
     <div className="space-y-8">
@@ -71,8 +34,8 @@ export default function ProfilePage() {
             <h1 className="text-3xl font-bold tracking-tight font-heading">My Profile</h1>
             <p className="text-muted-foreground">Update your professional information to stand out to employers.</p>
         </div>
-        <Button disabled={isParsing}>
-            {isParsing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+        <Button>
+            <Save className="mr-2 h-4 w-4" />
             Save Changes
         </Button>
       </div>
@@ -110,7 +73,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="headline">Professional Headline</Label>
-                    <Input id="headline" value={profile.headline} onChange={(e) => setProfile({...profile, headline: e.target.value})} placeholder="e.g., Senior Talent Acquisition Specialist"/>
+                    <Input id="headline" defaultValue={profile.headline} placeholder="e.g., Senior Talent Acquisition Specialist"/>
                 </div>
              </div>
         </CardContent>
@@ -120,22 +83,20 @@ export default function ProfilePage() {
       <Card>
         <CardHeader>
           <CardTitle>Resume/CV</CardTitle>
-           <CardDescription>Upload your latest resume. This will be visible to employers and will auto-fill your profile.</CardDescription>
+           <CardDescription>Upload your latest resume. This will be visible to employers.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center gap-4 p-4 border rounded-lg">
-             <p className="flex-1 text-sm font-medium">
-                {newResumeFile ? `Current file: ${newResumeFile.name}` : "No resume uploaded."}
-            </p>
-            <Button variant="outline" disabled>
-                Replace Resume
-            </Button>
-          </div>
            <div className="space-y-2">
-                <Label htmlFor="resume-file">Upload New Resume</Label>
-                <Input id="resume-file" type="file" onChange={handleFileChange} disabled={isParsing} accept=".pdf,.doc,.docx" />
+                <Label htmlFor="resume-file">Upload Resume</Label>
+                <div className="flex items-center gap-2">
+                    <Input id="resume-file" type="file" accept=".pdf,.doc,.docx" />
+                    <Button variant="outline">
+                        <Upload className="mr-2 h-4 w-4" />
+                        Upload
+                    </Button>
+                </div>
                 <p className="text-xs text-muted-foreground">
-                    {isParsing ? "Parsing your resume, please wait..." : "Upload a new resume to automatically update your profile. (PDF, DOC, DOCX)"}
+                    Current file: {profile.resumeUrl}
                 </p>
             </div>
         </CardContent>
