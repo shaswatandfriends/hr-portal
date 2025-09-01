@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { PlusCircle, Trash2, Save, Upload } from "lucide-react";
+import { PlusCircle, Trash2, Save, Upload, Award } from "lucide-react";
 import { CircularProgress } from "@/components/ui/circular-progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -29,6 +29,9 @@ const initialProfile = {
     { id: 1, degree: "MBA in Human Resources", institution: "University of Delhi", year: "2018" },
   ],
   skills: ["Talent Acquisition", "Employee Relations", "Performance Management", "HR Policies", "Recruiting"],
+  certifications: [
+    { id: 1, name: "Certified Professional in Human Resources (PHR)", organization: "HRCI", year: "2020" },
+  ],
   profileCompletion: 85,
 };
 
@@ -44,6 +47,7 @@ export default function ProfilePage() {
   if (profile.workExperience.length === 0) incompleteSections.push("Work Experience");
   if (profile.education.length === 0) incompleteSections.push("Education");
   if (profile.skills.length === 0) incompleteSections.push("Skills");
+  if (profile.certifications.length === 0) incompleteSections.push("Certifications");
 
   const handleAddSkill = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && newSkill.trim() !== "") {
@@ -87,6 +91,20 @@ export default function ProfilePage() {
     setProfile(prev => ({
       ...prev,
       education: prev.education.filter(edu => edu.id !== id)
+    }));
+  };
+
+  const handleAddCertificate = (newCert: Omit<typeof profile.certifications[0], 'id'>) => {
+    setProfile(prev => ({
+      ...prev,
+      certifications: [{ ...newCert, id: Date.now() }, ...prev.certifications]
+    }));
+  };
+
+  const handleRemoveCertificate = (id: number) => {
+    setProfile(prev => ({
+      ...prev,
+      certifications: prev.certifications.filter(cert => cert.id !== id)
     }));
   };
 
@@ -224,6 +242,11 @@ export default function ProfilePage() {
                     </Button>
                 </div>
             ))}
+             {profile.workExperience.length === 0 && (
+                <div className="text-center py-10 border-dashed border-2 rounded-lg">
+                    <p className="text-muted-foreground">You haven't added any work experience yet.</p>
+                </div>
+            )}
         </CardContent>
       </Card>
 
@@ -249,8 +272,45 @@ export default function ProfilePage() {
                     </Button>
                 </div>
             ))}
+             {profile.education.length === 0 && (
+                <div className="text-center py-10 border-dashed border-2 rounded-lg">
+                    <p className="text-muted-foreground">You haven't added any education yet.</p>
+                </div>
+            )}
         </CardContent>
       </Card>
+
+      {/* Certifications */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+             <div>
+                <CardTitle>Certifications</CardTitle>
+                <CardDescription>List your professional certifications and licenses.</CardDescription>
+             </div>
+             <AddCertificateDialog onAdd={handleAddCertificate} />
+        </CardHeader>
+        <CardContent className="space-y-4">
+            {profile.certifications.map(cert => (
+                <div key={cert.id} className="flex items-start gap-4 p-4 border rounded-lg">
+                    <Award className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
+                    <div className="flex-1 space-y-1">
+                        <h4 className="font-semibold">{cert.name}</h4>
+                        <p className="text-sm">{cert.organization}</p>
+                        <p className="text-xs text-muted-foreground">Issued: {cert.year}</p>
+                    </div>
+                     <Button variant="ghost" size="icon" onClick={() => handleRemoveCertificate(cert.id)}>
+                        <Trash2 className="h-4 w-4" />
+                    </Button>
+                </div>
+            ))}
+            {profile.certifications.length === 0 && (
+                <div className="text-center py-10 border-dashed border-2 rounded-lg">
+                    <p className="text-muted-foreground">You haven't added any certifications yet.</p>
+                </div>
+            )}
+        </CardContent>
+      </Card>
+
 
        {/* Skills */}
       <Card>
@@ -406,4 +466,57 @@ function AddEducationDialog({ onAdd }: { onAdd: (edu: any) => void }) {
   );
 }
 
+
+function AddCertificateDialog({ onAdd }: { onAdd: (cert: any) => void }) {
+  const [isOpen, setIsOpen] = React.useState(false);
+  const [name, setName] = React.useState("");
+  const [organization, setOrganization] = React.useState("");
+  const [year, setYear] = React.useState("");
+
+  const handleSubmit = () => {
+    if (name && organization && year) {
+      onAdd({ name, organization, year });
+      setIsOpen(false);
+      setName("");
+      setOrganization("");
+      setYear("");
+    }
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm">
+          <PlusCircle className="mr-2 h-4 w-4" />
+          Add Certificate
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>Add Certificate</DialogTitle>
+          <DialogDescription>
+            Fill in the details of your certification. Click save when you're done.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-4 py-4">
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="name" className="text-right">Certificate</Label>
+            <Input id="name" value={name} onChange={e => setName(e.target.value)} className="col-span-3" placeholder="e.g. Certified Professional in HR" />
+          </div>
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="organization" className="text-right">Organization</Label>
+            <Input id="organization" value={organization} onChange={e => setOrganization(e.target.value)} className="col-span-3" placeholder="e.g. HRCI" />
+          </div>
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="year" className="text-right">Year</Label>
+            <Input id="year" value={year} onChange={e => setYear(e.target.value)} className="col-span-3" placeholder="e.g. 2020" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button type="button" onClick={handleSubmit}>Save changes</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
     
