@@ -1,109 +1,85 @@
-'use client';
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { ArrowRight, Briefcase, CheckCircle2, FileText, Linkedin, Award } from "lucide-react";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
-import { Progress } from "@/components/ui/progress";
+import { PlusCircle, MapPin, Briefcase, ArrowRight, Building, Users } from "lucide-react";
 
-const recommendedJobs = [
-    {
-      title: "Recruitment Specialist",
-      company: "Stripe",
-      location: "Remote",
-    },
-    {
-      title: "HR Business Partner",
-      company: "Google",
-      location: "Bengaluru, KA",
-    },
-    {
-      title: "Payroll Coordinator",
-      company: "Netflix",
-      location: "Mumbai, MH",
-    }
-]
+const jobs = [
+  { id: '1', title: "Senior Product Manager", location: "Remote", type: "Full-time" },
+  { id: '2', title: "UX/UI Designer", location: "New York, NY", type: "Contract" },
+  { id: '3', title: "Lead Backend Engineer (Go)", location: "San Francisco, CA", type: "Full-time" },
+  { id: '4', title: "Marketing Specialist", location: "Austin, TX", type: "Full-time" },
+];
 
-export default function DashboardPage() {
+export default function LandingPage() {
   return (
-    <div className="container mx-auto">
-      <div className="mb-8 space-y-2">
-        <h1 className="font-headline text-3xl font-bold tracking-tight">Candidate Dashboard</h1>
-        <p className="text-muted-foreground">Welcome back, Anjali! Let's land your next HR role.</p>
+    <div className="container mx-auto p-4 md:p-6 lg:p-8">
+      <div className="text-center py-16">
+        <h1 className="font-headline text-4xl md:text-5xl font-bold tracking-tight">Find Your Next HR Role</h1>
+        <p className="text-muted-foreground mt-4 max-w-2xl mx-auto">India’s first niche platform dedicated only to HR jobs. We connect verified HR talent with the best companies.</p>
+        <div className="mt-8 flex justify-center gap-4">
+           <Button asChild size="lg">
+                <Link href="/login">Find a Job</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+                <Link href="/jobs">Hire Talent</Link>
+            </Button>
+        </div>
       </div>
       
-      <div className="grid gap-8 lg:grid-cols-3">
-        <div className="lg:col-span-2 space-y-8">
-            <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline">Recommended For You</CardTitle>
-                    <CardDescription>Based on your profile and saved searches.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="space-y-4">
-                        {recommendedJobs.map((job, index) => (
-                            <div key={index} className="flex items-center justify-between p-3 rounded-lg hover:bg-muted/50">
-                                <div className="flex items-center gap-4">
-                                    <div className="bg-muted p-3 rounded-md">
-                                        <Briefcase className="h-6 w-6 text-muted-foreground"/>
-                                    </div>
-                                    <div>
-                                        <p className="font-semibold">{job.title}</p>
-                                        <p className="text-sm text-muted-foreground">{job.company} &middot; {job.location}</p>
-                                    </div>
-                                </div>
-                                <Button variant="outline" size="sm">
-                                    View
-                                    <ArrowRight className="ml-2 h-4 w-4"/>
-                                </Button>
-                            </div>
-                        ))}
-                    </div>
-                </CardContent>
-            </Card>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 my-16">
+        <Card className="flex flex-col items-center p-8 text-center">
+            <Users className="h-12 w-12 text-primary mb-4"/>
+            <CardTitle className="font-headline text-xl">For Job Seekers</CardTitle>
+            <CardDescription className="mt-2">Access exclusive HR jobs, get your profile verified, and stand out to top employers.</CardDescription>
+            <Button asChild className="mt-6">
+                <Link href="/login">Candidate Login <ArrowRight className="ml-2"/></Link>
+            </Button>
+        </Card>
+        <Card className="flex flex-col items-center p-8 text-center">
+            <Building className="h-12 w-12 text-primary mb-4"/>
+            <CardTitle className="font-headline text-xl">For Employers</CardTitle>
+            <CardDescription className="mt-2">Post jobs, search our database of verified HR professionals, and hire faster.</CardDescription>
+            <Button asChild className="mt-6">
+                <Link href="/jobs">Employer Login <ArrowRight className="ml-2"/></Link>
+            </Button>
+        </Card>
+      </div>
+
+
+      <div>
+        <div className="flex items-center justify-between mb-6">
+            <div>
+            <h2 className="font-headline text-3xl font-bold tracking-tight">Recent Job Openings</h2>
+            <p className="text-muted-foreground">Explore the latest opportunities in the HR field.</p>
+            </div>
+            <Button variant="outline" asChild>
+                <Link href="/jobs">View All Jobs</Link>
+            </Button>
         </div>
-        <div className="lg:col-span-1">
-            <Card>
+
+        <div className="grid gap-6 md:grid-cols-2">
+            {jobs.map((job) => (
+            <Card key={job.id} className="flex flex-col">
                 <CardHeader>
-                    <CardTitle className="font-headline">Your Verification Progress</CardTitle>
-                    <div className="flex items-center gap-2 pt-2">
-                        <Progress value={66} className="w-full" />
-                        <span className="text-sm font-medium text-muted-foreground">2/3</span>
+                <div className="flex justify-between items-start">
+                    <CardTitle className="font-headline text-lg">{job.title}</CardTitle>
+                </div>
+                <CardDescription className="pt-2">
+                    <div className="flex items-center text-sm text-muted-foreground gap-4">
+                    <span className="flex items-center gap-1.5"><MapPin size={14}/> {job.location}</span>
+                    <span className="flex items-center gap-1.5"><Briefcase size={14}/> {job.type}</span>
                     </div>
+                </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                    <div className="flex items-start gap-4 p-3 rounded-lg bg-green-50 border border-green-200">
-                        <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5"/>
-                        <div>
-                            <p className="font-semibold">LinkedIn / ID Verified</p>
-                            <p className="text-sm text-muted-foreground">Your identity is confirmed.</p>
-                             <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-green-100 text-green-800">✅ Basic Verified</span>
-                        </div>
-                    </div>
-                    <div className="flex items-start gap-4 p-3 rounded-lg border bg-amber-50 border-amber-200">
-                        <FileText className="h-5 w-5 text-amber-600 mt-0.5"/>
-                        <div>
-                            <p className="font-semibold">Reference Verification</p>
-                            <p className="text-sm text-muted-foreground">Admin team has contacted your references.</p>
-                            <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">🏅 In Progress</span>
-                        </div>
-                    </div>
-                     <div className="flex items-start gap-4 p-3 rounded-lg border">
-                        <Award className="h-5 w-5 text-muted-foreground mt-0.5"/>
-                        <div>
-                            <p className="font-semibold text-muted-foreground">Skill Certification</p>
-                            <p className="text-sm text-muted-foreground">Prove your expertise in HR functions.</p>
-                             <Button size="sm" variant="outline" className="mt-2">Take Test</Button>
-                        </div>
-                    </div>
-                </CardContent>
+                <CardFooter>
+                <Button asChild variant="outline" className="w-full">
+                    <Link href={`/jobs/${job.id}`}>View Details</Link>
+                </Button>
+                </CardFooter>
             </Card>
+            ))}
         </div>
       </div>
     </div>
