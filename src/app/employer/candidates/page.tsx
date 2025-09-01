@@ -97,10 +97,52 @@ const hrRoles = {
         "Employee Relations",
         "Diversity, Equity & Inclusion (DEI)",
         "Organizational Development (OD)",
-        "HR Analytics / People Analytics"
+        "HR Analytics / People Analytics",
+        "Employer Branding",
     ],
     "HR Business Partner (HRBP)": [],
-    "Agency / External Recruiter": []
+    "USA Recruiter": [
+        "Healthcare Nursing",
+        "Healthcare Nursing + Allied",
+        "Healthcare Allied",
+        "Healthcare Locum",
+        "IT",
+        "Bench Sales Recruiter",
+        "Pharmaceutical Recruiter",
+        "Law and Paralegal",
+        "Non-IT",
+        "Non-Clinical",
+        "Engineering",
+        "Finance & Accounting",
+    ],
+    "UK Recruiter": [
+        "Healthcare Nursing",
+        "Healthcare Nursing + Allied",
+        "Healthcare Allied",
+        "Healthcare Locum",
+        "IT",
+        "Bench Sales Recruiter",
+        "Pharmaceutical Recruiter",
+        "Law and Paralegal",
+        "Non-IT",
+        "Non-Clinical",
+        "Engineering",
+        "Finance & Accounting",
+    ],
+     "Austrian Recruiter": [
+        "Healthcare Nursing",
+        "Healthcare Nursing + Allied",
+        "Healthcare Allied",
+        "Healthcare Locum",
+        "IT",
+        "Bench Sales Recruiter",
+        "Pharmaceutical Recruiter",
+        "Law and Paralegal",
+        "Non-IT",
+        "Non-Clinical",
+        "Engineering",
+        "Finance & Accounting",
+    ],
 }
 
 const allRoles = Object.keys(hrRoles);
@@ -417,3 +459,5 @@ export default function FindCandidatesPage() {
     </div>
   )
 }
+
+    
