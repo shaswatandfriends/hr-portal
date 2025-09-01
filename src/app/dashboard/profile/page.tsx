@@ -108,7 +108,7 @@ export default function ProfilePage() {
         <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle>Work Experience</CardTitle>
-              <CardDescription>Detail your professional journey.</CardDescription>
+              <CardDescription>Detail your professional journey. Add your most recent job first.</CardDescription>
             </div>
             <Button variant="outline" size="sm">
                 <PlusCircle className="mr-2 h-4 w-4" />
@@ -136,7 +136,7 @@ export default function ProfilePage() {
         <CardHeader className="flex flex-row items-center justify-between">
              <div>
                 <CardTitle>Education</CardTitle>
-                <CardDescription>List your academic qualifications.</CardDescription>
+                <CardDescription>List your academic qualifications. Add your highest degree first.</CardDescription>
              </div>
             <Button variant="outline" size="sm">
                 <PlusCircle className="mr-2 h-4 w-4" />
