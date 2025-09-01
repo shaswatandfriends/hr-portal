@@ -1,4 +1,7 @@
 
+"use client";
+
+import * as React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,7 +14,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 
 
 // Mock data - in a real app, you'd fetch this based on the `params.id`
-const candidateData = {
+const initialCandidateData = {
   id: "24/C/0001",
   name: "Anjali Sharma",
   avatarUrl: "https://i.pravatar.cc/150?img=1",
@@ -38,7 +41,7 @@ const candidateData = {
 
 export default function CandidateDetailsPage({ params }: { params: { id: string } }) {
   // In a real app, use params.id to fetch data
-  const candidate = candidateData;
+  const [candidate, setCandidate] = React.useState(initialCandidateData);
 
   const getVerificationBadgeVariant = (level: string) => {
     if (level.includes("Reference Verified")) return "default";
@@ -68,6 +71,28 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
     }
   };
 
+  const handleReferenceStatusChange = (refId: number) => {
+    setCandidate(prevCandidate => {
+      const newReferences = prevCandidate.verification.references.map(ref => {
+        if (ref.id === refId) {
+          let newStatus = "Verified";
+          if (ref.status === "Pending") newStatus = "Verified";
+          else if (ref.status === "Verified") newStatus = "Not Verified";
+          else if (ref.status === "Not Verified") newStatus = "Pending";
+          return { ...ref, status: newStatus };
+        }
+        return ref;
+      });
+
+      return {
+        ...prevCandidate,
+        verification: {
+          ...prevCandidate.verification,
+          references: newReferences
+        }
+      };
+    });
+  };
 
   const incompleteSections = [];
   if (!candidate.headline) incompleteSections.push("Add a professional headline to stand out.");
@@ -241,7 +266,7 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
                         <div className="text-xs text-muted-foreground">{ref.email}</div>
                       </TableCell>
                        <TableCell>
-                        <Badge variant={ref.status === "Verified" ? "secondary" : "outline"}>
+                        <Badge variant={ref.status === "Verified" ? "secondary" : ref.status === "Not Verified" ? "destructive" : "outline"}>
                           {ref.status}
                         </Badge>
                       </TableCell>
@@ -249,7 +274,7 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
                         <Button
                           variant={getReferenceActionVariant(ref.status)}
                           size="sm"
-                          disabled={ref.status === 'Verified' || ref.status === 'Not Verified'}
+                          onClick={() => handleReferenceStatusChange(ref.id)}
                         >
                           {getReferenceActionText(ref.status)}
                         </Button>
