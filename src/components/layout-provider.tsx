@@ -20,6 +20,7 @@ import {
   LogIn,
   CreditCard,
   Shield,
+  BadgeCheck,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -62,6 +63,18 @@ const JobSeekerNav = () => {
               <Link href="#">
                 <Briefcase />
                 <span>My Applications</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+           <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname.startsWith('/dashboard/verification')}
+              tooltip="Verification"
+            >
+              <Link href="/dashboard/verification">
+                <BadgeCheck />
+                <span>Verification</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
