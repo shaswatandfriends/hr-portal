@@ -1,14 +1,49 @@
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, Users, FileText, Gem } from "lucide-react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Briefcase, Users, FileText, ArrowRight } from "lucide-react";
 import Link from "next/link";
+
+const employers = [
+  {
+    id: "techcorp",
+    name: "TechCorp",
+    plan: "Growth",
+    activeJobs: 15,
+    status: "Active",
+  },
+  {
+    id: "innovate-inc",
+    name: "Innovate Inc.",
+    plan: "Free",
+    activeJobs: 1,
+    status: "Active",
+  },
+  {
+    id: "datanex",
+    name: "DataNex Solutions",
+    plan: "Enterprise",
+    activeJobs: 45,
+    status: "Active",
+  },
+  {
+    id: "green-leaf",
+    name: "GreenLeaf Organics",
+    plan: "Starter",
+    activeJobs: 3,
+    status: "Pending",
+  },
+];
+
 
 export default function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Admin Dashboard</h1>
+          <h1 className="text-3xl font-bold tracking-tight font-heading">Admin Dashboard</h1>
           <p className="text-muted-foreground">Platform-wide management.</p>
         </div>
       </div>
@@ -58,28 +93,45 @@ export default function AdminDashboardPage() {
       
       <Card>
         <CardHeader>
-          <CardTitle>Moderation Queue</CardTitle>
+          <CardTitle>Manage Employers</CardTitle>
+          <p className="text-sm text-muted-foreground pt-1">
+            View, edit, and manage all employer accounts on the platform.
+          </p>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-4">
-             <div className="flex items-center justify-between p-4 border rounded-xl">
-                <div>
-                   <p className="font-semibold">New Job: Senior React Developer at TechCorp</p>
-                   <p className="text-sm text-muted-foreground">Pending Approval</p>
-                </div>
-                <Button variant="outline" size="sm">Review</Button>
-             </div>
-             <div className="flex items-center justify-between p-4 border rounded-xl">
-                <div>
-                   <p className="font-semibold">New Profile: John Doe</p>
-                   <p className="text-sm text-muted-foreground">Pending Approval</p>
-                </div>
-                <Button variant="outline" size="sm">Review</Button>
-             </div>
-             <div className="text-center py-4 text-muted-foreground">
-                <p>No more items to review.</p>
-             </div>
-          </div>
+           <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Company Name</TableHead>
+                <TableHead>Subscription Plan</TableHead>
+                <TableHead>Active Jobs</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {employers.map((employer) => (
+                <TableRow key={employer.id}>
+                  <TableCell className="font-medium">{employer.name}</TableCell>
+                  <TableCell>{employer.plan}</TableCell>
+                  <TableCell>{employer.activeJobs}</TableCell>
+                  <TableCell>
+                    <Badge variant={employer.status === "Active" ? "secondary" : "outline"}>
+                      {employer.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="outline" size="sm" asChild>
+                      <Link href={`/admin/employers/${employer.id}`}>
+                        View
+                        <ArrowRight className="ml-2 h-4 w-4" />
+                      </Link>
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
     </div>
