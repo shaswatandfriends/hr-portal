@@ -129,7 +129,7 @@ const hrRoles = {
         "Engineering",
         "Finance & Accounting",
     ],
-    "Austrian Recruiter": [
+    "Australian Recruiter": [
         "Healthcare Nursing",
         "Healthcare Nursing + Allied",
         "Healthcare Allied",
