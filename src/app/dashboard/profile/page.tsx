@@ -12,7 +12,7 @@ import { CircularProgress } from "@/components/ui/circular-progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Checkbox } from "@/components/ui/checkbox";
 
 // Mock data - in a real app, this would be fetched for the logged-in user
 const initialProfile = {
@@ -34,7 +34,7 @@ const initialProfile = {
     { id: 1, name: "Certified Professional in Human Resources (PHR)", organization: "HRCI", year: "2020" },
   ],
   preferences: {
-    workArrangement: "Hybrid",
+    workArrangement: ["Hybrid"],
     locations: ["Bengaluru, KA", "Gurugram, HR"],
   },
   profileCompletion: 85,
@@ -157,6 +157,15 @@ export default function ProfilePage() {
     }
   };
 
+  const handleWorkArrangementChange = (arrangement: string) => {
+    setProfile(prev => {
+      const newArrangements = prev.preferences.workArrangement.includes(arrangement)
+        ? prev.preferences.workArrangement.filter(a => a !== arrangement)
+        : [...prev.preferences.workArrangement, arrangement];
+      return { ...prev, preferences: { ...prev.preferences, workArrangement: newArrangements } };
+    });
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -263,24 +272,32 @@ export default function ProfilePage() {
         <CardContent className="space-y-6">
             <div className="space-y-3">
                 <Label>What is your preferred work arrangement?</Label>
-                <RadioGroup 
-                  defaultValue={profile.preferences.workArrangement} 
-                  className="flex flex-col md:flex-row gap-4"
-                   onValueChange={(value) => setProfile(p => ({...p, preferences: {...p.preferences, workArrangement: value}}))}
-                >
+                <div className="flex flex-col md:flex-row gap-4">
                     <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="On-site" id="r-onsite" />
+                        <Checkbox 
+                            id="r-onsite" 
+                            checked={profile.preferences.workArrangement.includes("On-site")}
+                            onCheckedChange={() => handleWorkArrangementChange("On-site")}
+                        />
                         <Label htmlFor="r-onsite">On-site</Label>
                     </div>
                     <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="Hybrid" id="r-hybrid" />
+                        <Checkbox 
+                            id="r-hybrid" 
+                            checked={profile.preferences.workArrangement.includes("Hybrid")}
+                            onCheckedChange={() => handleWorkArrangementChange("Hybrid")}
+                        />
                         <Label htmlFor="r-hybrid">Hybrid</Label>
                     </div>
                     <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="Remote" id="r-remote" />
+                        <Checkbox 
+                            id="r-remote" 
+                            checked={profile.preferences.workArrangement.includes("Remote")}
+                            onCheckedChange={() => handleWorkArrangementChange("Remote")}
+                        />
                         <Label htmlFor="r-remote">Remote</Label>
                     </div>
-                </RadioGroup>
+                </div>
             </div>
              <div className="space-y-3">
                 <Label htmlFor="locations">What are your preferred work locations?</Label>
@@ -612,4 +629,5 @@ function AddCertificateDialog({ onAdd }: { onAdd: (cert: any) => void }) {
     </Dialog>
   );
 }
+
     
