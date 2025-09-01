@@ -3,6 +3,7 @@ import './globals.css';
 import { LayoutProvider } from '@/components/layout-provider';
 import { Toaster } from '@/components/ui/toaster';
 
+
 export const metadata: Metadata = {
   title: 'HR Jobs',
   description: 'India’s first niche platform dedicated only to HR jobs.',
