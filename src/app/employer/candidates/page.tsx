@@ -6,9 +6,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { ArrowRight, Briefcase, MapPin, Search, Star, Users } from "lucide-react";
+import { ArrowRight, Briefcase, MapPin, Search, Star, Users, Check, ChevronsUpDown } from "lucide-react";
 import Link from "next/link";
 import * as React from 'react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
 
 // Mock data
 const candidates = [
@@ -16,91 +19,144 @@ const candidates = [
     id: "24/C/0001",
     name: "Anjali Sharma",
     avatarUrl: "https://i.pravatar.cc/150?img=1",
+    title: "HR Business Partner",
     headline: "Experienced HR Professional with 5+ years in talent acquisition and employee relations.",
     location: "Bengaluru, KA",
     skills: ["Talent Acquisition", "Employee Relations", "HR Policies", "Performance Management"],
     verified: true,
+    jobType: ["Hybrid", "On-site"],
   },
   {
     id: "24/C/0002",
     name: "Rohan Mehra",
     avatarUrl: "https://i.pravatar.cc/150?img=2",
+    title: "Technical Recruiter",
     headline: "Tech Recruiter specializing in hiring for high-growth startups.",
     location: "Pune, MH",
     skills: ["Technical Recruiting", "Sourcing", "Candidate Experience", "Campus Hiring"],
     verified: false,
+    jobType: ["On-site"],
   },
   {
     id: "24/C/0003",
     name: "Priya Patel",
     avatarUrl: "https://i.pravatar.cc/150?img=3",
+    title: "HR Generalist",
     headline: "HR Generalist with a passion for creating positive workplace cultures.",
     location: "Mumbai, MH",
     skills: ["HR Operations", "Onboarding", "Employee Engagement", "Compliance"],
     verified: true,
+    jobType: ["Hybrid"],
+
   },
   {
     id: "24/C/0004",
     name: "Vikram Singh",
     avatarUrl: "https://i.pravatar.cc/150?img=4",
+    title: "Learning & Development Specialist",
     headline: "Learning and Development specialist with a focus on leadership training.",
     location: "Remote",
     skills: ["L&D", "Training Delivery", "Instructional Design", "E-Learning"],
     verified: true,
+    jobType: ["Remote"],
   },
    {
     id: "24/C/0005",
     name: "Sneha Reddy",
     avatarUrl: "https://i.pravatar.cc/150?img=5",
+    title: "Compensation & Benefits Analyst",
     headline: "Compensation and Benefits Analyst ensuring competitive pay structures.",
     location: "Hyderabad, TS",
     skills: ["Compensation", "Benefits Administration", "Job Evaluation", "HR Analytics"],
     verified: false,
+    jobType: ["On-site", "Hybrid"],
   },
    {
     id: "24/C/0006",
     name: "Amit Kumar",
     avatarUrl: "https://i.pravatar.cc/150?img=6",
+    title: "HR Business Partner",
     headline: "HR Business Partner driving strategic initiatives for business units.",
     location: "Gurugram, HR",
     skills: ["HRBP", "Strategy", "Talent Management", "Succession Planning"],
     verified: true,
+    jobType: ["On-site"],
   },
 ];
+
+const hrTitles = [
+    "HR Manager",
+    "HR Business Partner",
+    "Technical Recruiter",
+    "Talent Acquisition Specialist",
+    "HR Generalist",
+    "Recruitment Coordinator",
+    "Learning & Development Specialist",
+    "Compensation & Benefits Analyst"
+]
 
 
 export default function FindCandidatesPage() {
     const [filteredCandidates, setFilteredCandidates] = React.useState(candidates);
-    const [keyword, setKeyword] = React.useState('');
-    const [location, setLocation] = React.useState('');
-    const [skills, setSkills] = React.useState('');
+    const [structuredFilters, setStructuredFilters] = React.useState({
+        title: '',
+        specialty: '',
+        jobType: '',
+        location: ''
+    });
+    const [advancedFilters, setAdvancedFilters] = React.useState({
+        keywords: '',
+        location: ''
+    });
 
-    const handleSearch = () => {
-        const lowercasedKeyword = keyword.toLowerCase();
+
+    const handleStructuredSearch = () => {
+        const { title, specialty, jobType, location } = structuredFilters;
+        const lowercasedSpecialty = specialty.toLowerCase();
         const lowercasedLocation = location.toLowerCase();
-        const skillArray = skills.split(',').map(s => s.trim().toLowerCase()).filter(s => s);
 
         const filtered = candidates.filter(candidate => {
-            const matchesKeyword = lowercasedKeyword ? (
-                candidate.name.toLowerCase().includes(lowercasedKeyword) ||
-                candidate.headline.toLowerCase().includes(lowercasedKeyword)
+            const matchesTitle = title ? candidate.title === title : true;
+            const matchesSpecialty = lowercasedSpecialty ? (
+                candidate.headline.toLowerCase().includes(lowercasedSpecialty) ||
+                candidate.skills.some(s => s.toLowerCase().includes(lowercasedSpecialty))
             ) : true;
-
-            const matchesLocation = lowercasedLocation ? (
-                candidate.location.toLowerCase().includes(lowercasedLocation)
-            ) : true;
+            const matchesJobType = jobType ? candidate.jobType.includes(jobType) : true;
+            const matchesLocation = lowercasedLocation ? candidate.location.toLowerCase().includes(lowercasedLocation) : true;
             
-            const matchesSkills = skillArray.length > 0 ? (
-                skillArray.every(skill => 
-                    candidate.skills.some(cs => cs.toLowerCase().includes(skill))
-                )
-            ) : true;
-
-            return matchesKeyword && matchesLocation && matchesSkills;
+            return matchesTitle && matchesSpecialty && matchesJobType && matchesLocation;
         });
 
         setFilteredCandidates(filtered);
     }
+
+    const handleAdvancedSearch = () => {
+        const { keywords, location } = advancedFilters;
+        const lowercasedKeywords = keywords.toLowerCase();
+        const lowercasedLocation = location.toLowerCase();
+        
+        const filtered = candidates.filter(candidate => {
+            const matchesKeywords = lowercasedKeywords ? (
+                candidate.name.toLowerCase().includes(lowercasedKeywords) ||
+                candidate.headline.toLowerCase().includes(lowercasedKeywords) ||
+                candidate.skills.some(s => s.toLowerCase().includes(lowercasedKeywords))
+            ) : true;
+             const matchesLocation = lowercasedLocation ? candidate.location.toLowerCase().includes(lowercasedLocation) : true;
+
+             return matchesKeywords && matchesLocation;
+        });
+
+        setFilteredCandidates(filtered);
+    }
+    
+    const handleFilterChange = (form: 'structured' | 'advanced', field: string, value: string) => {
+        if (form === 'structured') {
+            setStructuredFilters(prev => ({ ...prev, [field]: value }));
+        } else {
+            setAdvancedFilters(prev => ({ ...prev, [field]: value }));
+        }
+    }
+
 
   return (
     <div className="space-y-8">
@@ -110,30 +166,72 @@ export default function FindCandidatesPage() {
         </div>
 
         <Card>
-            <CardHeader>
-                <CardTitle>Search Filters</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="space-y-2">
-                         <label htmlFor="keyword" className="text-sm font-medium">Keywords</label>
-                        <Input id="keyword" placeholder="Job title, name..." value={keyword} onChange={e => setKeyword(e.target.value)} />
-                    </div>
-                     <div className="space-y-2">
-                         <label htmlFor="location" className="text-sm font-medium">Location</label>
-                        <Input id="location" placeholder="City or 'Remote'" value={location} onChange={e => setLocation(e.target.value)} />
-                    </div>
-                     <div className="space-y-2">
-                         <label htmlFor="skills" className="text-sm font-medium">Skills</label>
-                        <Input id="skills" placeholder="e.g., Recruiting, Payroll" value={skills} onChange={e => setSkills(e.target.value)}/>
-                         <p className="text-xs text-muted-foreground">Comma-separated skills.</p>
-                    </div>
-                </div>
-                 <Button onClick={handleSearch}>
-                    <Search className="mr-2 h-4 w-4" />
-                    Search Candidates
-                </Button>
-            </CardContent>
+            <Tabs defaultValue="structured">
+                <CardHeader>
+                    <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="structured">Structured Search</TabsTrigger>
+                        <TabsTrigger value="advanced">Advanced Search</TabsTrigger>
+                    </TabsList>
+                </CardHeader>
+                <CardContent>
+                    <TabsContent value="structured" className="space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div className="space-y-2">
+                                <label htmlFor="title" className="text-sm font-medium">Job Title</label>
+                                <Select onValueChange={(value) => handleFilterChange('structured', 'title', value)}>
+                                    <SelectTrigger id="title">
+                                        <SelectValue placeholder="All HR Titles" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {hrTitles.map(title => <SelectItem key={title} value={title}>{title}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <label htmlFor="specialty" className="text-sm font-medium">Specialty / Skill</label>
+                                <Input id="specialty" placeholder="e.g., Tech Recruiting, L&D" value={structuredFilters.specialty} onChange={e => handleFilterChange('structured', 'specialty', e.target.value)} />
+                            </div>
+                             <div className="space-y-2">
+                                <label htmlFor="jobType" className="text-sm font-medium">Job Type</label>
+                                <Select onValueChange={(value) => handleFilterChange('structured', 'jobType', value)}>
+                                    <SelectTrigger id="jobType">
+                                        <SelectValue placeholder="Any" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="On-site">On-site</SelectItem>
+                                        <SelectItem value="Hybrid">Hybrid</SelectItem>
+                                        <SelectItem value="Remote">Remote</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                             <div className="space-y-2">
+                                <label htmlFor="location" className="text-sm font-medium">Location</label>
+                                <Input id="location" placeholder="City or 'Remote'" value={structuredFilters.location} onChange={e => handleFilterChange('structured', 'location', e.target.value)} />
+                            </div>
+                        </div>
+                        <Button onClick={handleStructuredSearch}>
+                            <Search className="mr-2 h-4 w-4" />
+                            Search Candidates
+                        </Button>
+                    </TabsContent>
+                    <TabsContent value="advanced" className="space-y-4">
+                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                             <div className="space-y-2">
+                                <label htmlFor="keywords" className="text-sm font-medium">Keywords (Boolean)</label>
+                                <Input id="keywords" placeholder='e.g., "recruiter" AND (startup OR "tech industry")' value={advancedFilters.keywords} onChange={e => handleFilterChange('advanced', 'keywords', e.target.value)} />
+                            </div>
+                             <div className="space-y-2">
+                                 <label htmlFor="adv-location" className="text-sm font-medium">Location</label>
+                                <Input id="adv-location" placeholder="City, State, or 'Remote'" value={advancedFilters.location} onChange={e => handleFilterChange('advanced', 'location', e.target.value)} />
+                            </div>
+                        </div>
+                        <Button onClick={handleAdvancedSearch}>
+                            <Search className="mr-2 h-4 w-4" />
+                            Search Candidates
+                        </Button>
+                    </TabsContent>
+                </CardContent>
+            </Tabs>
         </Card>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -155,6 +253,7 @@ export default function FindCandidatesPage() {
                                 </Badge>
                             )}
                         </div>
+                        <p className="text-sm font-medium text-primary">{candidate.title}</p>
                         <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
                             <MapPin className="h-4 w-4" />
                             <span>{candidate.location}</span>
