@@ -18,6 +18,7 @@ import {
   Settings,
   User,
   LogIn,
+  CreditCard,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -120,6 +121,18 @@ const AdminNav = () => {
               <Link href="/admin/dashboard">
                 <Home />
                 <span>Dashboard</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+           <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname === '/admin/pricing'}
+              tooltip="Billing"
+            >
+              <Link href="/admin/pricing">
+                <CreditCard />
+                <span>Billing</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

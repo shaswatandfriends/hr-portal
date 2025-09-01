@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, Users, FileText } from "lucide-react";
+import { Briefcase, Users, FileText, Gem } from "lucide-react";
+import Link from "next/link";
 
 export default function AdminDashboardPage() {
   return (
@@ -10,7 +11,15 @@ export default function AdminDashboardPage() {
           <h1 className="text-3xl font-bold tracking-tight">Admin Dashboard</h1>
           <p className="text-muted-foreground">Welcome back, Admin!</p>
         </div>
-        <Button>Post a New Job</Button>
+        <div className="flex items-center gap-4">
+           <Button asChild>
+            <Link href="/admin/pricing">
+              <Gem className="mr-2 h-4 w-4" />
+              Upgrade to Premium
+            </Link>
+           </Button>
+          <Button>Post a New Job</Button>
+        </div>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -22,9 +31,9 @@ export default function AdminDashboardPage() {
             <Briefcase className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">125</div>
+            <div className="text-2xl font-bold">1</div>
             <p className="text-xs text-muted-foreground">
-              +10 from last week
+              (Free Plan Limit: 2)
             </p>
           </CardContent>
         </Card>
