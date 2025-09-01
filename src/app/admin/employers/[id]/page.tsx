@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ArrowLeft, Briefcase, Building, Edit, Mail, Phone, Trash2, UserCog, Gem, CircleDollarSign } from "lucide-react";
 import Link from "next/link";
+import { CircularProgress } from "@/components/ui/circular-progress";
 
 // Mock data - in a real app, you'd fetch this based on the `params.id`
 const employerData = {
@@ -18,6 +19,7 @@ const employerData = {
   memberSince: "2023-05-15",
   status: "Active",
   credits: 50,
+  profileCompletion: 90,
   jobs: [
     { id: 1, title: "Senior React Developer", applications: 45, status: "Active" },
     { id: 2, title: "Lead DevOps Engineer", applications: 22, status: "Active" },
@@ -39,10 +41,13 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
 
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <Avatar className="h-16 w-16 border">
-            <AvatarImage src={employer.logo} alt={employer.name} />
-            <AvatarFallback>{employer.name.substring(0, 2).toUpperCase()}</AvatarFallback>
-          </Avatar>
+            <div className="relative">
+              <CircularProgress progress={employer.profileCompletion} size={72} strokeWidth={6} />
+              <Avatar className="h-16 w-16 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border">
+                <AvatarImage src={employer.logo} alt={employer.name} />
+                <AvatarFallback>{employer.name.substring(0, 2).toUpperCase()}</AvatarFallback>
+              </Avatar>
+            </div>
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-3xl font-bold tracking-tight font-heading">{employer.name}</h1>

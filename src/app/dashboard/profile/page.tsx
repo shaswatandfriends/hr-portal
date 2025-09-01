@@ -5,6 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PlusCircle, Trash2, Save, Upload } from "lucide-react";
+import { CircularProgress } from "@/components/ui/circular-progress";
+
 
 // Mock data - in a real app, this would be fetched for the logged-in user
 const profile = {
@@ -22,6 +24,7 @@ const profile = {
     { id: 1, degree: "MBA in Human Resources", institution: "University of Delhi", year: "2018" },
   ],
   skills: ["Talent Acquisition", "Employee Relations", "Performance Management", "HR Policies", "Recruiting"],
+  profileCompletion: 85,
 };
 
 
@@ -48,10 +51,13 @@ export default function ProfilePage() {
         </CardHeader>
         <CardContent className="space-y-6">
             <div className="flex items-center gap-6">
-                <Avatar className="h-24 w-24">
-                    <AvatarImage src={profile.avatarUrl} alt={profile.name} />
-                    <AvatarFallback>{profile.name.substring(0, 2).toUpperCase()}</AvatarFallback>
-                </Avatar>
+                 <div className="relative">
+                  <CircularProgress progress={profile.profileCompletion} size={104} strokeWidth={8} />
+                  <Avatar className="h-24 w-24 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border-4 border-background">
+                      <AvatarImage src={profile.avatarUrl} alt={profile.name} />
+                      <AvatarFallback>{profile.name.substring(0, 2).toUpperCase()}</AvatarFallback>
+                  </Avatar>
+                </div>
                 <div className="grid gap-2 flex-1">
                     <Label htmlFor="profile-picture">Profile Picture</Label>
                     <Input id="profile-picture" type="file" />

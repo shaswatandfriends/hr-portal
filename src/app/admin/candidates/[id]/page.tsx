@@ -6,6 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ArrowLeft, Edit, FileText, Mail, Phone, Trash2, UserCog, CheckCircle2, XCircle, Linkedin, BadgeCheck, Send } from "lucide-react";
 import Link from "next/link";
+import { CircularProgress } from "@/components/ui/circular-progress";
+
 
 // Mock data - in a real app, you'd fetch this based on the `params.id`
 const candidateData = {
@@ -18,6 +20,7 @@ const candidateData = {
   memberSince: "2024-02-18",
   headline: "Experienced HR Professional with 5+ years in talent acquisition and employee relations.",
   resumeUrl: "/resume-placeholder.pdf",
+  profileCompletion: 85,
   verification: {
     level: "Level 1: Basic Verified",
     badge: "✅ Basic Verified",
@@ -50,10 +53,13 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
 
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <Avatar className="h-16 w-16 border">
-            <AvatarImage src={candidate.avatarUrl} alt={candidate.name} />
-            <AvatarFallback>{candidate.name.substring(0, 2).toUpperCase()}</AvatarFallback>
-          </Avatar>
+           <div className="relative">
+              <CircularProgress progress={candidate.profileCompletion} size={72} strokeWidth={6} />
+              <Avatar className="h-16 w-16 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border">
+                <AvatarImage src={candidate.avatarUrl} alt={candidate.name} />
+                <AvatarFallback>{candidate.name.substring(0, 2).toUpperCase()}</AvatarFallback>
+              </Avatar>
+            </div>
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-3xl font-bold tracking-tight font-heading">{candidate.name}</h1>
