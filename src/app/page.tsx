@@ -81,12 +81,12 @@ export default function LandingPage() {
                     <div className="flex justify-between items-start">
                         <CardTitle className="text-lg">{job.title}</CardTitle>
                     </div>
-                    <CardDescription className="pt-2">
+                    <div className="pt-2">
                         <div className="flex items-center text-sm text-muted-foreground gap-4">
                         <span className="flex items-center gap-1.5"><MapPin size={14}/> {job.location}</span>
                         <span className="flex items-center gap-1.5"><Briefcase size={14}/> {job.type}</span>
                         </div>
-                    </CardDescription>
+                    </div>
                     </CardHeader>
                     <CardFooter>
                     <Button asChild className="w-full">
