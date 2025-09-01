@@ -19,6 +19,7 @@ import {
   User,
   LogIn,
   CreditCard,
+  Shield,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -98,16 +99,16 @@ const JobSeekerNav = () => {
   );
 }
 
-const AdminNav = () => {
+const EmployerNav = () => {
   const pathname = usePathname();
   return (
     <>
       <SidebarHeader>
-        <Link href="/admin/dashboard" className="flex items-center gap-2">
+        <Link href="/employer/dashboard" className="flex items-center gap-2">
           <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10">
             <Briefcase className="h-6 w-6" />
           </Button>
-          <h1 className="text-xl font-semibold">HR Jobs Admin</h1>
+          <h1 className="text-xl font-semibold">HR Jobs Employer</h1>
         </Link>
       </SidebarHeader>
       <SidebarContent>
@@ -115,10 +116,10 @@ const AdminNav = () => {
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              isActive={pathname === '/admin/dashboard'}
+              isActive={pathname === '/employer/dashboard'}
               tooltip="Dashboard"
             >
-              <Link href="/admin/dashboard">
+              <Link href="/employer/dashboard">
                 <Home />
                 <span>Dashboard</span>
               </Link>
@@ -127,10 +128,10 @@ const AdminNav = () => {
            <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              isActive={pathname === '/admin/pricing'}
+              isActive={pathname === '/employer/pricing'}
               tooltip="Billing"
             >
-              <Link href="/admin/pricing">
+              <Link href="/employer/pricing">
                 <CreditCard />
                 <span>Billing</span>
               </Link>
@@ -158,6 +159,55 @@ const AdminNav = () => {
   );
 }
 
+const AdminNav = () => {
+  const pathname = usePathname();
+  return (
+    <>
+      <SidebarHeader>
+        <Link href="/admin/dashboard" className="flex items-center gap-2">
+          <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10">
+            <Shield className="h-6 w-6" />
+          </Button>
+          <h1 className="text-xl font-semibold">Admin Panel</h1>
+        </Link>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname === '/admin/dashboard'}
+              tooltip="Dashboard"
+            >
+              <Link href="/admin/dashboard">
+                <Home />
+                <span>Dashboard</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarContent>
+       <SidebarFooter>
+        <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname.startsWith('/admin/settings')}
+                tooltip="Settings"
+              >
+                <Link href="#">
+                  <Settings />
+                  <span>Settings</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+      </SidebarFooter>
+    </>
+  );
+}
+
+
 const PublicNav = () => {
   return (
      <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm lg:px-6">
@@ -169,7 +219,7 @@ const PublicNav = () => {
         </Link>
         <div className="flex items-center gap-2">
           <Button variant="outline" asChild>
-            <Link href="/admin/login">Employer Login</Link>
+            <Link href="/employer/login">Employer Login</Link>
           </Button>
            <Button asChild>
             <Link href="/login">Candidate Login</Link>
@@ -182,9 +232,10 @@ const PublicNav = () => {
 
 export function LayoutProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const isEmployer = pathname.startsWith('/employer');
   const isAdmin = pathname.startsWith('/admin');
 
-  if (['/login', '/admin/login'].includes(pathname)) {
+  if (['/login', '/employer/login', '/admin/login'].includes(pathname)) {
     return <>{children}</>;
   }
 
@@ -200,7 +251,7 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
       <Sidebar>
-        {isAdmin ? <AdminNav /> : <JobSeekerNav />}
+        {isEmployer ? <EmployerNav /> : isAdmin ? <AdminNav /> : <JobSeekerNav />}
       </Sidebar>
       <SidebarInset>
         <header className="flex h-16 items-center justify-between border-b bg-card px-4 lg:px-6">
