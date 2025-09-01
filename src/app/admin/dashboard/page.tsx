@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { DollarSign, Users, Briefcase, BarChart, UserCheck, FileX } from "lucide-react";
+import { DollarSign, Users, Briefcase, UserCheck } from "lucide-react";
 
 export default function AdminDashboardPage() {
   return (
