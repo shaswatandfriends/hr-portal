@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Paperclip, Search, Send } from "lucide-react";
+import { Card } from "@/components/ui/card";
 
 const conversations = [
     { id: '1', name: 'Alice Johnson', message: 'Sounds great! I\'m available to chat tomorrow.', time: '2:45 PM', avatar: '1' },
