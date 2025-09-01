@@ -8,7 +8,7 @@ import Link from "next/link";
 
 // Mock data - in a real app, you'd fetch this based on the `params.id`
 const candidateData = {
-  id: "anjali-sharma",
+  id: "24/C/0001",
   name: "Anjali Sharma",
   avatarUrl: "https://i.pravatar.cc/150?img=1",
   email: "anjali.sharma@example.com",

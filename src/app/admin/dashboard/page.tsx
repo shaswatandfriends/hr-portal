@@ -9,28 +9,28 @@ import { Input } from "@/components/ui/input";
 
 const employers = [
   {
-    id: "techcorp",
+    id: "24/E/0001",
     name: "TechCorp",
     plan: "Growth",
     activeJobs: 15,
     status: "Active",
   },
   {
-    id: "innovate-inc",
+    id: "24/E/0002",
     name: "Innovate Inc.",
     plan: "Free",
     activeJobs: 1,
     status: "Active",
   },
   {
-    id: "datanex",
+    id: "24/E/0003",
     name: "DataNex Solutions",
     plan: "Enterprise",
     activeJobs: 45,
     status: "Active",
   },
   {
-    id: "green-leaf",
+    id: "24/E/0004",
     name: "GreenLeaf Organics",
     plan: "Starter",
     activeJobs: 3,
@@ -39,9 +39,9 @@ const employers = [
 ];
 
 const candidates = [
-    { id: "anjali-sharma", name: "Anjali Sharma", status: "Verified" },
-    { id: "rohan-mehra", name: "Rohan Mehra", status: "Pending" },
-    { id: "priya-patel", name: "Priya Patel", status: "Verified" },
+    { id: "24/C/0001", name: "Anjali Sharma", status: "Verified" },
+    { id: "24/C/0002", name: "Rohan Mehra", status: "Pending" },
+    { id: "24/C/0003", name: "Priya Patel", status: "Verified" },
 ]
 
 export default function AdminDashboardPage() {
@@ -133,7 +133,7 @@ export default function AdminDashboardPage() {
                     </TableCell>
                     <TableCell className="text-right">
                       <Button variant="outline" size="sm" asChild>
-                        <Link href={`/admin/employers/${employer.id}`}>
+                        <Link href={`/admin/employers/${encodeURIComponent(employer.id)}`}>
                           View
                           <ArrowRight className="ml-2 h-4 w-4" />
                         </Link>
@@ -179,7 +179,7 @@ export default function AdminDashboardPage() {
                     </TableCell>
                     <TableCell className="text-right">
                       <Button variant="outline" size="sm" asChild>
-                        <Link href={`/admin/candidates/${candidate.id}`}>
+                        <Link href={`/admin/candidates/${encodeURIComponent(candidate.id)}`}>
                           View
                           <ArrowRight className="ml-2 h-4 w-4" />
                         </Link>

@@ -9,7 +9,7 @@ import Link from "next/link";
 
 // Mock data - in a real app, you'd fetch this based on the `params.id`
 const employerData = {
-  id: "techcorp",
+  id: "24/E/0001",
   name: "TechCorp",
   logo: "/placeholder.svg?text=TC",
   email: "hr@techcorp.com",
