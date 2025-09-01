@@ -14,13 +14,13 @@ import Link from "next/link";
 
 export default function CandidateLoginPage() {
   return (
-    <div className="flex items-center justify-center min-h-screen bg-background">
+    <div className="flex items-center justify-center min-h-screen bg-muted/40">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
              <Users className="h-10 w-10 text-primary" />
           </div>
-          <CardTitle className="font-headline text-2xl">Candidate Login</CardTitle>
+          <CardTitle className="text-2xl">Candidate Login</CardTitle>
           <CardDescription>
             Access your dashboard and manage your applications.
           </CardDescription>
@@ -46,7 +46,7 @@ export default function CandidateLoginPage() {
           </Button>
            <p className="mt-4 text-center text-sm text-muted-foreground">
             Don't have an account?{' '}
-            <Link href="#" className="underline">
+            <Link href="#" className="font-semibold text-primary hover:underline">
               Sign up
             </Link>
           </p>

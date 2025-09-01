@@ -23,7 +23,9 @@ import {
   LayoutDashboard,
   Users,
   FileText,
-  DollarSign
+  DollarSign,
+  ShieldCheck,
+  Building
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -36,15 +38,10 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
   if (pathname === '/admin/login' || pathname === '/login' || pathname === '/') {
     return <>{children}</>;
   }
-  
-  if (pathname.startsWith('/dashboard') || pathname.startsWith('/profile') || pathname.startsWith('/messages')) {
-    const isCandidateRoute = true;
-  }
-
 
   const isAdminRoute = pathname.startsWith('/admin');
-  const isEmployerRoute = !isAdminRoute && (pathname.startsWith('/jobs') || pathname.startsWith('/candidates') || pathname.startsWith('/settings'));
-  const isCandidateRoute = pathname.startsWith('/dashboard') || pathname.startsWith('/profile') || pathname.startsWith('/messages');
+  const isEmployerRoute = !isAdminRoute && (pathname.startsWith('/jobs') || pathname.startsWith('/candidates') || pathname.startsWith('/settings') || pathname.startsWith('/messages'));
+  const isCandidateRoute = pathname.startsWith('/dashboard') || pathname.startsWith('/profile');
 
 
   const getSidebarContent = () => {
@@ -54,6 +51,21 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
           <SidebarMenuItem>
             <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/dashboard')} tooltip="Dashboard">
               <Link href="/admin/dashboard"><LayoutDashboard /><span>Dashboard</span></Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/jobs')} tooltip="Job Management">
+              <Link href="#"><Briefcase /><span>Job Management</span></Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/users')} tooltip="User Management">
+              <Link href="#"><Users /><span>User Management</span></Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/revenue')} tooltip="Revenue">
+              <Link href="#"><DollarSign /><span>Revenue</span></Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -103,7 +115,6 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
       );
     }
     
-    // Default to candidate view
     if(isCandidateRoute) {
       return (
         <SidebarMenu>
@@ -134,12 +145,12 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              isActive={pathname.startsWith('/messages')}
-              tooltip="Messages"
+              isActive={pathname.startsWith('/applications')}
+              tooltip="Applications"
             >
-              <Link href="/messages">
-                <MessageSquare />
-                <span>Messages</span>
+              <Link href="#">
+                <FileText />
+                <span>My Applications</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -158,29 +169,36 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
             <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10">
               <Briefcase className="h-6 w-6" />
             </Button>
-            <h1 className="font-headline text-xl font-semibold text-primary">HR Jobs</h1>
+            <h1 className="text-xl font-semibold text-sidebar-foreground">HR Jobs</h1>
           </Link>
         </SidebarHeader>
         <SidebarContent>
           {getSidebarContent()}
         </SidebarContent>
         <SidebarFooter>
-          {isEmployerRoute && (
+          {isEmployerRoute ? (
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton
                   asChild
                   isActive={pathname.startsWith('/settings')}
-                  tooltip="Settings"
+                  tooltip="Company Settings"
                 >
                   <Link href="/settings">
-                    <Settings />
-                    <span>Settings</span>
+                    <Building />
+                    <span>Company Settings</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
-          )}
+          ) : (
+            <div className="p-4 m-2 rounded-lg bg-sidebar-accent text-sidebar-accent-foreground text-center">
+                <ShieldCheck className="mx-auto h-8 w-8 mb-2 text-green-500"/>
+                <p className="text-sm font-semibold">You're a Verified User</p>
+                <p className="text-xs text-muted-foreground mt-1">Your profile stands out to top employers.</p>
+            </div>
+          )
+          }
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>

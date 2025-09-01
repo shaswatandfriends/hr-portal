@@ -16,12 +16,12 @@ export default function JobsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-headline text-3xl font-bold tracking-tight">Job Postings</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Job Postings</h1>
           <p className="text-muted-foreground">Manage your company's open positions.</p>
         </div>
         <Button asChild>
           <Link href="/jobs/new">
-            <PlusCircle className="mr-2" />
+            <PlusCircle />
             Create New Job
           </Link>
         </Button>
@@ -29,11 +29,11 @@ export default function JobsPage() {
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {jobs.map((job) => (
-          <Card key={job.id} className="flex flex-col">
+          <Card key={job.id} className="flex flex-col hover:shadow-lg transition-shadow">
             <CardHeader>
               <div className="flex justify-between items-start">
-                <CardTitle className="font-headline text-lg">{job.title}</CardTitle>
-                <Badge variant={job.status === 'Paused' ? 'secondary' : job.status === 'Closed' ? 'destructive' : 'default'} className={job.status === 'Open' ? 'bg-accent text-accent-foreground hover:bg-accent/80' : ''}>
+                <CardTitle className="text-lg">{job.title}</CardTitle>
+                <Badge variant={job.status === 'Open' ? 'default' : job.status === 'Paused' ? 'secondary' : 'destructive'} className={job.status === 'Open' ? 'bg-green-100 text-green-800 border-green-200 hover:bg-green-200 dark:bg-green-900 dark:text-green-200 dark:border-green-800' : ''}>
                   {job.status}
                 </Badge>
               </div>
