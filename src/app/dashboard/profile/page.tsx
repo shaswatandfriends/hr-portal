@@ -7,12 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { PlusCircle, Trash2, Save, Upload, Award, MapPin } from "lucide-react";
+import { PlusCircle, Trash2, Save, Upload, Award, MapPin, Check, ChevronsUpDown } from "lucide-react";
 import { CircularProgress } from "@/components/ui/circular-progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { cn } from "@/lib/utils";
+
 
 // Mock data - in a real app, this would be fetched for the logged-in user
 const initialProfile = {
@@ -40,12 +44,67 @@ const initialProfile = {
   profileCompletion: 85,
 };
 
+const locations = [
+    { value: "Mumbai, MH", label: "Mumbai, MH" },
+    { value: "Delhi, DL", label: "Delhi, DL" },
+    { value: "Bengaluru, KA", label: "Bengaluru, KA" },
+    { value: "Hyderabad, TS", label: "Hyderabad, TS" },
+    { value: "Ahmedabad, GJ", label: "Ahmedabad, GJ" },
+    { value: "Chennai, TN", label: "Chennai, TN" },
+    { value: "Kolkata, WB", label: "Kolkata, WB" },
+    { value: "Surat, GJ", label: "Surat, GJ" },
+    { value: "Pune, MH", label: "Pune, MH" },
+    { value: "Jaipur, RJ", label: "Jaipur, RJ" },
+    { value: "Lucknow, UP", label: "Lucknow, UP" },
+    { value: "Kanpur, UP", label: "Kanpur, UP" },
+    { value: "Nagpur, MH", label: "Nagpur, MH" },
+    { value: "Indore, MP", label: "Indore, MP" },
+    { value: "Thane, MH", label: "Thane, MH" },
+    { value: "Bhopal, MP", label: "Bhopal, MP" },
+    { value: "Visakhapatnam, AP", label: "Visakhapatnam, AP" },
+    { value: "Pimpri-Chinchwad, MH", label: "Pimpri-Chinchwad, MH" },
+    { value: "Patna, BR", label: "Patna, BR" },
+    { value: "Vadodara, GJ", label: "Vadodara, GJ" },
+    { value: "Ghaziabad, UP", label: "Ghaziabad, UP" },
+    { value: "Ludhiana, PB", label: "Ludhiana, PB" },
+    { value: "Agra, UP", label: "Agra, UP" },
+    { value: "Nashik, MH", label: "Nashik, MH" },
+    { value: "Faridabad, HR", label: "Faridabad, HR" },
+    { value: "Meerut, UP", label: "Meerut, UP" },
+    { value: "Rajkot, GJ", label: "Rajkot, GJ" },
+    { value: "Kalyan-Dombivali, MH", label: "Kalyan-Dombivali, MH" },
+    { value: "Vasai-Virar, MH", label: "Vasai-Virar, MH" },
+    { value: "Varanasi, UP", label: "Varanasi, UP" },
+    { value: "Srinagar, JK", label: "Srinagar, JK" },
+    { value: "Aurangabad, MH", label: "Aurangabad, MH" },
+    { value: "Dhanbad, JH", label: "Dhanbad, JH" },
+    { value: "Amritsar, PB", label: "Amritsar, PB" },
+    { value: "Navi Mumbai, MH", label: "Navi Mumbai, MH" },
+    { value: "Allahabad, UP", label: "Allahabad, UP" },
+    { value: "Ranchi, JH", label: "Ranchi, JH" },
+    { value: "Howrah, WB", label: "Howrah, WB" },
+    { value: "Coimbatore, TN", label: "Coimbatore, TN" },
+    { value: "Jabalpur, MP", label: "Jabalpur, MP" },
+    { value: "Gwalior, MP", label: "Gwalior, MP" },
+    { value: "Vijayawada, AP", label: "Vijayawada, AP" },
+    { value: "Jodhpur, RJ", label: "Jodhpur, RJ" },
+    { value: "Madurai, TN", label: "Madurai, TN" },
+    { value: "Raipur, CG", label: "Raipur, CG" },
+    { value: "Kota, RJ", label: "Kota, RJ" },
+    { value: "Guwahati, AS", label: "Guwahati, AS" },
+    { value: "Chandigarh, CH", label: "Chandigarh, CH" },
+    { value: "Noida, UP", label: "Noida, UP" },
+    { value: "Gurugram, HR", label: "Gurugram, HR" },
+];
+
 
 export default function ProfilePage() {
   const [profile, setProfile] = React.useState(initialProfile);
   const [newSkill, setNewSkill] = React.useState("");
-  const [newLocation, setNewLocation] = React.useState("");
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
+  
+  const [locationsPopoverOpen, setLocationsPopoverOpen] = React.useState(false);
+
 
   const incompleteSections = [];
   if (!profile.headline) incompleteSections.push("Headline");
@@ -74,21 +133,18 @@ export default function ProfilePage() {
       }));
   }
 
-    const handleAddLocation = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && newLocation.trim() !== "") {
-        if (!profile.preferences.locations.includes(newLocation.trim())) {
-            setProfile(prev => ({
-              ...prev, 
-              preferences: {
-                ...prev.preferences, 
-                locations: [...prev.preferences.locations, newLocation.trim()]
-              }
-            }));
-        }
-        setNewLocation("");
-        e.preventDefault();
+  const handleAddLocation = (location: string) => {
+    if (location && !profile.preferences.locations.includes(location)) {
+      setProfile(prev => ({
+        ...prev,
+        preferences: {
+          ...prev.preferences,
+          locations: [...prev.preferences.locations, location],
+        },
+      }));
     }
-  }
+    setLocationsPopoverOpen(false);
+  };
 
   const handleRemoveLocation = (locationToRemove: string) => {
       setProfile(prev => ({
@@ -299,16 +355,49 @@ export default function ProfilePage() {
                     </div>
                 </div>
             </div>
-             <div className="space-y-3">
-                <Label htmlFor="locations">What are your preferred work locations?</Label>
-                <Input 
-                    id="locations" 
-                    placeholder="e.g., Mumbai, MH" 
-                    value={newLocation}
-                    onChange={(e) => setNewLocation(e.target.value)}
-                    onKeyDown={handleAddLocation}
-                />
-                <p className="text-xs text-muted-foreground">Press Enter to add a location.</p>
+            <div className="space-y-3">
+                <Label>What are your preferred work locations?</Label>
+                <Popover open={locationsPopoverOpen} onOpenChange={setLocationsPopoverOpen}>
+                    <PopoverTrigger asChild>
+                        <Button
+                            variant="outline"
+                            role="combobox"
+                            aria-expanded={locationsPopoverOpen}
+                            className="w-full justify-between"
+                        >
+                            Add location...
+                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                        <Command>
+                            <CommandInput placeholder="Search for a city or state..." />
+                            <CommandList>
+                                <CommandEmpty>No location found.</CommandEmpty>
+                                <CommandGroup>
+                                    {locations.map((location) => (
+                                        <CommandItem
+                                            key={location.value}
+                                            value={location.value}
+                                            onSelect={(currentValue) => {
+                                                handleAddLocation(currentValue);
+                                            }}
+                                        >
+                                            <Check
+                                                className={cn(
+                                                    "mr-2 h-4 w-4",
+                                                    profile.preferences.locations.includes(location.value) ? "opacity-100" : "opacity-0"
+                                                )}
+                                            />
+                                            {location.label}
+                                        </CommandItem>
+                                    ))}
+                                </CommandGroup>
+                            </CommandList>
+                        </Command>
+                    </PopoverContent>
+                </Popover>
+
                 <div className="flex flex-wrap gap-2 pt-2">
                     {profile.preferences.locations.map(loc => (
                         <div key={loc} className="flex items-center gap-1 bg-secondary text-secondary-foreground rounded-full pl-3 pr-1 py-1 text-sm">
@@ -629,5 +718,7 @@ function AddCertificateDialog({ onAdd }: { onAdd: (cert: any) => void }) {
     </Dialog>
   );
 }
+
+    
 
     
