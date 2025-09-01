@@ -1,7 +1,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Briefcase, Gem, PlusCircle, ArrowRight } from "lucide-react";
+import { Briefcase, Gem, PlusCircle, ArrowRight, Lightbulb, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +25,13 @@ const jobPostings = [
     },
 ];
 
+const incompleteSections = [
+    "Upload a company logo to improve brand visibility.",
+    "Complete all profile sections to build trust with candidates.",
+    "Post a job to start attracting talent.",
+];
+
+
 export default function EmployerDashboardPage() {
   return (
     <div className="space-y-6">
@@ -47,7 +54,7 @@ export default function EmployerDashboardPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
@@ -86,6 +93,28 @@ export default function EmployerDashboardPage() {
             <p className="text-xs text-muted-foreground">
                Next renewal on Dec 15, 2024
             </p>
+          </CardContent>
+        </Card>
+         <Card>
+          <CardHeader>
+            <CardTitle className="text-sm font-medium">Profile Suggestions</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {incompleteSections.length > 0 ? (
+                <ul className="space-y-2">
+                    {incompleteSections.slice(0,2).map((tip, index) => (
+                    <li key={index} className="flex items-start gap-2">
+                        <Lightbulb className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
+                        <span className="text-xs text-muted-foreground">{tip}</span>
+                    </li>
+                    ))}
+                </ul>
+            ) : (
+                <div className="text-center text-muted-foreground py-2">
+                    <CheckCircle2 className="h-6 w-6 mx-auto mb-1 text-green-500" />
+                    <p className="text-xs">Profile is looking great!</p>
+                </div>
+            )}
           </CardContent>
         </Card>
       </div>
