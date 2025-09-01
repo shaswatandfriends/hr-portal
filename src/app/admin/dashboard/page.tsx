@@ -37,6 +37,11 @@ const employers = [
   },
 ];
 
+const candidates = [
+    { id: "anjali-sharma", name: "Anjali Sharma", status: "Verified" },
+    { id: "rohan-mehra", name: "Rohan Mehra", status: "Pending" },
+    { id: "priya-patel", name: "Priya Patel", status: "Verified" },
+]
 
 export default function AdminDashboardPage() {
   return (
@@ -44,7 +49,7 @@ export default function AdminDashboardPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight font-heading">Admin Dashboard</h1>
-          <p className="text-muted-foreground">Platform-wide management.</p>
+          <p className="text-muted-foreground">Platform-wide management and oversight.</p>
         </div>
       </div>
 
@@ -91,49 +96,89 @@ export default function AdminDashboardPage() {
         </Card>
       </div>
       
-      <Card>
-        <CardHeader>
-          <CardTitle>Manage Employers</CardTitle>
-          <p className="text-sm text-muted-foreground pt-1">
-            View, edit, and manage all employer accounts on the platform.
-          </p>
-        </CardHeader>
-        <CardContent>
-           <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Company Name</TableHead>
-                <TableHead>Subscription Plan</TableHead>
-                <TableHead>Active Jobs</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {employers.map((employer) => (
-                <TableRow key={employer.id}>
-                  <TableCell className="font-medium">{employer.name}</TableCell>
-                  <TableCell>{employer.plan}</TableCell>
-                  <TableCell>{employer.activeJobs}</TableCell>
-                  <TableCell>
-                    <Badge variant={employer.status === "Active" ? "secondary" : "outline"}>
-                      {employer.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="outline" size="sm" asChild>
-                      <Link href={`/admin/employers/${employer.id}`}>
-                        View
-                        <ArrowRight className="ml-2 h-4 w-4" />
-                      </Link>
-                    </Button>
-                  </TableCell>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Manage Employers</CardTitle>
+            <p className="text-sm text-muted-foreground pt-1">
+              View, edit, and manage all employer accounts.
+            </p>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Company Name</TableHead>
+                  <TableHead>Plan</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+              </TableHeader>
+              <TableBody>
+                {employers.map((employer) => (
+                  <TableRow key={employer.id}>
+                    <TableCell className="font-medium">{employer.name}</TableCell>
+                    <TableCell>{employer.plan}</TableCell>
+                    <TableCell>
+                      <Badge variant={employer.status === "Active" ? "secondary" : "outline"}>
+                        {employer.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="outline" size="sm" asChild>
+                        <Link href={`/admin/employers/${employer.id}`}>
+                          View
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Manage Candidates</CardTitle>
+             <p className="text-sm text-muted-foreground pt-1">
+              Review, verify, and manage candidate profiles.
+            </p>
+          </CardHeader>
+          <CardContent>
+             <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Candidate Name</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {candidates.map((candidate) => (
+                  <TableRow key={candidate.id}>
+                    <TableCell className="font-medium">{candidate.name}</TableCell>
+                    <TableCell>
+                       <Badge variant={candidate.status === "Verified" ? "secondary" : "outline"}>
+                        {candidate.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="outline" size="sm" asChild>
+                        <Link href={`/admin/candidates/${candidate.id}`}>
+                          View
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

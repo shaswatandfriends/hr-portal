@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ArrowLeft, Briefcase, Building, Edit, Mail, Phone, Trash2, UserCog } from "lucide-react";
+import { ArrowLeft, Briefcase, Building, Edit, Mail, Phone, Trash2, UserCog, Gem, CircleDollarSign } from "lucide-react";
 import Link from "next/link";
 
 // Mock data - in a real app, you'd fetch this based on the `params.id`
@@ -17,6 +17,7 @@ const employerData = {
   plan: "Growth",
   memberSince: "2023-05-15",
   status: "Active",
+  credits: 50,
   jobs: [
     { id: 1, title: "Senior React Developer", applications: 45, status: "Active" },
     { id: 2, title: "Lead DevOps Engineer", applications: 22, status: "Active" },
@@ -64,7 +65,7 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Card>
           <CardHeader>
             <CardTitle>Contact Information</CardTitle>
@@ -86,26 +87,40 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Subscription</CardTitle>
+            <CardTitle>Subscription & Credits</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-             <div className="text-2xl font-bold">{employer.plan} Plan</div>
-             <p className="text-sm text-muted-foreground">Next renewal: 2024-12-15</p>
-             <Button variant="outline" size="sm">Manage Subscription</Button>
+             <div className="flex items-center gap-2">
+                <Gem className="h-4 w-4 text-muted-foreground" />
+                <span className="font-semibold">{employer.plan} Plan</span>
+             </div>
+             <div className="flex items-center gap-2">
+                <CircleDollarSign className="h-4 w-4 text-muted-foreground" />
+                <span className="font-semibold">{employer.credits} Credits Remaining</span>
+             </div>
+             <p className="text-sm text-muted-foreground pt-2">Next renewal: 2024-12-15</p>
           </CardContent>
         </Card>
          <Card>
           <CardHeader>
             <CardTitle>Admin Actions</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <Button className="w-full justify-start" variant="ghost">
+          <CardContent className="grid grid-cols-2 gap-2">
+            <Button variant="outline">
               <UserCog className="mr-2 h-4 w-4" />
-              <span>Reset Password</span>
+              Reset Password
             </Button>
-            <Button className="w-full justify-start" variant="ghost">
+            <Button variant="outline">
                <Briefcase className="mr-2 h-4 w-4" />
-              <span>Manage Credits</span>
+              Add Credits
+            </Button>
+            <Button variant="outline">
+               <Gem className="mr-2 h-4 w-4" />
+              Change Plan
+            </Button>
+             <Button variant="outline">
+               <Trash2 className="mr-2 h-4 w-4" />
+              Suspend
             </Button>
           </CardContent>
         </Card>
@@ -113,8 +128,8 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
 
       <Card>
         <CardHeader>
-          <CardTitle>Active Job Postings</CardTitle>
-          <CardDescription>Jobs currently posted by {employer.name}.</CardDescription>
+          <CardTitle>Job Postings by {employer.name}</CardTitle>
+          <CardDescription>Review and manage jobs posted by this employer.</CardDescription>
         </CardHeader>
         <CardContent>
            <Table>
