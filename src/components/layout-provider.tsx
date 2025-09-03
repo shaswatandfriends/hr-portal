@@ -227,26 +227,22 @@ const PublicNav = () => {
 function AuthGuard({ children }: { children: React.ReactNode }) {
     const router = useRouter();
     const pathname = usePathname();
-    const isEmployer = pathname.startsWith('/employer');
     const [authStatus, setAuthStatus] = React.useState<'loading' | 'unauthenticated' | 'onboarding' | 'authenticated'>('loading');
 
     React.useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (user) => {
             if (!user) {
                 setAuthStatus('unauthenticated');
-                return;
-            }
-
-            const isProfileIncomplete = !user.photoURL;
-            if (isProfileIncomplete) {
+            } else if (!user.photoURL) { // Onboarding flag
                 setAuthStatus('onboarding');
             } else {
                 setAuthStatus('authenticated');
             }
         });
-
         return () => unsubscribe();
     }, []);
+
+    const isEmployer = pathname.startsWith('/employer');
 
     if (authStatus === 'loading') {
         return (
@@ -257,39 +253,30 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     }
     
     if (authStatus === 'unauthenticated') {
-        if (typeof window !== 'undefined') {
-            const loginPath = isEmployer ? '/employer/login' : '/login';
-            router.push(loginPath);
-        }
+        const loginPath = isEmployer ? '/employer/login' : '/login';
+        if (typeof window !== 'undefined') router.push(loginPath);
         return (
              <div className="flex h-screen w-full items-center justify-center bg-background">
-                <p>Redirecting to login...</p>
-                 <Loader2 className="h-8 w-8 ml-2 animate-spin text-primary" />
+                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
         );
     }
     
     if (authStatus === 'onboarding' && pathname !== '/onboarding') {
-        if (typeof window !== 'undefined') {
-            router.push('/onboarding');
-        }
+        if (typeof window !== 'undefined') router.push('/onboarding');
         return (
              <div className="flex h-screen w-full items-center justify-center bg-background">
-                <p>Redirecting to onboarding...</p>
-                 <Loader2 className="h-8 w-8 ml-2 animate-spin text-primary" />
+                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
         );
     }
     
     if (authStatus === 'authenticated' && pathname === '/onboarding') {
-        if (typeof window !== 'undefined') {
-            const dashboardPath = isEmployer ? '/employer/dashboard' : '/dashboard';
-            router.push(dashboardPath);
-        }
+        const dashboardPath = isEmployer ? '/employer/dashboard' : '/dashboard';
+        if (typeof window !== 'undefined') router.push(dashboardPath);
          return (
              <div className="flex h-screen w-full items-center justify-center bg-background">
-                <p>Redirecting to dashboard...</p>
-                 <Loader2 className="h-8 w-8 ml-2 animate-spin text-primary" />
+                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
         );
     }
@@ -316,7 +303,6 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
     )
   }
 
-  // Admin layout is now handled by src/app/admin/layout.tsx
   if (isAdmin) {
     return <>{children}</>
   }

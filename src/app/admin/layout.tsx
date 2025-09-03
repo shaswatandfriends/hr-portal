@@ -11,13 +11,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { UserNav } from "@/components/user-nav";
 import { AnimatedThemeToggle } from "@/components/animated-theme-toggle";
+import { usePathname } from 'next/navigation';
 
-// Mock context for server components
-const __Next_Router_PathnameContext = React.createContext('');
-
-function usePathname() {
-    return React.useContext(__Next_Router_PathnameContext) || '';
-}
 
 const AdminNav = () => {
     const pathname = usePathname();
@@ -94,11 +89,15 @@ export default function AdminLayout({
         setAuthStatus('authorized');
       } else {
         setAuthStatus('unauthorized');
+        // We only need to redirect if the user is not already on the login page
+        if (pathname !== '/admin/login') {
+            router.push("/admin/login?error=unauthorized");
+        }
       }
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [router, pathname]);
 
   // If on the login page, render children directly without the layout.
   if (pathname === '/admin/login') {
@@ -114,11 +113,6 @@ export default function AdminLayout({
   }
 
   if (authStatus === 'unauthorized') {
-     // We need to use a client-side effect to perform the redirect.
-     // This prevents "Hard Navigation" errors during server-side rendering.
-     if (typeof window !== 'undefined') {
-        router.push("/admin/login?error=unauthorized");
-     }
      return (
         <div className="flex h-screen w-full items-center justify-center bg-background">
              <div className="text-center">
@@ -131,7 +125,6 @@ export default function AdminLayout({
 
   // If authorized, show the admin layout.
   return (
-    <__Next_Router_PathnameContext.Provider value={pathname}>
         <SidebarProvider>
         <Sidebar>
             <AdminNav />
@@ -149,6 +142,5 @@ export default function AdminLayout({
             </main>
         </SidebarInset>
         </SidebarProvider>
-    </__Next_Router_PathnameContext.Provider>
   );
 }
