@@ -78,12 +78,13 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [loading, setLoading] = React.useState(true);
   const [user, setUser] = React.useState<User | null>(null);
 
   React.useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      if (!currentUser) {
+      if (!currentUser && pathname !== '/admin/login') {
         router.push("/admin/login");
       } else {
         setUser(currentUser);
@@ -92,7 +93,13 @@ export default function AdminLayout({
     });
 
     return () => unsubscribe();
-  }, [router]);
+  }, [router, pathname]);
+
+  // If the user is on the login page, just render the children
+  // This prevents the infinite redirect loop
+  if (pathname === '/admin/login') {
+    return <>{children}</>;
+  }
 
   if (loading) {
     return (
