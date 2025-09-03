@@ -36,7 +36,6 @@ export default function EmployerLoginPage() {
   const { toast } = useToast();
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
-  const [error, setError] = React.useState<string | null>(null);
 
   const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
@@ -54,13 +53,21 @@ export default function EmployerLoginPage() {
   };
 
   const handleEmailSignIn = async () => {
-    setError(null);
     if (!email || !password) {
-      setError("Please fill in all fields.");
+      toast({ variant: "destructive", title: "Login Failed", description: "Please enter both email and password."});
       return;
     }
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      if (!userCredential.user.emailVerified) {
+        toast({
+          variant: "destructive",
+          title: "Email Not Verified",
+          description: "Please verify your email before logging in. Check your inbox for a verification link.",
+        });
+        await auth.signOut();
+        return;
+      }
       router.push("/employer/dashboard");
     } catch (error: any) {
       console.error("Error during email sign-in:", error);
@@ -142,7 +149,6 @@ export default function EmployerLoginPage() {
               </div>
             </TabsContent>
           </Tabs>
-           {error && <p className="text-sm text-destructive mt-2">{error}</p>}
           <Button onClick={handleEmailSignIn} className="w-full mt-6 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
             Sign In
           </Button>

@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { auth } from "@/lib/firebase";
 import { GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, sendEmailVerification, updateProfile } from "firebase/auth";
-import { Briefcase } from "lucide-react";
+import { Briefcase, CheckCircle, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
@@ -36,7 +36,25 @@ export default function EmployerSignupPage() {
   const [companyName, setCompanyName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
-  const [error, setError] = React.useState<string | null>(null);
+  const [passwordStrength, setPasswordStrength] = React.useState({
+    length: false,
+    uppercase: false,
+    lowercase: false,
+    number: false,
+    special: false,
+  });
+
+  const checkPasswordStrength = (password: string) => {
+    setPasswordStrength({
+        length: password.length >= 8,
+        uppercase: /[A-Z]/.test(password),
+        lowercase: /[a-z]/.test(password),
+        number: /[0-9]/.test(password),
+        special: /[^A-Za-z0-9]/.test(password),
+    });
+  }
+
+  const isPasswordValid = Object.values(passwordStrength).every(Boolean);
 
   const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
@@ -54,9 +72,12 @@ export default function EmployerSignupPage() {
   };
 
   const handleEmailSignUp = async () => {
-    setError(null);
     if (!companyName || !email || !password) {
-      setError("Please fill in all fields.");
+      toast({ variant: "destructive", title: "Missing Information", description: "Please fill in all fields." });
+      return;
+    }
+    if (!isPasswordValid) {
+      toast({ variant: "destructive", title: "Weak Password", description: "Please ensure your password meets all the requirements." });
       return;
     }
     try {
@@ -73,6 +94,13 @@ export default function EmployerSignupPage() {
       });
     }
   }
+
+  const StrengthIndicator = ({ met, text }: { met: boolean; text: string }) => (
+    <div className={`flex items-center text-xs ${met ? 'text-green-600' : 'text-muted-foreground'}`}>
+        {met ? <CheckCircle className="mr-2 h-4 w-4" /> : <XCircle className="mr-2 h-4 w-4" />}
+        <span>{text}</span>
+    </div>
+  );
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
@@ -124,13 +152,24 @@ export default function EmployerSignupPage() {
                 <Input 
                   id="password" 
                   type="password" 
-                  required
+                  required 
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    checkPasswordStrength(e.target.value);
+                  }}
                 />
               </div>
+              {password.length > 0 && (
+                <div className="p-2 space-y-1">
+                    <StrengthIndicator met={passwordStrength.length} text="At least 8 characters" />
+                    <StrengthIndicator met={passwordStrength.uppercase} text="At least one uppercase letter" />
+                    <StrengthIndicator met={passwordStrength.lowercase} text="At least one lowercase letter" />
+                    <StrengthIndicator met={passwordStrength.number} text="At least one number" />
+                    <StrengthIndicator met={passwordStrength.special} text="At least one special character" />
+                </div>
+              )}
             </div>
-            {error && <p className="text-sm text-destructive mt-2">{error}</p>}
           <Button onClick={handleEmailSignUp} className="w-full mt-6 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
             Create Account
           </Button>

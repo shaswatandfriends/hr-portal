@@ -24,12 +24,14 @@ export default function AdminLoginPage() {
   const { toast } = useToast();
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
-  const [error, setError] = React.useState<string | null>(null);
 
   const handleSignIn = async () => {
-    setError(null);
     if (!email || !password) {
-        setError("Please enter both email and password.");
+        toast({
+            variant: "destructive",
+            title: "Login Failed",
+            description: "Please enter both email and password.",
+        });
         return;
     }
     try {
@@ -81,7 +83,6 @@ export default function AdminLoginPage() {
                 />
               </div>
             </div>
-             {error && <p className="text-sm text-destructive mt-2">{error}</p>}
           <Button onClick={handleSignIn} className="w-full mt-6">
             Sign In
           </Button>

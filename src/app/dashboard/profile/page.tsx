@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { PlusCircle, Trash2, Save, Upload, Award, MapPin, Check, ChevronsUpDown } from "lucide-react";
+import { PlusCircle, Trash2, Save, Upload, Award, MapPin, Check, ChevronsUpDown, Loader2 } from "lucide-react";
 import { CircularProgress } from "@/components/ui/circular-progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -17,32 +17,27 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { User, onAuthStateChanged } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
 
-// Mock data - in a real app, this would be fetched for the logged-in user
+// This is the shape of the profile data, starting empty for new users.
 const initialProfile = {
-  name: "Anjali Sharma",
-  email: "anjali.sharma@example.com",
-  phone: "+91 99887 76655",
-  avatarUrl: "https://i.pravatar.cc/150?img=1",
-  headline: "Experienced HR Professional with 5+ years in talent acquisition and employee relations.",
-  resumeUrl: "/resume-placeholder.pdf",
-  workExperience: [
-    { id: 1, title: "HR Manager", company: "Innovate Inc.", duration: "Jan 2021 - Present", description: "Managed full-cycle recruiting, employee onboarding, and performance reviews." },
-    { id: 2, title: "HR Associate", company: "Tech Solutions", duration: "Jun 2018 - Dec 2020", description: "Assisted with HR administration, payroll processing, and policy implementation." },
-  ],
-  education: [
-    { id: 1, degree: "MBA in Human Resources", institution: "University of Delhi", year: "2018" },
-  ],
-  skills: ["Talent Acquisition", "Employee Relations", "Performance Management", "HR Policies", "Recruiting"],
-  certifications: [
-    { id: 1, name: "Certified Professional in Human Resources (PHR)", organization: "HRCI", year: "2020" },
-  ],
+  name: "",
+  email: "",
+  phone: "",
+  avatarUrl: "",
+  headline: "",
+  resumeUrl: "",
+  workExperience: [],
+  education: [],
+  skills: [],
+  certifications: [],
   preferences: {
-    workArrangement: ["Hybrid"],
-    locations: ["Bengaluru, KA", "Gurugram, HR"],
+    workArrangement: [],
+    locations: [],
   },
-  profileCompletion: 85,
+  profileCompletion: 0,
 };
 
 const locations = [
@@ -100,13 +95,35 @@ const locations = [
 
 
 export default function ProfilePage() {
+  const [user, setUser] = React.useState<User | null>(null);
   const [profile, setProfile] = React.useState(initialProfile);
+  const [loading, setLoading] = React.useState(true);
   const [newSkill, setNewSkill] = React.useState("");
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
   const { toast } = useToast();
   
   const [locationsPopoverOpen, setLocationsPopoverOpen] = React.useState(false);
 
+  React.useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (currentUser) {
+        setUser(currentUser);
+        // In a real app, you would fetch the user's profile from a database.
+        // For now, we'll populate it with the auth data and keep other fields empty.
+        setProfile(prev => ({
+          ...prev, // Keeps any existing local data if needed
+          name: currentUser.displayName || "",
+          email: currentUser.email || "",
+          avatarUrl: currentUser.photoURL || "",
+        }));
+      } else {
+        // Handle user not logged in, maybe redirect
+        setUser(null);
+      }
+      setLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
 
   const incompleteSections = [];
   if (!profile.headline) incompleteSections.push("Headline");
@@ -182,7 +199,7 @@ export default function ProfilePage() {
   const handleRemoveEducation = (id: number) => {
     setProfile(prev => ({
       ...prev,
-      education: prev.education.filter(edu => edu.id !== id)
+      education: prev.education.filter(edu => edu.id !== edu)
     }));
   };
 
@@ -196,7 +213,7 @@ export default function ProfilePage() {
   const handleRemoveCertificate = (id: number) => {
     setProfile(prev => ({
       ...prev,
-      certifications: prev.certifications.filter(cert => cert.id !== cert.id)
+      certifications: prev.certifications.filter(cert => cert.id !== id)
     }));
   };
 
@@ -225,11 +242,29 @@ export default function ProfilePage() {
   };
   
   const handleSaveChanges = () => {
+    // In a real app, this would save the profile data to a database.
     toast({
       title: "Profile Saved",
       description: "Your changes have been successfully saved.",
     });
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+  
+  const getAvatarFallback = (name: string | null | undefined) => {
+    if (!name) return "U";
+    const parts = name.split(" ");
+    if (parts.length > 1 && parts[0] && parts[1]) {
+      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+    }
+    return name.substring(0, 2).toUpperCase();
+  }
 
   return (
     <div className="space-y-8">
@@ -260,7 +295,7 @@ export default function ProfilePage() {
                           <CircularProgress progress={profile.profileCompletion} size={104} strokeWidth={8} />
                           <Avatar className="h-24 w-24 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border-4 border-background">
                               <AvatarImage src={profile.avatarUrl} alt={profile.name} />
-                              <AvatarFallback>{profile.name.substring(0, 2).toUpperCase()}</AvatarFallback>
+                              <AvatarFallback>{getAvatarFallback(profile.name)}</AvatarFallback>
                           </Avatar>
                         </div>
                       </TooltipTrigger>
@@ -322,7 +357,7 @@ export default function ProfilePage() {
                     </Button>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                    Current file: {selectedFile ? selectedFile.name : profile.resumeUrl}
+                    Current file: {selectedFile ? selectedFile.name : profile.resumeUrl || "No resume uploaded."}
                 </p>
             </div>
         </CardContent>
@@ -567,6 +602,7 @@ function AddExperienceDialog({ onAdd }: { onAdd: (exp: any) => void }) {
   const [company, setCompany] = React.useState("");
   const [duration, setDuration] = React.useState("");
   const [description, setDescription] = React.useState("");
+  const { toast } = useToast();
 
   const handleSubmit = () => {
     if (title && company && duration) {
@@ -576,6 +612,12 @@ function AddExperienceDialog({ onAdd }: { onAdd: (exp: any) => void }) {
       setCompany("");
       setDuration("");
       setDescription("");
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Missing Information",
+        description: "Please fill out the title, company, and duration.",
+      });
     }
   };
 
@@ -626,6 +668,7 @@ function AddEducationDialog({ onAdd }: { onAdd: (edu: any) => void }) {
   const [degree, setDegree] = React.useState("");
   const [institution, setInstitution] = React.useState("");
   const [year, setYear] = React.useState("");
+  const { toast } = useToast();
 
   const handleSubmit = () => {
     if (degree && institution && year) {
@@ -634,6 +677,12 @@ function AddEducationDialog({ onAdd }: { onAdd: (edu: any) => void }) {
       setDegree("");
       setInstitution("");
       setYear("");
+    } else {
+        toast({
+            variant: "destructive",
+            title: "Missing Information",
+            description: "Please fill out all fields.",
+        });
     }
   };
 
@@ -680,6 +729,7 @@ function AddCertificateDialog({ onAdd }: { onAdd: (cert: any) => void }) {
   const [name, setName] = React.useState("");
   const [organization, setOrganization] = React.useState("");
   const [year, setYear] = React.useState("");
+  const { toast } = useToast();
 
   const handleSubmit = () => {
     if (name && organization && year) {
@@ -688,6 +738,12 @@ function AddCertificateDialog({ onAdd }: { onAdd: (cert: any) => void }) {
       setName("");
       setOrganization("");
       setYear("");
+    } else {
+        toast({
+            variant: "destructive",
+            title: "Missing Information",
+            description: "Please fill out all fields.",
+        });
     }
   };
 
