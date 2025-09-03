@@ -38,7 +38,7 @@ export default function AdminLoginPage() {
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      router.push("/admin/dashboard");
+      // The layout will handle redirecting to the dashboard on successful login
     } catch (error: any) {
       console.error("Error during sign-in:", error);
       toast({
@@ -86,7 +86,7 @@ export default function AdminLoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={loading}
-                  onKeyDown={(e) => { if (e.key === 'Enter') handleSignIn()}}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && !loading) handleSignIn()}}
                 />
               </div>
             </div>

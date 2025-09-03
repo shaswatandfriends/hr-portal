@@ -99,6 +99,9 @@ export default function AdminLayout({
 
       if (isTemporaryAdmin) {
         setLoading(false);
+        if (pathname === '/admin/login') {
+          router.push('/admin/dashboard');
+        }
         return;
       }
 
@@ -110,6 +113,9 @@ export default function AdminLayout({
           router.push("/admin/login?error=unauthorized");
         } else {
           setLoading(false);
+           if (pathname === '/admin/login') {
+            router.push('/admin/dashboard');
+          }
         }
       } catch (error) {
         console.error("Error getting ID token:", error);
