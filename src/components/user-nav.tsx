@@ -32,6 +32,7 @@ export function UserNav() {
   const isAdmin = pathname.startsWith('/admin');
 
   const profileLink = isEmployer ? "/employer/profile" : "/dashboard/profile";
+  const settingsLink = isAdmin ? "/admin/settings" : isEmployer ? "/employer/settings" : "/dashboard/settings";
   
   const getAvatarFallback = (name: string | null | undefined) => {
     if (!name) return "U";
@@ -89,11 +90,13 @@ export function UserNav() {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {!isAdmin && (
+           <DropdownMenuItem asChild>
+            <Link href={profileLink}>Profile</Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem asChild>
-          <Link href={profileLink}>Profile</Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem>
-          Settings
+          <Link href={settingsLink}>Settings</Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => auth.signOut()}>
