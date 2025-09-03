@@ -7,47 +7,63 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ArrowLeft, Edit, FileText, Mail, Phone, Trash2, UserCog, CheckCircle2, XCircle, Linkedin, BadgeCheck, Send, Lightbulb, Check } from "lucide-react";
+import { ArrowLeft, Edit, FileText, Mail, Phone, Trash2, UserCog, CheckCircle2, XCircle, Linkedin, BadgeCheck, Lightbulb, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { CircularProgress } from "@/components/ui/circular-progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 
-
-// Mock data - in a real app, you'd fetch this based on the `params.id`
-const initialCandidateData = {
-  id: "24/C/0001",
-  name: "Anjali Sharma",
-  avatarUrl: "https://i.pravatar.cc/150?img=1",
-  email: "anjali.sharma@example.com",
-  phone: "+91 99887 76655",
-  status: "Verified",
-  memberSince: "2024-02-18",
-  headline: "Experienced HR Professional with 5+ years in talent acquisition and employee relations.",
-  resumeUrl: "/resume-placeholder.pdf",
-  profileCompletion: 85,
+// In a real app, this data would be fetched from a database based on the page's `id` param.
+// For now, it's defined as a type and the state starts as null.
+type Candidate = {
+  id: string;
+  name: string;
+  avatarUrl: string;
+  email: string;
+  phone: string;
+  status: string;
+  memberSince: string;
+  headline: string;
+  resumeUrl: string;
+  profileCompletion: number;
   verification: {
-    level: "Level 1: Basic Verified",
-    badge: "✅ Basic Verified",
-    linkedIn: "https://www.linkedin.com/in/anjalisharma-hr",
-    idUploaded: true,
-    references: [
-      { id: 1, name: "Ravi Kumar", company: "Innovate Inc.", email: "ravi.k@innovate.com", status: "Pending"},
-      { id: 2, name: "Sunita Reddy", company: "Tech Solutions", email: "sunita.r@techsolutions.com", status: "Verified"},
-      { id: 3, name: "Amit Singh", company: "Data Corp", email: "amit.s@datacorp.com", status: "Not Verified"},
-    ]
-  }
+    level: string;
+    badge: string;
+    linkedIn: string;
+    idUploaded: boolean;
+    references: Array<{
+      id: number;
+      name: string;
+      company: string;
+      email: string;
+      status: "Pending" | "Verified" | "Not Verified";
+    }>;
+  };
 };
 
-
 export default function CandidateDetailsPage({ params }: { params: { id: string } }) {
-  // In a real app, use params.id to fetch data
-  const [candidate, setCandidate] = React.useState(initialCandidateData);
+  const [candidate, setCandidate] = React.useState<Candidate | null>(null);
+  const [loading, setLoading] = React.useState(true);
   const { toast } = useToast();
 
+  React.useEffect(() => {
+    // In a real app, you would fetch candidate data from your database here using params.id
+    // For demonstration, we'll simulate a fetch and then show a "not found" state.
+    const fetchCandidate = () => {
+      // For now, we set candidate to null to show the not-found state.
+      // Replace this with your actual data fetching logic.
+      setCandidate(null); 
+      setLoading(false);
+    };
+
+    fetchCandidate();
+  }, [params.id]);
+
+
   const handleStatusUpdate = (newStatus: string) => {
-    setCandidate(prev => ({...prev, status: newStatus}));
+    if (!candidate) return;
+    setCandidate(prev => prev ? ({...prev, status: newStatus}) : null);
     toast({
       title: "Candidate Status Updated",
       description: `${candidate.name}'s status has been set to '${newStatus}'.`,
@@ -59,7 +75,7 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
     if (level.includes("Basic Verified")) return "secondary";
     return "outline";
   }
-
+  
   const getReferenceActionVariant = (status: string) => {
     switch (status) {
       case "Verified":
@@ -83,10 +99,12 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
   };
 
   const handleReferenceStatusChange = (refId: number) => {
+    if (!candidate) return;
     setCandidate(prevCandidate => {
+      if (!prevCandidate) return null;
       const newReferences = prevCandidate.verification.references.map(ref => {
         if (ref.id === refId) {
-          let newStatus = "Verified";
+          let newStatus: "Pending" | "Verified" | "Not Verified" = "Verified";
           if (ref.status === "Pending") newStatus = "Verified";
           else if (ref.status === "Verified") newStatus = "Not Verified";
           else if (ref.status === "Not Verified") newStatus = "Pending";
@@ -104,6 +122,34 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
       };
     });
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <span className="ml-2">Loading candidate profile...</span>
+      </div>
+    );
+  }
+
+  if (!candidate) {
+    return (
+      <div className="text-center">
+         <Link href="/admin/dashboard" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
+            <ArrowLeft className="h-4 w-4" />
+            Back to Dashboard
+        </Link>
+        <Card>
+          <CardHeader>
+            <CardTitle>Candidate Not Found</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p>The candidate with ID <span className="font-mono bg-muted px-1.5 py-0.5 rounded-sm">{params.id}</span> could not be found.</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   const incompleteSections = [];
   if (!candidate.headline) incompleteSections.push("Add a professional headline to stand out.");
@@ -152,7 +198,7 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
         </div>
         <div className="flex gap-2">
           <Button variant="outline" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-            <Link href="/dashboard/profile">
+            <Link href="#">
                 <Edit className="mr-2 h-4 w-4" />
                 Edit Profile
             </Link>

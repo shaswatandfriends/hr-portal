@@ -1,31 +1,20 @@
 
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Briefcase, Gem, PlusCircle, ArrowRight, Lightbulb, CheckCircle2 } from "lucide-react";
+import { Briefcase, Gem, PlusCircle, ArrowRight, Lightbulb, CheckCircle2, Users } from "lucide-react";
 import Link from "next/link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { onAuthStateChanged, User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import * as React from "react";
 
 
-const jobPostings = [
-    {
-        title: "Senior React Developer",
-        applicants: 45,
-        status: "Active",
-    },
-    {
-        title: "Lead DevOps Engineer",
-        applicants: 22,
-        status: "Active",
-    },
-    {
-        title: "UX/UI Designer",
-        applicants: 67,
-        status: "Closed",
-    },
-];
-
-const incompleteSections = [
+// This would be fetched from your database for the logged-in employer
+const jobPostings: any[] = [];
+const incompleteSections: string[] = [
     "Upload a company logo to improve brand visibility.",
     "Complete all profile sections to build trust with candidates.",
     "Post a job to start attracting talent.",
@@ -33,12 +22,24 @@ const incompleteSections = [
 
 
 export default function EmployerDashboardPage() {
+  const [user, setUser] = React.useState<User | null>(null);
+
+  React.useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const welcomeMessage = user ? `Welcome back, ${user.displayName || 'Employer'}!` : "Welcome back!";
+
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight font-heading">Employer Dashboard</h1>
-          <p className="text-muted-foreground">Welcome back, TechCorp!</p>
+          <p className="text-muted-foreground">{welcomeMessage}</p>
         </div>
         <div className="flex items-center gap-4">
            <Button asChild variant="outline" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
@@ -65,9 +66,9 @@ export default function EmployerDashboardPage() {
             <Briefcase className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">2</div>
+            <div className="text-2xl font-bold">0</div>
             <p className="text-xs text-muted-foreground">
-              (Growth Plan Limit: 20)
+              (Free Plan Limit: 1)
             </p>
           </CardContent>
         </Card>
@@ -76,12 +77,12 @@ export default function EmployerDashboardPage() {
             <CardTitle className="text-sm font-medium">
               Total Applications
             </CardTitle>
-            <Briefcase className="h-4 w-4 text-muted-foreground" />
+            <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">134</div>
+            <div className="text-2xl font-bold">0</div>
             <p className="text-xs text-muted-foreground">
-              Across all active jobs
+              No applications received yet
             </p>
           </CardContent>
         </Card>
@@ -91,9 +92,9 @@ export default function EmployerDashboardPage() {
             <Gem className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">Growth</div>
+            <div className="text-2xl font-bold">Free</div>
             <p className="text-xs text-muted-foreground">
-               Next renewal on Dec 15, 2024
+               Upgrade to post more jobs
             </p>
           </CardContent>
         </Card>
@@ -147,24 +148,33 @@ export default function EmployerDashboardPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {jobPostings.map((job) => (
-                <TableRow key={job.title}>
-                  <TableCell className="font-medium">{job.title}</TableCell>
-                  <TableCell>{job.applicants}</TableCell>
-                  <TableCell>
-                    <Badge variant={job.status === "Active" ? "secondary" : "outline"}>
-                      {job.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="outline" size="sm" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-                      <Link href="#">
-                        View Applicants
-                      </Link>
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {jobPostings.length > 0 ? (
+                jobPostings.map((job) => (
+                  <TableRow key={job.title}>
+                    <TableCell className="font-medium">{job.title}</TableCell>
+                    <TableCell>{job.applicants}</TableCell>
+                    <TableCell>
+                      <Badge variant={job.status === "Active" ? "secondary" : "outline"}>
+                        {job.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="outline" size="sm" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                        <Link href="#">
+                          View Applicants
+                        </Link>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                 <TableRow>
+                    <TableCell colSpan={4} className="h-24 text-center">
+                      <Briefcase className="mx-auto h-8 w-8 text-muted-foreground mb-2" />
+                      No jobs posted yet.
+                    </TableCell>
+                  </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>

@@ -7,34 +7,60 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { CheckCircle2, Lightbulb, Save, Upload } from "lucide-react";
+import { CheckCircle2, Lightbulb, Loader2, Save, Upload } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CircularProgress } from "@/components/ui/circular-progress";
 import { useToast } from "@/hooks/use-toast";
+import { onAuthStateChanged, User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
-
-// Mock data - in a real app, this would be fetched for the logged-in employer
+// This is the shape of the profile data, starting empty for new users.
 const initialProfile = {
-  name: "TechCorp",
-  email: "hr@techcorp.com",
-  phone: "+91 98765 43210",
-  logoUrl: "https://picsum.photos/seed/techcorp/100/100",
-  website: "https://www.techcorp.com",
-  about: "TechCorp is a leading innovator in enterprise software solutions, dedicated to helping businesses streamline their operations and achieve digital transformation. We foster a culture of collaboration and growth.",
-  companySize: "501-1000 employees",
-  profileCompletion: 90,
+  name: "",
+  email: "",
+  phone: "",
+  logoUrl: "",
+  website: "",
+  about: "",
+  companySize: "",
+  profileCompletion: 0,
 };
 
 export default function EmployerProfilePage() {
+  const [user, setUser] = React.useState<User | null>(null);
   const [profile, setProfile] = React.useState(initialProfile);
+  const [loading, setLoading] = React.useState(true);
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
-  const [logoPreview, setLogoPreview] = React.useState(profile.logoUrl);
+  const [logoPreview, setLogoPreview] = React.useState("");
   const { toast } = useToast();
+
+  React.useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (currentUser) {
+        setUser(currentUser);
+        // In a real app, fetch profile from a database.
+        // For now, we populate from auth and leave the rest blank.
+        setProfile({
+          ...initialProfile,
+          name: currentUser.displayName || "",
+          email: currentUser.email || "",
+          logoUrl: currentUser.photoURL || "",
+        });
+        setLogoPreview(currentUser.photoURL || "");
+      } else {
+        setUser(null);
+        setProfile(initialProfile);
+      }
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   const incompleteSections = [];
   if (!profile.phone) incompleteSections.push("Add a contact phone number.");
-  if (profile.logoUrl.includes('placeholder')) incompleteSections.push("Upload a company logo.");
+  if (!profile.logoUrl) incompleteSections.push("Upload a company logo.");
   if (!profile.about) incompleteSections.push("Write a company description.");
   if (!profile.website) incompleteSections.push("Add your company website.");
   if (profile.profileCompletion < 100) incompleteSections.push("Complete all sections to attract top talent.");
@@ -43,28 +69,44 @@ export default function EmployerProfilePage() {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
       setSelectedFile(file);
-      setLogoPreview(URL.createObjectURL(file));
+      // Create a temporary URL for immediate preview
+      const previewUrl = URL.createObjectURL(file);
+      setLogoPreview(previewUrl);
     }
   };
 
   const handleUpload = () => {
     if (selectedFile) {
-      // In a real app, you would upload the file to a server.
-      // Here, we'll just update the profile state to show the change.
+      // In a real app, you would upload the file to Firebase Storage here
+      // and get the download URL.
       setProfile(prev => ({...prev, logoUrl: logoPreview }));
       toast({
-        title: "Logo Uploaded",
-        description: "Your new company logo has been uploaded. Don't forget to save changes.",
+        title: "Logo Ready to Save",
+        description: "Your new company logo is ready. Don't forget to save changes.",
       });
     }
   };
   
   const handleSaveChanges = () => {
+    // In a real app, this would save the entire profile object to your database.
     toast({
       title: "Profile Saved",
       description: "Your company's profile has been successfully updated.",
     });
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  const getAvatarFallback = (name: string) => {
+    if (!name) return "C";
+    return name.substring(0, 2).toUpperCase();
+  }
 
   return (
     <div className="space-y-8">
@@ -90,7 +132,7 @@ export default function EmployerProfilePage() {
               <div className="flex items-center gap-6">
                   <Avatar className="h-24 w-24 border">
                       <AvatarImage src={logoPreview} alt={profile.name} className="object-contain" data-ai-hint="logo company" />
-                      <AvatarFallback>{profile.name.substring(0, 2).toUpperCase()}</AvatarFallback>
+                      <AvatarFallback>{getAvatarFallback(profile.name)}</AvatarFallback>
                   </Avatar>
                   <div className="grid gap-2 flex-1">
                       <Label htmlFor="company-logo">Company Logo</Label>
@@ -107,23 +149,23 @@ export default function EmployerProfilePage() {
                <div className="grid md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                       <Label htmlFor="name">Company Name</Label>
-                      <Input id="name" defaultValue={profile.name} />
+                      <Input id="name" value={profile.name} onChange={e => setProfile(p => ({...p, name: e.target.value}))} />
                   </div>
                   <div className="space-y-2">
                       <Label htmlFor="email">Contact Email</Label>
-                      <Input id="email" type="email" defaultValue={profile.email} />
+                      <Input id="email" type="email" value={profile.email} disabled />
                   </div>
                    <div className="space-y-2">
                       <Label htmlFor="phone">Phone Number</Label>
-                      <Input id="phone" type="tel" defaultValue={profile.phone} />
+                      <Input id="phone" type="tel" value={profile.phone} onChange={e => setProfile(p => ({...p, phone: e.target.value}))} placeholder="+91 12345 67890" />
                   </div>
                   <div className="space-y-2">
                       <Label htmlFor="website">Website</Label>
-                      <Input id="website" defaultValue={profile.website} placeholder="https://yourcompany.com"/>
+                      <Input id="website" value={profile.website} onChange={e => setProfile(p => ({...p, website: e.target.value}))} placeholder="https://yourcompany.com"/>
                   </div>
                   <div className="space-y-2">
                       <Label htmlFor="company-size">Company Size</Label>
-                      <Select defaultValue={profile.companySize}>
+                      <Select value={profile.companySize} onValueChange={value => setProfile(p => ({...p, companySize: value}))}>
                           <SelectTrigger id="company-size" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                               <SelectValue placeholder="Select company size" />
                           </SelectTrigger>
@@ -143,7 +185,8 @@ export default function EmployerProfilePage() {
                   <Label htmlFor="about">About Company</Label>
                   <Textarea 
                       id="about" 
-                      defaultValue={profile.about}
+                      value={profile.about}
+                      onChange={e => setProfile(p => ({...p, about: e.target.value}))}
                       placeholder="Describe your company culture, mission, and values..."
                       rows={5}
                   />

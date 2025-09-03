@@ -1,4 +1,6 @@
 
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -6,43 +8,11 @@ import { Badge } from "@/components/ui/badge";
 import { Briefcase, Users, FileText, ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
+import * as React from "react";
 
-const employers = [
-  {
-    id: "24/E/0001",
-    name: "TechCorp",
-    plan: "Growth",
-    activeJobs: 15,
-    status: "Active",
-  },
-  {
-    id: "24/E/0002",
-    name: "Innovate Inc.",
-    plan: "Free",
-    activeJobs: 1,
-    status: "Active",
-  },
-  {
-    id: "24/E/0003",
-    name: "DataNex Solutions",
-    plan: "Enterprise",
-    activeJobs: 45,
-    status: "Active",
-  },
-  {
-    id: "24/E/0004",
-    name: "GreenLeaf Organics",
-    plan: "Starter",
-    activeJobs: 3,
-    status: "Pending",
-  },
-];
-
-const candidates = [
-    { id: "24/C/0001", name: "Anjali Sharma", status: "Verified" },
-    { id: "24/C/0002", name: "Rohan Mehra", status: "Pending" },
-    { id: "24/C/0003", name: "Priya Patel", status: "Verified" },
-]
+// In a real application, this data would be fetched from your database.
+const employers: any[] = [];
+const candidates: any[] = [];
 
 export default function AdminDashboardPage() {
   return (
@@ -63,7 +33,7 @@ export default function AdminDashboardPage() {
             <Briefcase className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">1,257</div>
+            <div className="text-2xl font-bold">0</div>
              <p className="text-xs text-muted-foreground">
               Across all employers
             </p>
@@ -77,9 +47,9 @@ export default function AdminDashboardPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">82</div>
+            <div className="text-2xl font-bold">0</div>
             <p className="text-xs text-muted-foreground">
-              +5 new accounts this month
+              No new accounts this month
             </p>
           </CardContent>
         </Card>
@@ -89,9 +59,9 @@ export default function AdminDashboardPage() {
             <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">1,230</div>
+            <div className="text-2xl font-bold">0</div>
             <p className="text-xs text-muted-foreground">
-              +150 new sign-ups this month
+              No new sign-ups this month
             </p>
           </CardContent>
         </Card>
@@ -122,25 +92,34 @@ export default function AdminDashboardPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {employers.map((employer) => (
-                  <TableRow key={employer.id}>
-                    <TableCell className="font-medium">{employer.name}</TableCell>
-                    <TableCell>{employer.plan}</TableCell>
-                    <TableCell>
-                      <Badge variant={employer.status === "Active" ? "secondary" : "outline"}>
-                        {employer.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="outline" size="sm" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-                        <Link href={`/admin/employers/${encodeURIComponent(employer.id)}`}>
-                          View
-                          <ArrowRight className="ml-2 h-4 w-4" />
-                        </Link>
-                      </Button>
+                {employers.length > 0 ? (
+                  employers.map((employer) => (
+                    <TableRow key={employer.id}>
+                      <TableCell className="font-medium">{employer.name}</TableCell>
+                      <TableCell>{employer.plan}</TableCell>
+                      <TableCell>
+                        <Badge variant={employer.status === "Active" ? "secondary" : "outline"}>
+                          {employer.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="outline" size="sm" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                          <Link href={`/admin/employers/${encodeURIComponent(employer.id)}`}>
+                            View
+                            <ArrowRight className="ml-2 h-4 w-4" />
+                          </Link>
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={4} className="h-24 text-center">
+                      <Users className="mx-auto h-8 w-8 text-muted-foreground mb-2" />
+                      No employers found.
                     </TableCell>
                   </TableRow>
-                ))}
+                )}
               </TableBody>
             </Table>
           </CardContent>
@@ -169,24 +148,33 @@ export default function AdminDashboardPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {candidates.map((candidate) => (
-                  <TableRow key={candidate.id}>
-                    <TableCell className="font-medium">{candidate.name}</TableCell>
-                    <TableCell>
-                       <Badge variant={candidate.status === "Verified" ? "secondary" : "outline"}>
-                        {candidate.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="outline" size="sm" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-                        <Link href={`/admin/candidates/${encodeURIComponent(candidate.id)}`}>
-                          View
-                          <ArrowRight className="ml-2 h-4 w-4" />
-                        </Link>
-                      </Button>
+                {candidates.length > 0 ? (
+                  candidates.map((candidate) => (
+                    <TableRow key={candidate.id}>
+                      <TableCell className="font-medium">{candidate.name}</TableCell>
+                      <TableCell>
+                         <Badge variant={candidate.status === "Verified" ? "secondary" : "outline"}>
+                          {candidate.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="outline" size="sm" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                          <Link href={`/admin/candidates/${encodeURIComponent(candidate.id)}`}>
+                            View
+                            <ArrowRight className="ml-2 h-4 w-4" />
+                          </Link>
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={3} className="h-24 text-center">
+                       <FileText className="mx-auto h-8 w-8 text-muted-foreground mb-2" />
+                      No candidates found.
                     </TableCell>
                   </TableRow>
-                ))}
+                )}
               </TableBody>
             </Table>
           </CardContent>

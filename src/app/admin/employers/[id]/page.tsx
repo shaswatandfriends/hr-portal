@@ -7,39 +7,78 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ArrowLeft, Briefcase, Building, Edit, Mail, Phone, Trash2, UserCog, Gem, CircleDollarSign, Lightbulb, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Briefcase, Building, Edit, Mail, Phone, Trash2, UserCog, Gem, CircleDollarSign, Lightbulb, CheckCircle2, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { CircularProgress } from "@/components/ui/circular-progress";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/componentsui/tooltip";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { useToast } from "@/hooks/use-toast";
 
-
-// Mock data - in a real app, you'd fetch this based on the `params.id`
-const employerData = {
-  id: "24/E/0001",
-  name: "TechCorp",
-  logo: "https://picsum.photos/seed/techcorp/100/100",
-  email: "hr@techcorp.com",
-  phone: "+91 98765 43210",
-  plan: "Growth",
-  memberSince: "2023-05-15",
-  status: "Active",
-  credits: 50,
-  profileCompletion: 90,
-  jobs: [
-    { id: 1, title: "Senior React Developer", applications: 45, status: "Active" },
-    { id: 2, title: "Lead DevOps Engineer", applications: 22, status: "Active" },
-    { id: 3, title: "UX/UI Designer", applications: 67, status: "Closed" },
-  ],
+type Job = {
+  id: number;
+  title: string;
+  applications: number;
+  status: "Active" | "Closed";
 };
 
+type Employer = {
+  id: string;
+  name: string;
+  logo: string;
+  email: string;
+  phone: string;
+  plan: string;
+  memberSince: string;
+  status: "Active" | "Pending";
+  credits: number;
+  profileCompletion: number;
+  jobs: Job[];
+};
 
 export default function EmployerDetailsPage({ params }: { params: { id: string } }) {
-  // In a real app, use params.id to fetch data
-  const employer = employerData;
-  const { toast } = useToast();
+  const [employer, setEmployer] = React.useState<Employer | null>(null);
+  const [loading, setLoading] = React.useState(true);
 
+  React.useEffect(() => {
+    // In a real app, you would fetch employer data from your database here using params.id
+    // For demonstration, we'll simulate a fetch and then show a "not found" state.
+    const fetchEmployer = () => {
+      // For now, we set employer to null to show the not-found state.
+      // Replace this with your actual data fetching logic.
+      setEmployer(null);
+      setLoading(false);
+    };
+
+    fetchEmployer();
+  }, [params.id]);
+
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <span className="ml-2">Loading employer profile...</span>
+      </div>
+    );
+  }
+
+  if (!employer) {
+    return (
+      <div className="text-center">
+        <Link href="/admin/dashboard" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
+            <ArrowLeft className="h-4 w-4" />
+            Back to Dashboard
+        </Link>
+        <Card>
+          <CardHeader>
+            <CardTitle>Employer Not Found</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p>The employer with ID <span className="font-mono bg-muted px-1.5 py-0.5 rounded-sm">{params.id}</span> could not be found.</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   const incompleteSections = [];
   if (!employer.phone) incompleteSections.push("Add a contact phone number.");
@@ -88,7 +127,7 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
         </div>
         <div className="flex gap-2">
           <Button variant="outline" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-            <Link href="/employer/profile">
+            <Link href="#">
                 <Edit className="mr-2 h-4 w-4" />
                 Edit Profile
             </Link>
@@ -247,24 +286,33 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
               </TableRow>
             </TableHeader>
             <TableBody>
-              {employer.jobs.map((job) => (
-                <TableRow key={job.id}>
-                  <TableCell className="font-medium">{job.title}</TableCell>
-                  <TableCell>{job.applications}</TableCell>
-                  <TableCell>
-                    <Badge variant={job.status === "Active" ? "secondary" : "outline"}>
-                      {job.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="outline" size="sm" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-                      <Link href="#">
-                        View Job
-                      </Link>
-                    </Button>
+              {employer.jobs.length > 0 ? (
+                employer.jobs.map((job) => (
+                  <TableRow key={job.id}>
+                    <TableCell className="font-medium">{job.title}</TableCell>
+                    <TableCell>{job.applications}</TableCell>
+                    <TableCell>
+                      <Badge variant={job.status === "Active" ? "secondary" : "outline"}>
+                        {job.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="outline" size="sm" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                        <Link href="#">
+                          View Job
+                        </Link>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={4} className="h-24 text-center">
+                    <Briefcase className="mx-auto h-8 w-8 text-muted-foreground mb-2" />
+                    No jobs posted by this employer.
                   </TableCell>
                 </TableRow>
-              ))}
+              )}
             </TableBody>
           </Table>
         </CardContent>

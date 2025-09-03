@@ -5,8 +5,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { ArrowRight, Briefcase, MapPin, Search, Star, Users, Check, ChevronsUpDown } from "lucide-react";
+import { Input } from "@/componentsui/input";
+import { ArrowRight, Briefcase, MapPin, Search, Star, Users, Check, ChevronsUpDown, Loader2 } from "lucide-react";
 import Link from "next/link";
 import * as React from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -15,79 +15,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
 
-
-// Mock data
-const candidates = [
-  {
-    id: "24/C/0001",
-    name: "Anjali Sharma",
-    avatarUrl: "https://i.pravatar.cc/150?img=1",
-    title: "HR Business Partner",
-    headline: "Experienced HR Professional with 5+ years in talent acquisition and employee relations.",
-    location: "Bengaluru, KA",
-    skills: ["Talent Acquisition", "Employee Relations", "HR Policies", "Performance Management"],
-    verified: true,
-    jobType: ["Hybrid", "On-site"],
-  },
-  {
-    id: "24/C/0002",
-    name: "Rohan Mehra",
-    avatarUrl: "https://i.pravatar.cc/150?img=2",
-    title: "Technical Recruiter",
-    headline: "Tech Recruiter specializing in hiring for high-growth startups.",
-    location: "Pune, MH",
-    skills: ["Technical Recruiting", "Sourcing", "Candidate Experience", "Campus Hiring"],
-    verified: false,
-    jobType: ["On-site"],
-  },
-  {
-    id: "24/C/0003",
-    name: "Priya Patel",
-    avatarUrl: "https://i.pravatar.cc/150?img=3",
-    title: "HR Generalist",
-    headline: "HR Generalist with a passion for creating positive workplace cultures.",
-    location: "Mumbai, MH",
-    skills: ["HR Operations", "Onboarding", "Employee Engagement", "Compliance"],
-    verified: true,
-    jobType: ["Hybrid"],
-
-  },
-  {
-    id: "24/C/0004",
-    name: "Vikram Singh",
-    avatarUrl: "https://i.pravatar.cc/150?img=4",
-    title: "Learning & Development Specialist",
-    headline: "Learning and Development specialist with a focus on leadership training.",
-    location: "Remote",
-    skills: ["L&D", "Training Delivery", "Instructional Design", "E-Learning"],
-    verified: true,
-    jobType: ["Remote"],
-  },
-   {
-    id: "24/C/0005",
-    name: "Sneha Reddy",
-    avatarUrl: "https://i.pravatar.cc/150?img=5",
-    title: "Compensation & Benefits Analyst",
-    headline: "Compensation and Benefits Analyst ensuring competitive pay structures.",
-    location: "Hyderabad, TS",
-    skills: ["Compensation", "Benefits Administration", "Job Evaluation", "HR Analytics"],
-    verified: false,
-    jobType: ["On-site", "Hybrid"],
-  },
-   {
-    id: "24/C/0006",
-    name: "Amit Kumar",
-    avatarUrl: "https://i.pravatar.cc/150?img=6",
-    title: "HR Business Partner",
-    headline: "HR Business Partner driving strategic initiatives for business units.",
-    location: "Gurugram, HR",
-    skills: ["HRBP", "Strategy", "Talent Management", "Succession Planning"],
-    verified: true,
-    jobType: ["On-site"],
-  },
-];
-
-const topTalent = candidates.filter(c => c.verified);
+// In a real application, this data would be fetched from your database
+const candidates: any[] = [];
+const topTalent: any[] = [];
 
 
 const hrRoles: Record<string, string[]> = {
@@ -207,6 +137,7 @@ const locations = [
 
 export default function FindCandidatesPage() {
     const [filteredCandidates, setFilteredCandidates] = React.useState(topTalent);
+    const [loading, setLoading] = React.useState(false);
     const [structuredFilters, setStructuredFilters] = React.useState({
         role: '',
         specialty: '',
@@ -225,44 +156,24 @@ export default function FindCandidatesPage() {
 
     const handleStructuredSearch = () => {
         setIsDefaultView(false);
-        const { role, specialty, jobType, location } = structuredFilters;
-        const lowercasedLocation = location.toLowerCase();
-
-        const filtered = candidates.filter(candidate => {
-            // A simple approximation: check if the candidate title contains the role or specialty
-            const matchesRole = role ? candidate.title.toLowerCase().includes(role.split(" ")[0].toLowerCase()) : true;
-            const matchesSpecialty = specialty ? (
-                candidate.title.toLowerCase().includes(specialty.split(" ")[0].toLowerCase()) ||
-                candidate.skills.some(s => s.toLowerCase().includes(specialty.toLowerCase()))
-            ) : true;
-            const matchesJobType = jobType ? candidate.jobType.includes(jobType) : true;
-            const matchesLocation = lowercasedLocation ? candidate.location.toLowerCase().includes(lowercasedLocation) : true;
-            
-            return matchesRole && matchesSpecialty && matchesJobType && matchesLocation;
-        });
-
-        setFilteredCandidates(filtered);
+        setLoading(true);
+        // In a real app, you would perform a database query with these filters.
+        // For this demo, we'll just show an empty result after a delay.
+        setTimeout(() => {
+            setFilteredCandidates([]);
+            setLoading(false);
+        }, 1000);
     }
 
     const handleAdvancedSearch = () => {
         setIsDefaultView(false);
-        const { keywords, location } = advancedFilters;
-        const lowercasedKeywords = keywords.toLowerCase();
-        const lowercasedLocation = location.toLowerCase();
-        
-        const filtered = candidates.filter(candidate => {
-            const matchesKeywords = lowercasedKeywords ? (
-                candidate.name.toLowerCase().includes(lowercasedKeywords) ||
-                candidate.headline.toLowerCase().includes(lowercasedKeywords) ||
-                candidate.title.toLowerCase().includes(lowercasedKeywords) ||
-                candidate.skills.some(s => s.toLowerCase().includes(lowercasedKeywords))
-            ) : true;
-             const matchesLocation = lowercasedLocation ? candidate.location.toLowerCase().includes(lowercasedLocation) : true;
-
-             return matchesKeywords && matchesLocation;
-        });
-
-        setFilteredCandidates(filtered);
+        setLoading(true);
+        // In a real app, you would perform a database query with these filters.
+        // For this demo, we'll just show an empty result after a delay.
+        setTimeout(() => {
+            setFilteredCandidates([]);
+            setLoading(false);
+        }, 1000);
     }
     
     const handleFilterChange = (field: string, value: string) => {
@@ -279,6 +190,8 @@ export default function FindCandidatesPage() {
         }
         setStructuredFilters(newFilters);
     }
+
+    const currentViewCandidates = isDefaultView ? topTalent : filteredCandidates;
 
 
   return (
@@ -383,8 +296,8 @@ export default function FindCandidatesPage() {
                                 </Popover>
                             </div>
                         </div>
-                        <Button onClick={handleStructuredSearch} className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-                            <Search className="mr-2 h-4 w-4" />
+                        <Button onClick={handleStructuredSearch} disabled={loading} className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                            {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
                             Search Candidates
                         </Button>
                     </TabsContent>
@@ -399,8 +312,8 @@ export default function FindCandidatesPage() {
                                 <Input id="adv-location" placeholder="City, State, or 'Remote'" value={advancedFilters.location} onChange={e => setAdvancedFilters(prev => ({ ...prev, location: e.target.value }))} />
                             </div>
                         </div>
-                        <Button onClick={handleAdvancedSearch} className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-                            <Search className="mr-2 h-4 w-4" />
+                        <Button onClick={handleAdvancedSearch} disabled={loading} className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                            {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
                             Search Candidates
                         </Button>
                     </TabsContent>
@@ -410,64 +323,71 @@ export default function FindCandidatesPage() {
 
         <div className="space-y-4">
             <h2 className="text-2xl font-bold tracking-tight font-heading">
-                {isDefaultView ? "Top Talent" : `Search Results (${filteredCandidates.length})`}
+                {isDefaultView ? "Top Talent" : `Search Results (${currentViewCandidates.length})`}
             </h2>
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {filteredCandidates.map((candidate) => (
-                <Card key={candidate.id} className="flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
-                  <CardHeader className="flex-1">
-                    <div className="flex items-start gap-4">
-                        <Avatar className="h-16 w-16 border">
-                            <AvatarImage src={candidate.avatarUrl} alt={candidate.name} />
-                            <AvatarFallback>{candidate.name.substring(0, 2).toUpperCase()}</AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1">
-                            <div className="flex items-center justify-between">
-                                <CardTitle className="text-lg font-bold">{candidate.name}</CardTitle>
-                                {candidate.verified && (
-                                    <Badge variant="secondary">
-                                        <Star className="mr-1 h-3 w-3" />
-                                        Verified
-                                    </Badge>
-                                )}
-                            </div>
-                            <p className="text-sm font-medium text-primary">{candidate.title}</p>
-                            <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
-                                <MapPin className="h-4 w-4" />
-                                <span>{candidate.location}</span>
+            {loading ? (
+                <div className="w-full text-center py-10">
+                    <Loader2 className="h-8 w-8 mx-auto animate-spin text-primary" />
+                    <p className="mt-2 text-muted-foreground">Searching for candidates...</p>
+                </div>
+            ) : currentViewCandidates.length > 0 ? (
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {currentViewCandidates.map((candidate) => (
+                    <Card key={candidate.id} className="flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+                    <CardHeader className="flex-1">
+                        <div className="flex items-start gap-4">
+                            <Avatar className="h-16 w-16 border">
+                                <AvatarImage src={candidate.avatarUrl} alt={candidate.name} />
+                                <AvatarFallback>{candidate.name.substring(0, 2).toUpperCase()}</AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1">
+                                <div className="flex items-center justify-between">
+                                    <CardTitle className="text-lg font-bold">{candidate.name}</CardTitle>
+                                    {candidate.verified && (
+                                        <Badge variant="secondary">
+                                            <Star className="mr-1 h-3 w-3" />
+                                            Verified
+                                        </Badge>
+                                    )}
+                                </div>
+                                <p className="text-sm font-medium text-primary">{candidate.title}</p>
+                                <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+                                    <MapPin className="h-4 w-4" />
+                                    <span>{candidate.location}</span>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <CardDescription className="mt-4 line-clamp-2">{candidate.headline}</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="mb-4">
-                        <h4 className="text-sm font-medium mb-2">Top Skills</h4>
-                        <div className="flex flex-wrap gap-1">
-                            {candidate.skills.slice(0, 4).map(skill => (
-                                <Badge key={skill} variant="outline">{skill}</Badge>
-                            ))}
+                        <CardDescription className="mt-4 line-clamp-2">{candidate.headline}</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="mb-4">
+                            <h4 className="text-sm font-medium mb-2">Top Skills</h4>
+                            <div className="flex flex-wrap gap-1">
+                                {candidate.skills.slice(0, 4).map((skill: string) => (
+                                    <Badge key={skill} variant="outline">{skill}</Badge>
+                                ))}
+                            </div>
                         </div>
-                    </div>
-                    <Button className="w-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1" asChild>
-                        <Link href={`/admin/candidates/${encodeURIComponent(candidate.id)}`}>
-                            View Profile
-                            <ArrowRight className="ml-2 h-4 w-4" />
-                        </Link>
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+                        <Button className="w-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1" asChild>
+                            <Link href={`/admin/candidates/${encodeURIComponent(candidate.id)}`}>
+                                View Profile
+                                <ArrowRight className="ml-2 h-4 w-4" />
+                            </Link>
+                        </Button>
+                    </CardContent>
+                    </Card>
+                ))}
+                </div>
+            ) : (
+                <div className="text-center py-10 border-dashed border-2 rounded-lg col-span-full">
+                    <Users className="mx-auto h-12 w-12 text-muted-foreground" />
+                    <h3 className="mt-2 text-sm font-semibold text-foreground">No candidates found</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        {isDefaultView ? "There are no top talent candidates to display right now." : "Try adjusting your search filters."}
+                    </p>
+                </div>
+            )}
         </div>
-
-        {filteredCandidates.length === 0 && (
-            <div className="text-center py-10 border-dashed border-2 rounded-lg col-span-full">
-                <Users className="mx-auto h-12 w-12 text-muted-foreground" />
-                <h3 className="mt-2 text-sm font-semibold text-foreground">No candidates found</h3>
-                <p className="mt-1 text-sm text-muted-foreground">Try adjusting your search filters.</p>
-            </div>
-        )}
     </div>
   )
 }
