@@ -17,22 +17,22 @@ import * as React from "react";
 import { onAuthStateChanged, User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
-const recentApplications = [
-    {
-        jobTitle: "Senior HR Business Partner",
-        company: "Innovate Inc.",
-        status: "Under Review",
-    },
-    {
-        jobTitle: "Talent Acquisition Specialist",
-        company: "Tech Mahindra",
-        status: "Shortlisted",
-    },
-    {
-        jobTitle: "HR Manager",
-        company: "Wipro",
-        status: "Interview Scheduled",
-    },
+const recentApplications: any[] = [
+    // {
+    //     jobTitle: "Senior HR Business Partner",
+    //     company: "Innovate Inc.",
+    //     status: "Under Review",
+    // },
+    // {
+    //     jobTitle: "Talent Acquisition Specialist",
+    //     company: "Tech Mahindra",
+    //     status: "Shortlisted",
+    // },
+    // {
+    //     jobTitle: "HR Manager",
+    //     company: "Wipro",
+    //     status: "Interview Scheduled",
+    // },
 ];
 
 const getStatusVariant = (status: string) => {
@@ -77,9 +77,9 @@ export default function DashboardPage() {
             <Briefcase className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">12</div>
+            <div className="text-2xl font-bold">0</div>
             <p className="text-xs text-muted-foreground">
-              +2 this week
+              No applications sent yet
             </p>
           </CardContent>
         </Card>
@@ -91,9 +91,9 @@ export default function DashboardPage() {
             <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+23</div>
+            <div className="text-2xl font-bold">0</div>
             <p className="text-xs text-muted-foreground">
-              +5 since last week
+              No profile views yet
             </p>
           </CardContent>
         </Card>
@@ -103,9 +103,9 @@ export default function DashboardPage() {
             <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">2</div>
+            <div className="text-2xl font-bold">0</div>
             <p className="text-xs text-muted-foreground">
-              1 upcoming this week
+              No interviews scheduled
             </p>
           </CardContent>
         </Card>
@@ -117,9 +117,9 @@ export default function DashboardPage() {
             <Linkedin className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+573</div>
+            <div className="text-2xl font-bold">0</div>
             <p className="text-xs text-muted-foreground">
-              Your profile is getting noticed!
+              Connect your profile to see stats
             </p>
           </CardContent>
         </Card>
@@ -151,17 +151,26 @@ export default function DashboardPage() {
                   </TableRow>
               </TableHeader>
               <TableBody>
-                  {recentApplications.map((app, index) => (
-                      <TableRow key={index}>
-                          <TableCell className="font-medium">{app.jobTitle}</TableCell>
-                          <TableCell>{app.company}</TableCell>
-                          <TableCell>
-                              <Badge variant={getStatusVariant(app.status)}>
-                                  {app.status}
-                              </Badge>
-                          </TableCell>
-                      </TableRow>
-                  ))}
+                {recentApplications.length > 0 ? (
+                    recentApplications.map((app, index) => (
+                        <TableRow key={index}>
+                            <TableCell className="font-medium">{app.jobTitle}</TableCell>
+                            <TableCell>{app.company}</TableCell>
+                            <TableCell>
+                                <Badge variant={getStatusVariant(app.status)}>
+                                    {app.status}
+                                </Badge>
+                            </TableCell>
+                        </TableRow>
+                    ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={3} className="h-24 text-center">
+                      <FileText className="mx-auto h-8 w-8 text-muted-foreground mb-2" />
+                      No recent applications to display.
+                    </TableCell>
+                  </TableRow>
+                )}
               </TableBody>
           </Table>
         </CardContent>

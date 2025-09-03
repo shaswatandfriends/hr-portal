@@ -20,6 +20,27 @@ import { useToast } from "@/hooks/use-toast";
 import { User, onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
+interface WorkExperience {
+  id: number;
+  title: string;
+  company: string;
+  duration: string;
+  description: string;
+}
+
+interface Education {
+    id: number;
+    degree: string;
+    institution: string;
+    year: string;
+}
+
+interface Certification {
+    id: number;
+    name: string;
+    organization: string;
+    year: string;
+}
 
 // This is the shape of the profile data, starting empty for new users.
 const initialProfile = {
@@ -29,13 +50,13 @@ const initialProfile = {
   avatarUrl: "",
   headline: "",
   resumeUrl: "",
-  workExperience: [],
-  education: [],
-  skills: [],
-  certifications: [],
+  workExperience: [] as WorkExperience[],
+  education: [] as Education[],
+  skills: [] as string[],
+  certifications: [] as Certification[],
   preferences: {
-    workArrangement: [],
-    locations: [],
+    workArrangement: [] as string[],
+    locations: [] as string[],
   },
   profileCompletion: 0,
 };
@@ -109,9 +130,9 @@ export default function ProfilePage() {
       if (currentUser) {
         setUser(currentUser);
         // In a real app, you would fetch the user's profile from a database.
-        // For now, we'll populate it with the auth data and keep other fields empty.
+        // For new users, we start with a clean slate from `initialProfile`.
         setProfile(prev => ({
-          ...prev, // Keeps any existing local data if needed
+          ...initialProfile, // Always start with a clean profile object
           name: currentUser.displayName || "",
           email: currentUser.email || "",
           avatarUrl: currentUser.photoURL || "",
@@ -119,6 +140,7 @@ export default function ProfilePage() {
       } else {
         // Handle user not logged in, maybe redirect
         setUser(null);
+        setProfile(initialProfile);
       }
       setLoading(false);
     });
@@ -175,7 +197,7 @@ export default function ProfilePage() {
       }));
   }
 
-  const handleAddExperience = (newExp: Omit<typeof profile.workExperience[0], 'id'>) => {
+  const handleAddExperience = (newExp: Omit<WorkExperience, 'id'>) => {
     setProfile(prev => ({
       ...prev,
       workExperience: [{ ...newExp, id: Date.now() }, ...prev.workExperience]
@@ -189,7 +211,7 @@ export default function ProfilePage() {
     }));
   };
 
-  const handleAddEducation = (newEdu: Omit<typeof profile.education[0], 'id'>) => {
+  const handleAddEducation = (newEdu: Omit<Education, 'id'>) => {
     setProfile(prev => ({
       ...prev,
       education: [{ ...newEdu, id: Date.now() }, ...prev.education]
@@ -199,11 +221,11 @@ export default function ProfilePage() {
   const handleRemoveEducation = (id: number) => {
     setProfile(prev => ({
       ...prev,
-      education: prev.education.filter(edu => edu.id !== edu)
+      education: prev.education.filter(edu => edu.id !== id)
     }));
   };
 
-  const handleAddCertificate = (newCert: Omit<typeof profile.certifications[0], 'id'>) => {
+  const handleAddCertificate = (newCert: Omit<Certification, 'id'>) => {
     setProfile(prev => ({
       ...prev,
       certifications: [{ ...newCert, id: Date.now() }, ...prev.certifications]
@@ -322,19 +344,19 @@ export default function ProfilePage() {
              <div className="grid md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                     <Label htmlFor="name">Full Name</Label>
-                    <Input id="name" defaultValue={profile.name} />
+                    <Input id="name" value={profile.name} onChange={e => setProfile(p => ({...p, name: e.target.value}))} />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="email">Email Address</Label>
-                    <Input id="email" type="email" defaultValue={profile.email} disabled />
+                    <Input id="email" type="email" value={profile.email} disabled />
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="phone">Phone Number</Label>
-                    <Input id="phone" type="tel" defaultValue={profile.phone} />
+                    <Input id="phone" type="tel" value={profile.phone} onChange={e => setProfile(p => ({...p, phone: e.target.value}))} />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="headline">Professional Headline</Label>
-                    <Input id="headline" defaultValue={profile.headline} placeholder="e.g., Senior Talent Acquisition Specialist"/>
+                    <Input id="headline" value={profile.headline} onChange={e => setProfile(p => ({...p, headline: e.target.value}))} placeholder="e.g., Senior Talent Acquisition Specialist"/>
                 </div>
              </div>
         </CardContent>
@@ -596,7 +618,7 @@ export default function ProfilePage() {
 }
 
 
-function AddExperienceDialog({ onAdd }: { onAdd: (exp: any) => void }) {
+function AddExperienceDialog({ onAdd }: { onAdd: (exp: Omit<WorkExperience, 'id'>) => void }) {
   const [isOpen, setIsOpen] = React.useState(false);
   const [title, setTitle] = React.useState("");
   const [company, setCompany] = React.useState("");
@@ -663,7 +685,7 @@ function AddExperienceDialog({ onAdd }: { onAdd: (exp: any) => void }) {
 }
 
 
-function AddEducationDialog({ onAdd }: { onAdd: (edu: any) => void }) {
+function AddEducationDialog({ onAdd }: { onAdd: (edu: Omit<Education, 'id'>) => void }) {
   const [isOpen, setIsOpen] = React.useState(false);
   const [degree, setDegree] = React.useState("");
   const [institution, setInstitution] = React.useState("");
@@ -724,14 +746,14 @@ function AddEducationDialog({ onAdd }: { onAdd: (edu: any) => void }) {
 }
 
 
-function AddCertificateDialog({ onAdd }: { onAdd: (cert: any) => void }) {
+function AddCertificateDialog({ onAdd }: { onAdd: (cert: Omit<Certification, 'id'>) => void }) {
   const [isOpen, setIsOpen] = React.useState(false);
   const [name, setName] = React.useState("");
   const [organization, setOrganization] = React.useState("");
   const [year, setYear] = React.useState("");
   const { toast } = useToast();
 
-  const handleSubmit = () => {
+  const handleSubmit = ()_ => {
     if (name && organization && year) {
       onAdd({ name, organization, year });
       setIsOpen(false);

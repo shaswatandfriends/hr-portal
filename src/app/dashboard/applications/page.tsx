@@ -3,38 +3,39 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import { FileText } from "lucide-react";
 
-const applications = [
-  {
-    jobTitle: "Senior HR Business Partner",
-    company: "Innovate Inc.",
-    dateApplied: "2024-07-15",
-    status: "Under Review",
-  },
-  {
-    jobTitle: "Talent Acquisition Specialist",
-    company: "Tech Mahindra",
-    dateApplied: "2024-07-12",
-    status: "Shortlisted",
-  },
-  {
-    jobTitle: "HR Manager",
-    company: "Wipro",
-    dateApplied: "2024-07-10",
-    status: "Interview Scheduled",
-  },
-  {
-    jobTitle: "Recruitment Coordinator",
-    company: "Infosys",
-    dateApplied: "2024-07-05",
-    status: "Application Viewed",
-  },
-    {
-    jobTitle: "Learning & Development Lead",
-    company: "TCS",
-    dateApplied: "2024-07-01",
-    status: "Not Selected",
-  },
+const applications: any[] = [
+  // {
+  //   jobTitle: "Senior HR Business Partner",
+  //   company: "Innovate Inc.",
+  //   dateApplied: "2024-07-15",
+  //   status: "Under Review",
+  // },
+  // {
+  //   jobTitle: "Talent Acquisition Specialist",
+  //   company: "Tech Mahindra",
+  //   dateApplied: "2024-07-12",
+  //   status: "Shortlisted",
+  // },
+  // {
+  //   jobTitle: "HR Manager",
+  //   company: "Wipro",
+  //   dateApplied: "2024-07-10",
+  //   status: "Interview Scheduled",
+  // },
+  // {
+  //   jobTitle: "Recruitment Coordinator",
+  //   company: "Infosys",
+  //   dateApplied: "2024-07-05",
+  //   status: "Application Viewed",
+  // },
+  //   {
+  //   jobTitle: "Learning & Development Lead",
+  //   company: "TCS",
+  //   dateApplied: "2024-07-01",
+  //   status: "Not Selected",
+  // },
 ];
 
 const getStatusVariant = (status: string) => {
@@ -70,23 +71,32 @@ export default function ApplicationsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {applications.map((app, index) => (
-                <TableRow key={index}>
-                  <TableCell className="font-medium">{app.jobTitle}</TableCell>
-                  <TableCell>{app.company}</TableCell>
-                  <TableCell>{app.dateApplied}</TableCell>
-                  <TableCell>
-                    <Badge variant={getStatusVariant(app.status)}>
-                      {app.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="outline" size="sm" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-                        View Details
-                    </Button>
+              {applications.length > 0 ? (
+                applications.map((app, index) => (
+                  <TableRow key={index}>
+                    <TableCell className="font-medium">{app.jobTitle}</TableCell>
+                    <TableCell>{app.company}</TableCell>
+                    <TableCell>{app.dateApplied}</TableCell>
+                    <TableCell>
+                      <Badge variant={getStatusVariant(app.status)}>
+                        {app.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="outline" size="sm" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                          View Details
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={5} className="h-24 text-center">
+                    <FileText className="mx-auto h-8 w-8 text-muted-foreground mb-2" />
+                    You haven't applied to any jobs yet.
                   </TableCell>
                 </TableRow>
-              ))}
+              )}
             </TableBody>
           </Table>
         </CardContent>
