@@ -238,8 +238,8 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
                 return;
             }
 
-            // Onboarding check: A simple check to see if essential profile data is missing.
-            // Using photoURL as a flag for profile completion.
+            // A simple check to see if essential profile data is missing.
+            // A completed profile is indicated by a non-empty photoURL.
             const isProfileIncomplete = !user.photoURL;
 
             if (isProfileIncomplete && pathname !== '/onboarding') {
@@ -248,22 +248,13 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
             }
             
             if (!isProfileIncomplete && pathname === '/onboarding') {
-                router.push(isEmployer ? '/employer/dashboard' : '/dashboard');
+                const dashboardPath = isEmployer ? '/employer/dashboard' : '/dashboard';
+                router.push(dashboardPath);
                 return;
             }
 
-            const token = await user.getIdTokenResult();
-            const userRole = token.claims.role || 'candidate';
-
-            if (isEmployer && userRole !== 'employer') {
-                await auth.signOut();
-                router.push('/employer/login');
-            } else if (!isEmployer && userRole === 'employer') {
-                await auth.signOut();
-                router.push('/login');
-            } else {
-                setLoading(false);
-            }
+            // If we are here, user is logged in and has an onboarded profile.
+            setLoading(false);
         });
 
         return () => unsubscribe();

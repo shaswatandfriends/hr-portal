@@ -3,7 +3,7 @@
 
 import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { onAuthStateChanged, User, IdTokenResult } from "firebase/auth";
+import { onAuthStateChanged, User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { Loader2, Home, Shield, CreditCard, Settings } from "lucide-react";
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarFooter, SidebarTrigger } from "@/components/ui/sidebar";
@@ -80,57 +80,40 @@ export default function AdminLayout({
   const router = useRouter();
   const pathname = usePathname();
   const [loading, setLoading] = React.useState(true);
+  const [isAuthorized, setIsAuthorized] = React.useState(false);
 
   React.useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       if (!currentUser) {
         if (pathname !== '/admin/login') {
-            router.push("/admin/login");
+          router.push("/admin/login");
         } else {
-            setLoading(false);
+          setLoading(false);
         }
         return;
       }
-      
-      // Temporary check for a hardcoded admin email.
-      // THIS IS NOT SECURE FOR PRODUCTION.
-      // In production, you should use custom claims.
+
+      // THIS IS A TEMPORARY, INSECURE check for development.
+      // In a production app, use Firebase custom claims to verify admin role.
       const isTemporaryAdmin = currentUser.email === 'admin@hrjobs.com';
 
       if (isTemporaryAdmin) {
-        setLoading(false);
+        setIsAuthorized(true);
         if (pathname === '/admin/login') {
           router.push('/admin/dashboard');
         }
-        return;
+      } else {
+        setIsAuthorized(false);
+        // If not an admin, sign them out from the admin context and redirect.
+        await auth.signOut();
+        router.push("/admin/login?error=unauthorized");
       }
-
-      // Check for admin custom claim (the proper, secure way)
-      try {
-        const idTokenResult: IdTokenResult = await currentUser.getIdTokenResult();
-        if (idTokenResult.claims.role !== 'admin') {
-           // If not an admin, sign them out from the admin context and redirect
-          router.push("/admin/login?error=unauthorized");
-        } else {
-          setLoading(false);
-           if (pathname === '/admin/login') {
-            router.push('/admin/dashboard');
-          }
-        }
-      } catch (error) {
-        console.error("Error getting ID token:", error);
-        router.push("/admin/login?error=token_error");
-      }
+      
+      setLoading(false);
     });
 
     return () => unsubscribe();
   }, [router, pathname]);
-
-  // If the user is on the login page, just render the children
-  // This prevents the infinite redirect loop
-  if (pathname === '/admin/login') {
-    return <>{children}</>;
-  }
 
   if (loading) {
     return (
@@ -140,23 +123,38 @@ export default function AdminLayout({
     );
   }
 
+  // If on the login page, render children directly without the layout.
+  if (pathname === '/admin/login') {
+    return <>{children}</>;
+  }
+
+  // If authorized, show the admin layout. Otherwise, they will be redirected.
+  if (isAuthorized) {
+      return (
+        <SidebarProvider>
+          <Sidebar>
+            <AdminNav />
+          </Sidebar>
+          <SidebarInset>
+            <header className="flex h-16 items-center justify-between border-b bg-card px-4 lg:px-6">
+              <SidebarTrigger className="md:hidden" />
+              <div className="flex w-full items-center justify-end gap-4">
+                <AnimatedThemeToggle />
+                <UserNav />
+              </div>
+            </header>
+            <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+              {children}
+            </main>
+          </SidebarInset>
+        </SidebarProvider>
+      );
+  }
+
+  // Fallback for unauthorized users while redirecting
   return (
-    <SidebarProvider>
-      <Sidebar>
-        <AdminNav />
-      </Sidebar>
-      <SidebarInset>
-        <header className="flex h-16 items-center justify-between border-b bg-card px-4 lg:px-6">
-          <SidebarTrigger className="md:hidden" />
-          <div className="flex w-full items-center justify-end gap-4">
-            <AnimatedThemeToggle />
-            <UserNav />
-          </div>
-        </header>
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
-          {children}
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
-  );
+      <div className="flex h-screen w-full items-center justify-center bg-background">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+  )
 }
