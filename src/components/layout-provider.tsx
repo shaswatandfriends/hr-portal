@@ -224,31 +224,50 @@ const PublicNav = () => {
   )
 }
 
-function AuthGuard({ children, requiredRole }: { children: React.ReactNode; requiredRole: 'employer' | 'candidate' | 'any' }) {
+function AuthGuard({ children }: { children: React.ReactNode }) {
     const router = useRouter();
+    const pathname = usePathname();
     const [loading, setLoading] = React.useState(true);
+    const isEmployer = pathname.startsWith('/employer');
 
     React.useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, async (user) => {
             if (!user) {
-                router.push(requiredRole === 'employer' ? '/employer/login' : '/login');
+                const loginPath = isEmployer ? '/employer/login' : '/login';
+                router.push(loginPath);
+                return;
+            }
+
+            // Onboarding check: A simple check to see if essential profile data is missing.
+            // Using photoURL as a flag for profile completion.
+            const isProfileIncomplete = !user.photoURL;
+
+            if (isProfileIncomplete && pathname !== '/onboarding') {
+                router.push('/onboarding');
+                return;
+            }
+            
+            if (!isProfileIncomplete && pathname === '/onboarding') {
+                router.push(isEmployer ? '/employer/dashboard' : '/dashboard');
                 return;
             }
 
             const token = await user.getIdTokenResult();
-            const userRole = token.claims.role || 'candidate'; // Default to candidate if no role
+            const userRole = token.claims.role || 'candidate';
 
-            if (requiredRole !== 'any' && userRole !== requiredRole) {
-                // Wrong role, sign out and redirect to the correct login
+            if (isEmployer && userRole !== 'employer') {
                 await auth.signOut();
-                router.push(requiredRole === 'employer' ? '/employer/login' : '/login');
+                router.push('/employer/login');
+            } else if (!isEmployer && userRole === 'employer') {
+                await auth.signOut();
+                router.push('/login');
             } else {
                 setLoading(false);
             }
         });
 
         return () => unsubscribe();
-    }, [router, requiredRole]);
+    }, [router, pathname, isEmployer]);
 
     if (loading) {
         return (
@@ -267,7 +286,7 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
   const isEmployer = pathname.startsWith('/employer');
   const isAdmin = pathname.startsWith('/admin');
 
-  if (['/login', '/employer/login', '/admin/login', '/signup', '/employer/signup', '/verify-email'].includes(pathname)) {
+  if (['/login', '/employer/login', '/admin/login', '/signup', '/employer/signup', '/verify-email', '/onboarding'].includes(pathname)) {
     return <>{children}</>;
   }
 
@@ -286,7 +305,7 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <AuthGuard requiredRole={isEmployer ? 'employer' : 'candidate'}>
+    <AuthGuard>
         <SidebarProvider>
         <Sidebar>
             {isEmployer ? <EmployerNav /> : <JobSeekerNav />}
