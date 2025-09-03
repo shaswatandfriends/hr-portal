@@ -258,7 +258,7 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
         });
 
         return () => unsubscribe();
-    }, [router, pathname, isEmployer]);
+    }, [router, isEmployer, pathname]);
 
     if (loading) {
         return (

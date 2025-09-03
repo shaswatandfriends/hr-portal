@@ -80,40 +80,21 @@ export default function AdminLayout({
   const router = useRouter();
   const pathname = usePathname();
   const [loading, setLoading] = React.useState(true);
-  const [isAuthorized, setIsAuthorized] = React.useState(false);
+  const [user, setUser] = React.useState<User | null>(null);
 
   React.useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      if (!currentUser) {
-        if (pathname !== '/admin/login') {
-          router.push("/admin/login");
-        } else {
-          setLoading(false);
-        }
-        return;
-      }
-
-      // THIS IS A TEMPORARY, INSECURE check for development.
-      // In a production app, use Firebase custom claims to verify admin role.
-      const isTemporaryAdmin = currentUser.email === 'admin@hrjobs.com';
-
-      if (isTemporaryAdmin) {
-        setIsAuthorized(true);
-        if (pathname === '/admin/login') {
-          router.push('/admin/dashboard');
-        }
-      } else {
-        setIsAuthorized(false);
-        // If not an admin, sign them out from the admin context and redirect.
-        await auth.signOut();
-        router.push("/admin/login?error=unauthorized");
-      }
-      
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
       setLoading(false);
     });
 
     return () => unsubscribe();
-  }, [router, pathname]);
+  }, []);
+
+  // If on the login page, render children directly without the layout.
+  if (pathname === '/admin/login') {
+    return <>{children}</>;
+  }
 
   if (loading) {
     return (
@@ -123,38 +104,45 @@ export default function AdminLayout({
     );
   }
 
-  // If on the login page, render children directly without the layout.
-  if (pathname === '/admin/login') {
-    return <>{children}</>;
+  if (!user) {
+    router.push('/admin/login');
+    return (
+        <div className="flex h-screen w-full items-center justify-center bg-background">
+            <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        </div>
+    );
+  }
+  
+  // THIS IS A TEMPORARY, INSECURE check for development.
+  const isTemporaryAdmin = user.email === 'admin@hrjobs.com';
+
+  if (!isTemporaryAdmin) {
+    router.push("/admin/login?error=unauthorized");
+     return (
+        <div className="flex h-screen w-full items-center justify-center bg-background">
+            <p>Unauthorized. Redirecting...</p>
+        </div>
+    );
   }
 
-  // If authorized, show the admin layout. Otherwise, they will be redirected.
-  if (isAuthorized) {
-      return (
-        <SidebarProvider>
-          <Sidebar>
-            <AdminNav />
-          </Sidebar>
-          <SidebarInset>
-            <header className="flex h-16 items-center justify-between border-b bg-card px-4 lg:px-6">
-              <SidebarTrigger className="md:hidden" />
-              <div className="flex w-full items-center justify-end gap-4">
-                <AnimatedThemeToggle />
-                <UserNav />
-              </div>
-            </header>
-            <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
-              {children}
-            </main>
-          </SidebarInset>
-        </SidebarProvider>
-      );
-  }
-
-  // Fallback for unauthorized users while redirecting
+  // If authorized, show the admin layout.
   return (
-      <div className="flex h-screen w-full items-center justify-center bg-background">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
-      </div>
-  )
+    <SidebarProvider>
+      <Sidebar>
+        <AdminNav />
+      </Sidebar>
+      <SidebarInset>
+        <header className="flex h-16 items-center justify-between border-b bg-card px-4 lg:px-6">
+          <SidebarTrigger className="md:hidden" />
+          <div className="flex w-full items-center justify-end gap-4">
+            <AnimatedThemeToggle />
+            <UserNav />
+          </div>
+        </header>
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+          {children}
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
+  );
 }
