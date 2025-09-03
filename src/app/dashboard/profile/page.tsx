@@ -112,6 +112,7 @@ const locations = [
     { value: "Chandigarh, CH", label: "Chandigarh, CH" },
     { value: "Noida, UP", label: "Noida, UP" },
     { value: "Gurugram, HR", label: "Gurugram, HR" },
+    { value: "Remote", label: "Remote" },
 ];
 
 
@@ -446,7 +447,7 @@ export default function ProfilePage() {
                                             key={location.value}
                                             value={location.value}
                                             onSelect={(currentValue) => {
-                                                handleAddLocation(currentValue);
+                                                handleAddLocation(locations.find(l => l.value.toLowerCase() === currentValue)?.value || "");
                                             }}
                                         >
                                             <Check

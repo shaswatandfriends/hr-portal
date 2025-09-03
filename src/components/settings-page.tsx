@@ -15,9 +15,13 @@ import { Switch } from "@/components/ui/switch"
 import { Separator } from "@/components/ui/separator"
 import { AnimatedThemeToggle } from "./animated-theme-toggle"
 import { useTheme } from "next-themes"
+import * as React from "react"
+import { Eye, EyeOff } from "lucide-react"
 
 export function SettingsPage() {
   const { theme } = useTheme()
+  const [showCurrentPassword, setShowCurrentPassword] = React.useState(false);
+  const [showNewPassword, setShowNewPassword] = React.useState(false);
 
   return (
     <div className="space-y-8">
@@ -42,11 +46,43 @@ export function SettingsPage() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="current-password">Current Password</Label>
-            <Input id="current-password" type="password" />
+            <div className="relative">
+              <Input id="current-password" type={showCurrentPassword ? "text" : "password"} />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="absolute top-0 right-0 h-full px-3 py-2 hover:bg-transparent"
+                onClick={() => setShowCurrentPassword(prev => !prev)}
+              >
+                {showCurrentPassword ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+                <span className="sr-only">{showCurrentPassword ? 'Hide password' : 'Show password'}</span>
+              </Button>
+            </div>
           </div>
           <div className="space-y-2">
             <Label htmlFor="new-password">New Password</Label>
-            <Input id="new-password" type="password" />
+            <div className="relative">
+              <Input id="new-password" type={showNewPassword ? "text" : "password"} />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="absolute top-0 right-0 h-full px-3 py-2 hover:bg-transparent"
+                onClick={() => setShowNewPassword(prev => !prev)}
+              >
+                {showNewPassword ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+                <span className="sr-only">{showNewPassword ? 'Hide password' : 'Show password'}</span>
+              </Button>
+            </div>
           </div>
           <Button className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">Update Password</Button>
           <Separator />
