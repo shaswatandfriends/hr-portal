@@ -228,37 +228,17 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     const router = useRouter();
     const pathname = usePathname();
     const [loading, setLoading] = React.useState(true);
+    const [user, setUser] = React.useState<FirebaseUser | null>(null);
     const isEmployer = pathname.startsWith('/employer');
 
     React.useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, async (user) => {
-            if (!user) {
-                const loginPath = isEmployer ? '/employer/login' : '/login';
-                router.push(loginPath);
-                return;
-            }
-
-            // A simple check to see if essential profile data is missing.
-            // A completed profile is indicated by a non-empty photoURL.
-            const isProfileIncomplete = !user.photoURL;
-
-            if (isProfileIncomplete && pathname !== '/onboarding') {
-                router.push('/onboarding');
-                return;
-            }
-            
-            if (!isProfileIncomplete && pathname === '/onboarding') {
-                const dashboardPath = isEmployer ? '/employer/dashboard' : '/dashboard';
-                router.push(dashboardPath);
-                return;
-            }
-
-            // If we are here, user is logged in and has an onboarded profile.
+        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+            setUser(currentUser);
             setLoading(false);
         });
 
         return () => unsubscribe();
-    }, [router, isEmployer, pathname]);
+    }, []);
 
     if (loading) {
         return (
@@ -267,6 +247,43 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
             </div>
         );
     }
+    
+    if (!user) {
+        if (typeof window !== 'undefined') {
+            const loginPath = isEmployer ? '/employer/login' : '/login';
+            router.push(loginPath);
+        }
+        return (
+             <div className="flex h-screen w-full items-center justify-center bg-background">
+                <p>Redirecting to login...</p>
+            </div>
+        );
+    }
+
+    const isProfileIncomplete = !user.photoURL;
+    if (isProfileIncomplete && pathname !== '/onboarding') {
+        if (typeof window !== 'undefined') {
+            router.push('/onboarding');
+        }
+        return (
+             <div className="flex h-screen w-full items-center justify-center bg-background">
+                <p>Redirecting to onboarding...</p>
+            </div>
+        );
+    }
+    
+    if (!isProfileIncomplete && pathname === '/onboarding') {
+        if (typeof window !== 'undefined') {
+            const dashboardPath = isEmployer ? '/employer/dashboard' : '/dashboard';
+            router.push(dashboardPath);
+        }
+         return (
+             <div className="flex h-screen w-full items-center justify-center bg-background">
+                <p>Redirecting to dashboard...</p>
+            </div>
+        );
+    }
+    
 
     return <>{children}</>;
 }

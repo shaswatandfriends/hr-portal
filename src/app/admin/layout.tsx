@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { onAuthStateChanged, User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { Loader2, Home, Shield, CreditCard, Settings } from "lucide-react";
@@ -72,6 +72,10 @@ const AdminNav = () => {
     );
   }
 
+function usePathname() {
+    return React.useContext(__Next_Router_PathnameContext) || '';
+}
+
 export default function AdminLayout({
   children,
 }: {
@@ -95,7 +99,7 @@ export default function AdminLayout({
   if (pathname === '/admin/login') {
     return <>{children}</>;
   }
-
+  
   if (loading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
@@ -104,23 +108,18 @@ export default function AdminLayout({
     );
   }
 
-  if (!user) {
-    router.push('/admin/login');
-    return (
-        <div className="flex h-screen w-full items-center justify-center bg-background">
-            <Loader2 className="h-12 w-12 animate-spin text-primary" />
-        </div>
-    );
-  }
-  
-  // THIS IS A TEMPORARY, INSECURE check for development.
-  const isTemporaryAdmin = user.email === 'admin@hrjobs.com';
+  const isTemporaryAdmin = user?.email === 'admin@hrjobs.com';
 
-  if (!isTemporaryAdmin) {
-    router.push("/admin/login?error=unauthorized");
+  if (!user || !isTemporaryAdmin) {
+     if (typeof window !== 'undefined') {
+      router.push("/admin/login?error=unauthorized");
+     }
      return (
         <div className="flex h-screen w-full items-center justify-center bg-background">
-            <p>Unauthorized. Redirecting...</p>
+             <div className="text-center">
+                <p className="mb-2">Unauthorized access. Redirecting to login...</p>
+                <Loader2 className="h-8 w-8 mx-auto animate-spin text-primary" />
+            </div>
         </div>
     );
   }
@@ -146,3 +145,6 @@ export default function AdminLayout({
     </SidebarProvider>
   );
 }
+
+// Mock context for server components
+const __Next_Router_PathnameContext = React.createContext('');
