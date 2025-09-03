@@ -13,10 +13,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { auth } from "@/lib/firebase";
-import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup } from "firebase/auth";
 import { Briefcase } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import * as React from "react";
+import { useToast } from "@/hooks/use-toast";
+
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -30,6 +33,10 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 export default function EmployerLoginPage() {
   const router = useRouter();
+  const { toast } = useToast();
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [error, setError] = React.useState<string | null>(null);
 
   const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
@@ -38,8 +45,32 @@ export default function EmployerLoginPage() {
       router.push("/employer/dashboard");
     } catch (error) {
       console.error("Error during Google sign-in:", error);
+      toast({
+        variant: "destructive",
+        title: "Sign-in Failed",
+        description: "Could not sign in with Google. Please try again.",
+      });
     }
   };
+
+  const handleEmailSignIn = async () => {
+    setError(null);
+    if (!email || !password) {
+      setError("Please fill in all fields.");
+      return;
+    }
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      router.push("/employer/dashboard");
+    } catch (error: any) {
+      console.error("Error during email sign-in:", error);
+      toast({
+        variant: "destructive",
+        title: "Sign-in Failed",
+        description: error.message,
+      });
+    }
+  }
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
@@ -77,11 +108,19 @@ export default function EmployerLoginPage() {
                     type="email"
                     placeholder="employer@company.com"
                     required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                   />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="password">Password</Label>
-                  <Input id="password" type="password" required />
+                  <Input 
+                    id="password" 
+                    type="password" 
+                    required 
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
                 </div>
               </div>
             </TabsContent>
@@ -103,8 +142,9 @@ export default function EmployerLoginPage() {
               </div>
             </TabsContent>
           </Tabs>
-          <Button type="submit" className="w-full mt-6 transition-all duration-300 hover:shadow-lg hover:-translate-y-1" asChild>
-            <Link href="/employer/dashboard">Sign In</Link>
+           {error && <p className="text-sm text-destructive mt-2">{error}</p>}
+          <Button onClick={handleEmailSignIn} className="w-full mt-6 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+            Sign In
           </Button>
            <div className="mt-4 text-center text-sm">
             Don't have an account?{" "}

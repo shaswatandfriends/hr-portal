@@ -12,10 +12,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { auth } from "@/lib/firebase";
-import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword } from "firebase/auth";
 import { Briefcase } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import * as React from "react";
+import { useToast } from "@/hooks/use-toast";
 
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -31,6 +33,11 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 export default function CandidateSignupPage() {
   const router = useRouter();
+  const { toast } = useToast();
+  const [fullName, setFullName] = React.useState("");
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [error, setError] = React.useState<string | null>(null);
 
   const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
@@ -39,6 +46,31 @@ export default function CandidateSignupPage() {
       router.push("/dashboard");
     } catch (error) {
       console.error("Error during Google sign-in:", error);
+      toast({
+        variant: "destructive",
+        title: "Sign-up Failed",
+        description: "Could not sign up with Google. Please try again.",
+      });
+    }
+  };
+
+  const handleEmailSignUp = async () => {
+    setError(null);
+    if (!fullName || !email || !password) {
+      setError("Please fill in all fields.");
+      return;
+    }
+    try {
+      await createUserWithEmailAndPassword(auth, email, password);
+      // You might want to save the fullName to the user's profile here.
+      router.push("/dashboard");
+    } catch (error: any) {
+      console.error("Error during email sign-up:", error);
+      toast({
+        variant: "destructive",
+        title: "Sign-up Failed",
+        description: error.message,
+      });
     }
   };
 
@@ -67,7 +99,14 @@ export default function CandidateSignupPage() {
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="name">Full Name</Label>
-                <Input id="name" type="text" placeholder="Anjali Sharma" required />
+                <Input 
+                  id="name" 
+                  type="text" 
+                  placeholder="Anjali Sharma" 
+                  required 
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
@@ -76,15 +115,24 @@ export default function CandidateSignupPage() {
                   type="email"
                   placeholder="candidate@example.com"
                   required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" required />
+                <Input 
+                  id="password" 
+                  type="password" 
+                  required 
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
               </div>
             </div>
-          <Button type="submit" className="w-full mt-6 transition-all duration-300 hover:shadow-lg hover:-translate-y-1" asChild>
-            <Link href="/dashboard">Create Account</Link>
+            {error && <p className="text-sm text-destructive mt-2">{error}</p>}
+          <Button onClick={handleEmailSignUp} className="w-full mt-6 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+            Create Account
           </Button>
           <div className="mt-4 text-center text-sm">
             Already have an account?{" "}
