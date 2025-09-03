@@ -17,22 +17,22 @@ import * as React from "react";
 import { onAuthStateChanged, User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
-const recentApplications: any[] = [
-    // {
-    //     jobTitle: "Senior HR Business Partner",
-    //     company: "Innovate Inc.",
-    //     status: "Under Review",
-    // },
-    // {
-    //     jobTitle: "Talent Acquisition Specialist",
-    //     company: "Tech Mahindra",
-    //     status: "Shortlisted",
-    // },
-    // {
-    //     jobTitle: "HR Manager",
-    //     company: "Wipro",
-    //     status: "Interview Scheduled",
-    // },
+const recentApplications = [
+    {
+        jobTitle: "Senior HR Business Partner",
+        company: "Innovate Inc.",
+        status: "Under Review",
+    },
+    {
+        jobTitle: "Talent Acquisition Specialist",
+        company: "Tech Mahindra",
+        status: "Shortlisted",
+    },
+    {
+        jobTitle: "HR Manager",
+        company: "Wipro",
+        status: "Interview Scheduled",
+    },
 ];
 
 const getStatusVariant = (status: string) => {
@@ -77,9 +77,9 @@ export default function DashboardPage() {
             <Briefcase className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
+            <div className="text-2xl font-bold">5</div>
             <p className="text-xs text-muted-foreground">
-              No applications sent yet
+              +2 from last week
             </p>
           </CardContent>
         </Card>
@@ -91,9 +91,9 @@ export default function DashboardPage() {
             <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
+            <div className="text-2xl font-bold">12</div>
             <p className="text-xs text-muted-foreground">
-              No profile views yet
+              Viewed by 3 companies
             </p>
           </CardContent>
         </Card>
@@ -103,9 +103,9 @@ export default function DashboardPage() {
             <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
+            <div className="text-2xl font-bold">1</div>
             <p className="text-xs text-muted-foreground">
-              No interviews scheduled
+              Wipro (Upcoming)
             </p>
           </CardContent>
         </Card>
@@ -117,9 +117,9 @@ export default function DashboardPage() {
             <Linkedin className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
+            <div className="text-2xl font-bold">+500</div>
             <p className="text-xs text-muted-foreground">
-              Connect your profile to see stats
+              Professional network connections
             </p>
           </CardContent>
         </Card>

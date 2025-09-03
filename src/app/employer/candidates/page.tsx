@@ -17,8 +17,38 @@ import { cn } from "@/lib/utils";
 import { allRoles, hrRoles, locations } from "@/lib/roles";
 
 // In a real application, this data would be fetched from your database
-const candidates: any[] = [];
-const topTalent: any[] = [];
+const topTalent = [
+    {
+        id: "anjali-sharma",
+        name: "Anjali Sharma",
+        title: "Senior HR Business Partner",
+        location: "Bengaluru, KA",
+        verified: true,
+        avatarUrl: "https://i.pravatar.cc/150?u=anjali-sharma",
+        headline: "Experienced Senior HRBP with a demonstrated history of working in the information technology and services industry. Skilled in Talent Management, Employee Engagement, and HR Policies.",
+        skills: ["Employee Relations", "Performance Management", "HR Consulting", "Talent Acquisition"],
+    },
+    {
+        id: "rohan-verma",
+        name: "Rohan Verma",
+        title: "Talent Acquisition Lead",
+        location: "Pune, MH",
+        verified: false,
+        avatarUrl: "https://i.pravatar.cc/150?u=rohan-verma",
+        headline: "Dynamic Talent Acquisition professional with 8+ years of experience in sourcing and recruiting top talent for fast-paced tech startups. Proven ability to build and scale recruitment processes.",
+        skills: ["Technical Recruiting", "Sourcing", "Interviewing", "Employer Branding"],
+    },
+    {
+        id: "priya-patel",
+        name: "Priya Patel",
+        title: "L&D Specialist",
+        location: "Remote",
+        verified: true,
+        avatarUrl: "https://i.pravatar.cc/150?u=priya-patel",
+        headline: "Passionate Learning and Development specialist focused on creating impactful training programs that drive employee growth and business success. Certified Instructional Designer.",
+        skills: ["Instructional Design", "E-Learning", "Training Delivery", "LMS Administration"],
+    }
+];
 
 
 export default function FindCandidatesPage() {

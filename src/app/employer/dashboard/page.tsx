@@ -13,12 +13,20 @@ import * as React from "react";
 
 
 // This would be fetched from your database for the logged-in employer
-const jobPostings: any[] = [];
-const incompleteSections: string[] = [
-    "Upload a company logo to improve brand visibility.",
-    "Complete all profile sections to build trust with candidates.",
-    "Post a job to start attracting talent.",
+const jobPostings = [
+    {
+        title: "Senior HR Business Partner",
+        applicants: 12,
+        status: "Active",
+    },
+    {
+        title: "HR Analyst (Contract)",
+        applicants: 5,
+        status: "Closed",
+    },
 ];
+
+const incompleteSections: string[] = [];
 
 
 export default function EmployerDashboardPage() {
@@ -66,9 +74,9 @@ export default function EmployerDashboardPage() {
             <Briefcase className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
+            <div className="text-2xl font-bold">1</div>
             <p className="text-xs text-muted-foreground">
-              (Free Plan Limit: 1)
+              (Growth Plan Limit: 20)
             </p>
           </CardContent>
         </Card>
@@ -80,9 +88,9 @@ export default function EmployerDashboardPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
+            <div className="text-2xl font-bold">17</div>
             <p className="text-xs text-muted-foreground">
-              No applications received yet
+              +5 this week
             </p>
           </CardContent>
         </Card>
@@ -92,9 +100,9 @@ export default function EmployerDashboardPage() {
             <Gem className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">Free</div>
+            <div className="text-2xl font-bold">Growth</div>
             <p className="text-xs text-muted-foreground">
-               Upgrade to post more jobs
+               45 credits remaining
             </p>
           </CardContent>
         </Card>

@@ -15,32 +15,42 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { useToast } from "@/hooks/use-toast";
 
 // In a real app, this data would be fetched from a database based on the page's `id` param.
-// For now, it's defined as a type and the state starts as null.
-type Candidate = {
-  id: string;
-  name: string;
-  avatarUrl: string;
-  email: string;
-  phone: string;
-  status: string;
-  memberSince: string;
-  headline: string;
-  resumeUrl: string;
-  profileCompletion: number;
+const mockCandidate = {
+  id: "anjali-sharma",
+  name: "Anjali Sharma",
+  avatarUrl: "https://i.pravatar.cc/150?u=anjali-sharma",
+  email: "anjali.sharma@example.com",
+  phone: "+91 98765 43210",
+  status: "Verified",
+  memberSince: "2024-03-15",
+  headline: "Experienced Senior HR Business Partner with a passion for talent development.",
+  resumeUrl: "/resume-placeholder.pdf",
+  profileCompletion: 95,
   verification: {
-    level: string;
-    badge: string;
-    linkedIn: string;
-    idUploaded: boolean;
-    references: Array<{
-      id: number;
-      name: string;
-      company: string;
-      email: string;
-      status: "Pending" | "Verified" | "Not Verified";
-    }>;
-  };
+    level: "Level 2: Reference Verified",
+    badge: "Reference Verified",
+    linkedIn: "https://www.linkedin.com/in/anjalisharma-hr",
+    idUploaded: true,
+    references: [
+      {
+        id: 1,
+        name: "Ravi Kumar",
+        company: "Innovate Inc.",
+        email: "ravi.k@innovate.com",
+        status: "Verified" as "Pending" | "Verified" | "Not Verified",
+      },
+      {
+        id: 2,
+        name: "Sunita Reddy",
+        company: "Tech Solutions",
+        email: "sunita.r@techsolutions.com",
+        status: "Verified" as "Pending" | "Verified" | "Not Verified",
+      },
+    ],
+  },
 };
+
+type Candidate = typeof mockCandidate;
 
 export default function CandidateDetailsPage({ params }: { params: { id: string } }) {
   const [candidate, setCandidate] = React.useState<Candidate | null>(null);
@@ -48,12 +58,13 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
   const { toast } = useToast();
 
   React.useEffect(() => {
-    // In a real app, you would fetch candidate data from your database here using params.id
-    // For demonstration, we'll simulate a fetch and then show a "not found" state.
     const fetchCandidate = () => {
-      // For now, we set candidate to null to show the not-found state.
-      // Replace this with your actual data fetching logic.
-      setCandidate(null); 
+      // Simulating a fetch. If the ID matches our mock candidate, we show their data.
+      if (params.id === mockCandidate.id) {
+        setCandidate(mockCandidate);
+      } else {
+        setCandidate(null);
+      }
       setLoading(false);
     };
 

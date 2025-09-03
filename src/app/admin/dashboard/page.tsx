@@ -11,8 +11,43 @@ import { Input } from "@/components/ui/input";
 import * as React from "react";
 
 // In a real application, this data would be fetched from your database.
-const employers: any[] = [];
-const candidates: any[] = [];
+const employers = [
+  {
+    id: "innovate-inc",
+    name: "Innovate Inc.",
+    plan: "Growth",
+    status: "Active",
+  },
+  {
+    id: "tech-mahindra",
+    name: "Tech Mahindra",
+    plan: "Enterprise",
+    status: "Active",
+  },
+  {
+    id: "wipro-limited",
+    name: "Wipro Limited",
+    plan: "Starter",
+    status: "Pending",
+  },
+];
+const candidates = [
+    {
+        id: "anjali-sharma",
+        name: "Anjali Sharma",
+        status: "Verified",
+    },
+    {
+        id: "rohan-verma",
+        name: "Rohan Verma",
+        status: "Pending",
+    },
+    {
+        id: "priya-patel",
+        name: "Priya Patel",
+        status: "Verified",
+    }
+];
 
 export default function AdminDashboardPage() {
   return (
@@ -33,9 +68,9 @@ export default function AdminDashboardPage() {
             <Briefcase className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
+            <div className="text-2xl font-bold">125</div>
              <p className="text-xs text-muted-foreground">
-              Across all employers
+              +15% from last month
             </p>
           </CardContent>
         </Card>
@@ -47,9 +82,9 @@ export default function AdminDashboardPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
+            <div className="text-2xl font-bold">{employers.length}</div>
             <p className="text-xs text-muted-foreground">
-              No new accounts this month
+              +2 new accounts this month
             </p>
           </CardContent>
         </Card>
@@ -59,9 +94,9 @@ export default function AdminDashboardPage() {
             <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
+            <div className="text-2xl font-bold">{candidates.length}</div>
             <p className="text-xs text-muted-foreground">
-              No new sign-ups this month
+              +5 new sign-ups this month
             </p>
           </CardContent>
         </Card>

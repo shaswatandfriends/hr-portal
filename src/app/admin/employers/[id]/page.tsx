@@ -1,5 +1,5 @@
 
-"use-client";
+"use client";
 
 import * as React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -12,6 +12,24 @@ import Link from "next/link";
 import { CircularProgress } from "@/components/ui/circular-progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+
+const mockEmployer = {
+  id: "innovate-inc",
+  name: "Innovate Inc.",
+  logo: "https://picsum.photos/seed/innovate/200/200",
+  email: "contact@innovate.com",
+  phone: "+91 80 1234 5678",
+  plan: "Growth",
+  memberSince: "2023-11-20",
+  status: "Active" as "Active" | "Pending",
+  credits: 45,
+  profileCompletion: 100,
+  jobs: [
+    { id: 1, title: "Senior HR Business Partner", applications: 12, status: "Active" as "Active" | "Closed" },
+    { id: 2, title: "HR Analyst (Contract)", applications: 5, status: "Closed" as "Active" | "Closed" },
+  ],
+};
+
 
 type Job = {
   id: number;
@@ -39,12 +57,13 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
   const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
-    // In a real app, you would fetch employer data from your database here using params.id
-    // For demonstration, we'll simulate a fetch and then show a "not found" state.
     const fetchEmployer = () => {
-      // For now, we set employer to null to show the not-found state.
-      // Replace this with your actual data fetching logic.
-      setEmployer(null);
+       // Simulating a fetch. If the ID matches our mock employer, we show their data.
+      if (params.id === mockEmployer.id) {
+        setEmployer(mockEmployer);
+      } else {
+        setEmployer(null);
+      }
       setLoading(false);
     };
 
