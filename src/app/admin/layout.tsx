@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter }from "next/navigation";
 import { onAuthStateChanged, User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { Loader2, Home, Shield, CreditCard, Settings } from "lucide-react";
@@ -11,6 +11,13 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { UserNav } from "@/components/user-nav";
 import { AnimatedThemeToggle } from "@/components/animated-theme-toggle";
+
+// Mock context for server components
+const __Next_Router_PathnameContext = React.createContext('');
+
+function usePathname() {
+    return React.useContext(__Next_Router_PathnameContext) || '';
+}
 
 const AdminNav = () => {
     const pathname = usePathname();
@@ -72,10 +79,6 @@ const AdminNav = () => {
     );
   }
 
-function usePathname() {
-    return React.useContext(__Next_Router_PathnameContext) || '';
-}
-
 export default function AdminLayout({
   children,
 }: {
@@ -83,13 +86,15 @@ export default function AdminLayout({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [loading, setLoading] = React.useState(true);
-  const [user, setUser] = React.useState<User | null>(null);
+  const [authStatus, setAuthStatus] = React.useState<'loading' | 'unauthorized' | 'authorized'>('loading');
 
   React.useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setLoading(false);
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user && user.email === 'admin@hrjobs.com') {
+        setAuthStatus('authorized');
+      } else {
+        setAuthStatus('unauthorized');
+      }
     });
 
     return () => unsubscribe();
@@ -100,7 +105,7 @@ export default function AdminLayout({
     return <>{children}</>;
   }
   
-  if (loading) {
+  if (authStatus === 'loading') {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -108,11 +113,11 @@ export default function AdminLayout({
     );
   }
 
-  const isTemporaryAdmin = user?.email === 'admin@hrjobs.com';
-
-  if (!user || !isTemporaryAdmin) {
+  if (authStatus === 'unauthorized') {
+     // We need to use a client-side effect to perform the redirect.
+     // This prevents "Hard Navigation" errors during server-side rendering.
      if (typeof window !== 'undefined') {
-      router.push("/admin/login?error=unauthorized");
+        router.push("/admin/login?error=unauthorized");
      }
      return (
         <div className="flex h-screen w-full items-center justify-center bg-background">
@@ -126,25 +131,24 @@ export default function AdminLayout({
 
   // If authorized, show the admin layout.
   return (
-    <SidebarProvider>
-      <Sidebar>
-        <AdminNav />
-      </Sidebar>
-      <SidebarInset>
-        <header className="flex h-16 items-center justify-between border-b bg-card px-4 lg:px-6">
-          <SidebarTrigger className="md:hidden" />
-          <div className="flex w-full items-center justify-end gap-4">
-            <AnimatedThemeToggle />
-            <UserNav />
-          </div>
-        </header>
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
-          {children}
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
+    <__Next_Router_PathnameContext.Provider value={pathname}>
+        <SidebarProvider>
+        <Sidebar>
+            <AdminNav />
+        </Sidebar>
+        <SidebarInset>
+            <header className="flex h-16 items-center justify-between border-b bg-card px-4 lg:px-6">
+            <SidebarTrigger className="md:hidden" />
+            <div className="flex w-full items-center justify-end gap-4">
+                <AnimatedThemeToggle />
+                <UserNav />
+            </div>
+            </header>
+            <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+            {children}
+            </main>
+        </SidebarInset>
+        </SidebarProvider>
+    </__Next_Router_PathnameContext.Provider>
   );
 }
-
-// Mock context for server components
-const __Next_Router_PathnameContext = React.createContext('');

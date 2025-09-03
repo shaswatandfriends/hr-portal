@@ -227,20 +227,28 @@ const PublicNav = () => {
 function AuthGuard({ children }: { children: React.ReactNode }) {
     const router = useRouter();
     const pathname = usePathname();
-    const [loading, setLoading] = React.useState(true);
-    const [user, setUser] = React.useState<FirebaseUser | null>(null);
     const isEmployer = pathname.startsWith('/employer');
+    const [authStatus, setAuthStatus] = React.useState<'loading' | 'unauthenticated' | 'onboarding' | 'authenticated'>('loading');
 
     React.useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-            setUser(currentUser);
-            setLoading(false);
+        const unsubscribe = onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                setAuthStatus('unauthenticated');
+                return;
+            }
+
+            const isProfileIncomplete = !user.photoURL;
+            if (isProfileIncomplete) {
+                setAuthStatus('onboarding');
+            } else {
+                setAuthStatus('authenticated');
+            }
         });
 
         return () => unsubscribe();
     }, []);
 
-    if (loading) {
+    if (authStatus === 'loading') {
         return (
             <div className="flex h-screen w-full items-center justify-center bg-background">
                 <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -248,7 +256,7 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
         );
     }
     
-    if (!user) {
+    if (authStatus === 'unauthenticated') {
         if (typeof window !== 'undefined') {
             const loginPath = isEmployer ? '/employer/login' : '/login';
             router.push(loginPath);
@@ -256,23 +264,24 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
         return (
              <div className="flex h-screen w-full items-center justify-center bg-background">
                 <p>Redirecting to login...</p>
+                 <Loader2 className="h-8 w-8 ml-2 animate-spin text-primary" />
             </div>
         );
     }
-
-    const isProfileIncomplete = !user.photoURL;
-    if (isProfileIncomplete && pathname !== '/onboarding') {
+    
+    if (authStatus === 'onboarding' && pathname !== '/onboarding') {
         if (typeof window !== 'undefined') {
             router.push('/onboarding');
         }
         return (
              <div className="flex h-screen w-full items-center justify-center bg-background">
                 <p>Redirecting to onboarding...</p>
+                 <Loader2 className="h-8 w-8 ml-2 animate-spin text-primary" />
             </div>
         );
     }
     
-    if (!isProfileIncomplete && pathname === '/onboarding') {
+    if (authStatus === 'authenticated' && pathname === '/onboarding') {
         if (typeof window !== 'undefined') {
             const dashboardPath = isEmployer ? '/employer/dashboard' : '/dashboard';
             router.push(dashboardPath);
@@ -280,11 +289,11 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
          return (
              <div className="flex h-screen w-full items-center justify-center bg-background">
                 <p>Redirecting to dashboard...</p>
+                 <Loader2 className="h-8 w-8 ml-2 animate-spin text-primary" />
             </div>
         );
     }
     
-
     return <>{children}</>;
 }
 
