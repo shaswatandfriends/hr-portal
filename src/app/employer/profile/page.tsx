@@ -29,6 +29,7 @@ const initialProfile = {
 export default function EmployerProfilePage() {
   const [profile, setProfile] = React.useState(initialProfile);
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
+  const [logoPreview, setLogoPreview] = React.useState(profile.logoUrl);
   const { toast } = useToast();
 
   const incompleteSections = [];
@@ -40,7 +41,9 @@ export default function EmployerProfilePage() {
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setSelectedFile(e.target.files[0]);
+      const file = e.target.files[0];
+      setSelectedFile(file);
+      setLogoPreview(URL.createObjectURL(file));
     }
   };
 
@@ -48,7 +51,11 @@ export default function EmployerProfilePage() {
     if (selectedFile) {
       // In a real app, you would upload the file to a server.
       // Here, we'll just update the profile state to show the change.
-      setProfile(prev => ({...prev, logoUrl: URL.createObjectURL(selectedFile) }));
+      setProfile(prev => ({...prev, logoUrl: logoPreview }));
+      toast({
+        title: "Logo Uploaded",
+        description: "Your new company logo has been uploaded. Don't forget to save changes.",
+      });
     }
   };
   
@@ -82,7 +89,7 @@ export default function EmployerProfilePage() {
           <CardContent className="space-y-6">
               <div className="flex items-center gap-6">
                   <Avatar className="h-24 w-24 border">
-                      <AvatarImage src={profile.logoUrl} alt={profile.name} className="object-contain" data-ai-hint="logo company" />
+                      <AvatarImage src={logoPreview} alt={profile.name} className="object-contain" data-ai-hint="logo company" />
                       <AvatarFallback>{profile.name.substring(0, 2).toUpperCase()}</AvatarFallback>
                   </Avatar>
                   <div className="grid gap-2 flex-1">
