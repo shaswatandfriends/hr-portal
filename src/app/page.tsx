@@ -136,7 +136,10 @@ export default function RootPage() {
 
        <footer className="py-6 border-t">
           <div className="container text-center text-sm text-muted-foreground">
-              &copy; {new Date().getFullYear()} DNP HR network. All rights reserved.
+              <p className="mb-2">&copy; {new Date().getFullYear()} DNP HR network. All rights reserved.</p>
+              <Link href="/admin/login" className="hover:text-primary underline-offset-4 hover:underline">
+                Admin Login
+              </Link>
           </div>
       </footer>
     </div>
