@@ -91,15 +91,29 @@ export default function AdminLayout({
         }
         return;
       }
+      
+      // Temporary check for a hardcoded admin email.
+      // THIS IS NOT SECURE FOR PRODUCTION.
+      // In production, you should use custom claims.
+      const isTemporaryAdmin = currentUser.email === 'admin@hrjobs.com';
 
-      // Check for admin custom claim
-      const idTokenResult: IdTokenResult = await currentUser.getIdTokenResult();
-      if (idTokenResult.claims.role !== 'admin') {
-         // If not an admin, sign them out from the admin context and redirect
-        await auth.signOut();
-        router.push("/admin/login");
-      } else {
+      if (isTemporaryAdmin) {
         setLoading(false);
+        return;
+      }
+
+      // Check for admin custom claim (the proper, secure way)
+      try {
+        const idTokenResult: IdTokenResult = await currentUser.getIdTokenResult();
+        if (idTokenResult.claims.role !== 'admin') {
+           // If not an admin, sign them out from the admin context and redirect
+          router.push("/admin/login?error=unauthorized");
+        } else {
+          setLoading(false);
+        }
+      } catch (error) {
+        console.error("Error getting ID token:", error);
+        router.push("/admin/login?error=token_error");
       }
     });
 
