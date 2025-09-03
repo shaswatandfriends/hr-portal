@@ -11,13 +11,14 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Eye, EyeOff, Shield } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
+import { Logo } from "@/components/logo";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -43,13 +44,17 @@ export default function AdminLoginPage() {
         title: "Sign-in Successful",
         description: "Redirecting to the admin dashboard...",
       });
-      // The layout will handle redirecting to the dashboard on successful login
+      // The layout's auth listener will handle redirection.
     } catch (error: any) {
       console.error("Error during sign-in:", error);
-      toast({
+      let description = "An unknown error occurred. Please try again.";
+      if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+        description = "Invalid credentials. Please check your email and password.";
+      }
+       toast({
         variant: "destructive",
         title: "Sign-in Failed",
-        description: "Invalid credentials. Please try again.",
+        description: description,
       });
     } finally {
         setLoading(false);
@@ -61,7 +66,7 @@ export default function AdminLoginPage() {
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <Link href="/" className="flex justify-center mb-4">
-             <Shield className="h-10 w-10 text-primary" />
+             <Logo className="h-10 w-10 text-primary" />
           </Link>
           <CardTitle className="text-2xl">Admin Login</CardTitle>
           <CardDescription>

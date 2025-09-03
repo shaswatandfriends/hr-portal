@@ -14,11 +14,12 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { auth } from "@/lib/firebase";
 import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup } from "firebase/auth";
-import { Briefcase, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { useToast } from "@/hooks/use-toast";
+import { Logo } from "@/components/logo";
 
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -85,7 +86,7 @@ export default function EmployerLoginPage() {
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <Link href="/" className="flex justify-center mb-4">
-             <Briefcase className="h-10 w-10 text-primary" />
+             <Logo className="h-10 w-10 text-primary" />
           </Link>
           <CardTitle className="text-2xl">Employer Login</CardTitle>
           <CardDescription>

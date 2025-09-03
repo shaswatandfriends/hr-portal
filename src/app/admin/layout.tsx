@@ -5,7 +5,7 @@ import * as React from "react";
 import { useRouter }from "next/navigation";
 import { onAuthStateChanged, User, signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import { Loader2, Home, Shield, CreditCard, Settings } from "lucide-react";
+import { Loader2, Home, CreditCard, Settings } from "lucide-react";
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarFooter, SidebarTrigger } from "@/components/ui/sidebar";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { UserNav } from "@/components/user-nav";
 import { AnimatedThemeToggle } from "@/components/animated-theme-toggle";
 import { usePathname } from 'next/navigation';
 import { useToast } from "@/hooks/use-toast";
+import { Logo } from "@/components/logo";
 
 
 const AdminNav = () => {
@@ -22,7 +23,7 @@ const AdminNav = () => {
         <SidebarHeader>
           <Link href="/admin/dashboard" className="flex items-center gap-2">
             <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-              <Shield className="h-6 w-6" />
+              <Logo className="h-6 w-6" />
             </Button>
             <h1 className="text-xl font-semibold">Admin Panel</h1>
           </Link>
@@ -90,12 +91,10 @@ export default function AdminLayout({
       if (user) {
         if (user.email === 'admin@hrjobs.com') {
           setAuthStatus('authorized');
-          // We only need to redirect if the user is authorized and on the login page.
           if(pathname === '/admin/login') {
             router.push('/admin/dashboard');
           }
         } else {
-          // If another user is logged in, sign them out and block access.
           signOut(auth);
           setAuthStatus('unauthorized');
            toast({
@@ -103,12 +102,12 @@ export default function AdminLayout({
             title: "Access Denied",
             description: "You are not authorized to access the admin panel.",
            });
-           router.push('/admin/login?error=unauthorized');
+           if(pathname !== '/admin/login') {
+             router.push('/admin/login?error=unauthorized');
+           }
         }
       } else {
         setAuthStatus('unauthorized');
-        // If the user is not logged in, they should be on the login page.
-        // If they try to access any other admin page, redirect them.
         if (pathname !== '/admin/login') {
           router.push('/admin/login');
         }
@@ -118,10 +117,15 @@ export default function AdminLayout({
     return () => unsubscribe();
   }, [router, pathname, toast]);
 
-  // If on the login page, render children directly without the layout,
-  // unless the user is already authorized.
   if (pathname === '/admin/login') {
-    if (authStatus === 'authorized') {
+    if (authStatus === 'loading') {
+       return (
+        <div className="flex h-screen w-full items-center justify-center bg-background">
+          <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        </div>
+      );
+    }
+     if (authStatus === 'authorized') {
       return (
         <div className="flex h-screen w-full items-center justify-center bg-background">
           <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -151,7 +155,6 @@ export default function AdminLayout({
     );
   }
 
-  // If authorized and not on the login page, show the admin layout.
   return (
         <SidebarProvider>
         <Sidebar>

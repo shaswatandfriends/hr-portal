@@ -18,9 +18,7 @@ import {
   Home,
   Settings,
   User,
-  LogIn,
   CreditCard,
-  Shield,
   BadgeCheck,
   Users,
   Loader2,
@@ -31,8 +29,9 @@ import { UserNav } from './user-nav';
 import { Button } from './ui/button';
 import { AnimatedThemeToggle } from './animated-theme-toggle';
 import * as React from 'react';
-import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
+import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
+import { Logo } from './logo';
 
 const JobSeekerNav = () => {
   const pathname = usePathname();
@@ -41,7 +40,7 @@ const JobSeekerNav = () => {
       <SidebarHeader>
         <Link href="/" className="flex items-center gap-2">
           <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-            <Briefcase className="h-6 w-6" />
+            <Logo className="h-6 w-6" />
           </Button>
           <h1 className="text-xl font-semibold">DNP HR network</h1>
         </Link>
@@ -125,7 +124,7 @@ const EmployerNav = () => {
       <SidebarHeader>
         <Link href="/employer/dashboard" className="flex items-center gap-2">
           <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-            <Briefcase className="h-6 w-6" />
+            <Logo className="h-6 w-6" />
           </Button>
           <h1 className="text-xl font-semibold">DNP HR network Employer</h1>
         </Link>
@@ -207,7 +206,7 @@ const PublicNav = () => {
      <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm lg:px-6">
         <Link href="/" className="flex items-center gap-2">
           <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-            <Briefcase className="h-6 w-6" />
+            <Logo className="h-6 w-6" />
           </Button>
           <h1 className="text-xl font-semibold">DNP HR network</h1>
         </Link>

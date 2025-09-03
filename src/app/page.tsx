@@ -2,9 +2,10 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Briefcase, MapPin, Search, DollarSign, Building, Clock } from "lucide-react";
+import { Search, Building, Clock, DollarSign, MapPin } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { Logo } from "@/components/logo";
 
 const jobs = [
   {
@@ -64,6 +65,9 @@ export default function RootPage() {
         <section className="w-full py-12 md:py-24 lg:py-32 bg-primary/10">
           <div className="container px-4 md:px-6 text-center">
             <div className="max-w-3xl mx-auto">
+                <div className="flex justify-center mb-6">
+                    <Logo className="h-16 w-16 text-primary" />
+                </div>
               <h1 className="text-4xl font-bold tracking-tight font-heading sm:text-5xl md:text-6xl">
                 Find Your Next HR Opportunity
               </h1>
