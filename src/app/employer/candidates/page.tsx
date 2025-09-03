@@ -369,7 +369,7 @@ export default function FindCandidatesPage() {
                             </div>
                         </div>
                         <Button className="w-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1" asChild>
-                            <Link href={`/admin/candidates/${encodeURIComponent(candidate.id)}`}>
+                            <Link href={`/admin/candidates/${candidate.id}`}>
                                 View Profile
                                 <ArrowRight className="ml-2 h-4 w-4" />
                             </Link>

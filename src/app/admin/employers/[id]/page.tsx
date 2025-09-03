@@ -1,5 +1,5 @@
 
-"use client";
+"use-client";
 
 import * as React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -74,6 +74,7 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
           </CardHeader>
           <CardContent>
             <p>The employer with ID <span className="font-mono bg-muted px-1.5 py-0.5 rounded-sm">{params.id}</span> could not be found.</p>
+            <p className="text-sm text-muted-foreground mt-2">This page is a placeholder. In a real application, it would fetch and display employer data from a database.</p>
           </CardContent>
         </Card>
       </div>

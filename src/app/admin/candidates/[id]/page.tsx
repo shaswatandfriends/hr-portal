@@ -145,6 +145,7 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
           </CardHeader>
           <CardContent>
             <p>The candidate with ID <span className="font-mono bg-muted px-1.5 py-0.5 rounded-sm">{params.id}</span> could not be found.</p>
+            <p className="text-sm text-muted-foreground mt-2">This page is a placeholder. In a real application, it would fetch and display candidate data from a database.</p>
           </CardContent>
         </Card>
       </div>
