@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ArrowLeft, Briefcase, Building, Edit, Mail, Phone, Trash2, UserCog, Gem, CircleDollarSign, Lightbulb, CheckCircle2, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { CircularProgress } from "@/components/ui/circular-progress";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/componentsui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 type Job = {
