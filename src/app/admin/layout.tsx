@@ -3,7 +3,7 @@
 
 import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { onAuthStateChanged, User } from "firebase/auth";
+import { onAuthStateChanged, User, IdTokenResult } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { Loader2, Home, Shield, CreditCard, Settings } from "lucide-react";
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarFooter, SidebarTrigger } from "@/components/ui/sidebar";
@@ -80,14 +80,25 @@ export default function AdminLayout({
   const router = useRouter();
   const pathname = usePathname();
   const [loading, setLoading] = React.useState(true);
-  const [user, setUser] = React.useState<User | null>(null);
 
   React.useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      if (!currentUser && pathname !== '/admin/login') {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (!currentUser) {
+        if (pathname !== '/admin/login') {
+            router.push("/admin/login");
+        } else {
+            setLoading(false);
+        }
+        return;
+      }
+
+      // Check for admin custom claim
+      const idTokenResult: IdTokenResult = await currentUser.getIdTokenResult();
+      if (idTokenResult.claims.role !== 'admin') {
+         // If not an admin, sign them out from the admin context and redirect
+        await auth.signOut();
         router.push("/admin/login");
       } else {
-        setUser(currentUser);
         setLoading(false);
       }
     });

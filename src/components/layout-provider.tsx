@@ -23,12 +23,16 @@ import {
   Shield,
   BadgeCheck,
   Users,
+  Loader2,
 } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { UserNav } from './user-nav';
 import { Button } from './ui/button';
 import { AnimatedThemeToggle } from './animated-theme-toggle';
+import * as React from 'react';
+import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
 const JobSeekerNav = () => {
   const pathname = usePathname();
@@ -220,6 +224,44 @@ const PublicNav = () => {
   )
 }
 
+function AuthGuard({ children, requiredRole }: { children: React.ReactNode; requiredRole: 'employer' | 'candidate' | 'any' }) {
+    const router = useRouter();
+    const [loading, setLoading] = React.useState(true);
+
+    React.useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                router.push(requiredRole === 'employer' ? '/employer/login' : '/login');
+                return;
+            }
+
+            const token = await user.getIdTokenResult();
+            const userRole = token.claims.role || 'candidate'; // Default to candidate if no role
+
+            if (requiredRole !== 'any' && userRole !== requiredRole) {
+                // Wrong role, sign out and redirect to the correct login
+                await auth.signOut();
+                router.push(requiredRole === 'employer' ? '/employer/login' : '/login');
+            } else {
+                setLoading(false);
+            }
+        });
+
+        return () => unsubscribe();
+    }, [router, requiredRole]);
+
+    if (loading) {
+        return (
+            <div className="flex h-screen w-full items-center justify-center bg-background">
+                <Loader2 className="h-12 w-12 animate-spin text-primary" />
+            </div>
+        );
+    }
+
+    return <>{children}</>;
+}
+
+
 export function LayoutProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isEmployer = pathname.startsWith('/employer');
@@ -244,22 +286,24 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <SidebarProvider>
-      <Sidebar>
-        {isEmployer ? <EmployerNav /> : <JobSeekerNav />}
-      </Sidebar>
-      <SidebarInset>
-        <header className="flex h-16 items-center justify-between border-b bg-card px-4 lg:px-6">
-          <SidebarTrigger className="md:hidden" />
-          <div className="flex w-full items-center justify-end gap-4">
-            <AnimatedThemeToggle />
-            <UserNav />
-          </div>
-        </header>
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
-          {children}
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
+    <AuthGuard requiredRole={isEmployer ? 'employer' : 'candidate'}>
+        <SidebarProvider>
+        <Sidebar>
+            {isEmployer ? <EmployerNav /> : <JobSeekerNav />}
+        </Sidebar>
+        <SidebarInset>
+            <header className="flex h-16 items-center justify-between border-b bg-card px-4 lg:px-6">
+            <SidebarTrigger className="md:hidden" />
+            <div className="flex w-full items-center justify-end gap-4">
+                <AnimatedThemeToggle />
+                <UserNav />
+            </div>
+            </header>
+            <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+            {children}
+            </main>
+        </SidebarInset>
+        </SidebarProvider>
+    </AuthGuard>
   );
 }
