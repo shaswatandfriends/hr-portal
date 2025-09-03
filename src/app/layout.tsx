@@ -6,7 +6,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 
 
 export const metadata: Metadata = {
-  title: 'HR Jobs',
+  title: 'DNP HR network',
   description: 'India’s first niche platform dedicated only to HR jobs.',
 };
 

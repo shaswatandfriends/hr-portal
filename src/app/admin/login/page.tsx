@@ -21,7 +21,7 @@ export default function AdminLoginPage() {
           </Link>
           <CardTitle className="text-2xl">Admin Login</CardTitle>
           <CardDescription>
-            Access the HR Jobs platform admin panel.
+            Access the DNP HR network platform admin panel.
           </CardDescription>
         </CardHeader>
         <CardContent>

@@ -39,7 +39,7 @@ const JobSeekerNav = () => {
           <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
             <Briefcase className="h-6 w-6" />
           </Button>
-          <h1 className="text-xl font-semibold">HR Jobs</h1>
+          <h1 className="text-xl font-semibold">DNP HR network</h1>
         </Link>
       </SidebarHeader>
       <SidebarContent>
@@ -123,7 +123,7 @@ const EmployerNav = () => {
           <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
             <Briefcase className="h-6 w-6" />
           </Button>
-          <h1 className="text-xl font-semibold">HR Jobs Employer</h1>
+          <h1 className="text-xl font-semibold">DNP HR network Employer</h1>
         </Link>
       </SidebarHeader>
       <SidebarContent>
@@ -266,7 +266,7 @@ const PublicNav = () => {
           <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
             <Briefcase className="h-6 w-6" />
           </Button>
-          <h1 className="text-xl font-semibold">HR Jobs</h1>
+          <h1 className="text-xl font-semibold">DNP HR network</h1>
         </Link>
         <div className="flex items-center gap-2">
           <Button variant="outline" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">

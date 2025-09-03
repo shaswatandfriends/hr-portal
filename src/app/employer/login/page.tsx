@@ -50,7 +50,7 @@ export default function EmployerLoginPage() {
           </Link>
           <CardTitle className="text-2xl">Employer Login</CardTitle>
           <CardDescription>
-            Access the HR Jobs employer dashboard.
+            Access the DNP HR network employer dashboard.
           </CardDescription>
         </CardHeader>
         <CardContent>

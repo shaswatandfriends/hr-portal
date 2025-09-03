@@ -137,7 +137,7 @@ export default function RootPage() {
 
        <footer className="py-6 border-t">
           <div className="container text-center text-sm text-muted-foreground">
-              &copy; {new Date().getFullYear()} HR Jobs. All rights reserved.
+              &copy; {new Date().getFullYear()} DNP HR network. All rights reserved.
           </div>
       </footer>
     </div>
