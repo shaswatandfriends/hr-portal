@@ -13,36 +13,75 @@ import {
 } from "@/components/ui/dropdown-menu"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import * as React from "react"
+import { onAuthStateChanged, User } from "firebase/auth"
+import { auth } from "@/lib/firebase"
 
 export function UserNav() {
   const pathname = usePathname();
+  const [user, setUser] = React.useState<User | null>(null);
+
+  React.useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
+
   const isEmployer = pathname.startsWith('/employer');
+  const isAdmin = pathname.startsWith('/admin');
 
   const profileLink = isEmployer ? "/employer/profile" : "/dashboard/profile";
-  const user = {
-    name: isEmployer ? "TechCorp" : "Anjali Sharma",
-    email: isEmployer ? "hr@techcorp.com" : "anjali.sharma@example.com",
-    avatar: isEmployer ? "/placeholder.svg?text=TC" : "https://i.pravatar.cc/36?img=1",
-    fallback: isEmployer ? "TC" : "AS"
+  
+  const getAvatarFallback = (name: string | null | undefined) => {
+    if (!name) return "U";
+    const parts = name.split(" ");
+    if (parts.length > 1) {
+      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+    }
+    return name.substring(0, 2).toUpperCase();
   }
 
+  if (!user) {
+     return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+            <Avatar className="h-9 w-9">
+              <AvatarFallback>U</AvatarFallback>
+            </Avatar>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="w-56" align="end" forceMount>
+          <DropdownMenuItem asChild>
+            <Link href={isEmployer ? "/employer/login" : "/login"}>Log In</Link>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+     )
+  }
+
+  const userName = isEmployer ? user.displayName || "Employer" : user.displayName || "Candidate";
+  const userEmail = user.email || "No email provided";
+  const userAvatar = user.photoURL || (isEmployer ? "/placeholder.svg?text=TC" : `https://i.pravatar.cc/36?u=${user.uid}`);
+  const userFallback = getAvatarFallback(userName);
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-9 w-9">
-            <AvatarImage src={user.avatar} alt="User avatar" />
-            <AvatarFallback>{user.fallback}</AvatarFallback>
+            <AvatarImage src={userAvatar} alt="User avatar" />
+            <AvatarFallback>{userFallback}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user.name}</p>
+            <p className="text-sm font-medium leading-none">{userName}</p>
             <p className="text-xs leading-none text-muted-foreground">
-              {user.email}
+              {userEmail}
             </p>
           </div>
         </DropdownMenuLabel>
@@ -54,7 +93,7 @@ export function UserNav() {
           Settings
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>
+        <DropdownMenuItem onClick={() => auth.signOut()}>
           Log out
         </DropdownMenuItem>
       </DropdownMenuContent>

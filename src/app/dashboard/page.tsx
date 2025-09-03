@@ -1,4 +1,6 @@
 
+"use client";
+
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,6 +13,9 @@ import { ArrowRight, Briefcase, CheckCircle2, FileText, Linkedin } from "lucide-
 import Link from "next/link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import * as React from "react";
+import { onAuthStateChanged, User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
 const recentApplications = [
     {
@@ -44,12 +49,23 @@ const getStatusVariant = (status: string) => {
 
 
 export default function DashboardPage() {
+  const [user, setUser] = React.useState<User | null>(null);
+
+  React.useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const welcomeMessage = user ? `Welcome back, ${user.displayName || 'User'}!` : "Welcome back!";
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight font-heading">Dashboard</h1>
-          <p className="text-muted-foreground">Welcome back, Anjali!</p>
+          <p className="text-muted-foreground">{welcomeMessage}</p>
         </div>
       </div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
