@@ -436,8 +436,8 @@ export default function ProfilePage() {
                                         <CommandItem
                                             key={location.value}
                                             value={location.value}
-                                            onSelect={(currentValue) => {
-                                                handleAddLocation(locations.find(l => l.value.toLowerCase() === currentValue)?.value || "");
+                                            onSelect={() => {
+                                                handleAddLocation(location.value);
                                             }}
                                         >
                                             <Check
@@ -796,3 +796,6 @@ function AddCertificateDialog({ onAdd }: { onAdd: (cert: Omit<Certification, 'id
     </Dialog>
   );
 }
+
+
+    
