@@ -71,10 +71,10 @@ export default function LoginPage() {
       router.push("/dashboard");
     } catch (error: any) {
       console.error("Error during email sign-in:", error);
-      toast({
+       toast({
         variant: "destructive",
         title: "Sign-in Failed",
-        description: error.message,
+        description: "Invalid credentials. Please try again.",
       });
     }
   };

@@ -198,67 +198,6 @@ const EmployerNav = () => {
   );
 }
 
-const AdminNav = () => {
-  const pathname = usePathname();
-  return (
-    <>
-      <SidebarHeader>
-        <Link href="/admin/dashboard" className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-            <Shield className="h-6 w-6" />
-          </Button>
-          <h1 className="text-xl font-semibold">Admin Panel</h1>
-        </Link>
-      </SidebarHeader>
-      <SidebarContent>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              isActive={pathname === '/admin/dashboard'}
-              tooltip="Dashboard"
-            >
-              <Link href="/admin/dashboard">
-                <Home />
-                <span>Dashboard</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-           <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              isActive={pathname === '/admin/pricing'}
-              tooltip="Pricing"
-            >
-              <Link href="/admin/pricing">
-                <CreditCard />
-                <span>Pricing</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarContent>
-       <SidebarFooter>
-        <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname.startsWith('/admin/settings')}
-                tooltip="Settings"
-              >
-                <Link href="/admin/settings">
-                  <Settings />
-                  <span>Settings</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-      </SidebarFooter>
-    </>
-  );
-}
-
-
 const PublicNav = () => {
   return (
      <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm lg:px-6">
@@ -286,7 +225,7 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
   const isEmployer = pathname.startsWith('/employer');
   const isAdmin = pathname.startsWith('/admin');
 
-  if (['/login', '/employer/login', '/admin/login', '/signup', '/employer/signup'].includes(pathname)) {
+  if (['/login', '/employer/login', '/admin/login', '/signup', '/employer/signup', '/verify-email'].includes(pathname)) {
     return <>{children}</>;
   }
 
@@ -299,10 +238,15 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
     )
   }
 
+  // Admin layout is now handled by src/app/admin/layout.tsx
+  if (isAdmin) {
+    return <>{children}</>
+  }
+
   return (
     <SidebarProvider>
       <Sidebar>
-        {isEmployer ? <EmployerNav /> : isAdmin ? <AdminNav /> : <JobSeekerNav />}
+        {isEmployer ? <EmployerNav /> : <JobSeekerNav />}
       </Sidebar>
       <SidebarInset>
         <header className="flex h-16 items-center justify-between border-b bg-card px-4 lg:px-6">
