@@ -39,6 +39,10 @@ export default function AdminLoginPage() {
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
+      toast({
+        title: "Sign-in Successful",
+        description: "Redirecting to the admin dashboard...",
+      });
       // The layout will handle redirecting to the dashboard on successful login
     } catch (error: any) {
       console.error("Error during sign-in:", error);
