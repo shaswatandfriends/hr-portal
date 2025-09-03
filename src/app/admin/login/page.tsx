@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Briefcase } from "lucide-react";
+import { Shield } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { useRouter } from "next/navigation";
@@ -24,6 +24,7 @@ export default function AdminLoginPage() {
   const { toast } = useToast();
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const [loading, setLoading] = React.useState(false);
 
   const handleSignIn = async () => {
     if (!email || !password) {
@@ -34,6 +35,7 @@ export default function AdminLoginPage() {
         });
         return;
     }
+    setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
       router.push("/admin/dashboard");
@@ -42,8 +44,10 @@ export default function AdminLoginPage() {
       toast({
         variant: "destructive",
         title: "Sign-in Failed",
-        description: error.message,
+        description: "Invalid credentials. Please try again.",
       });
+    } finally {
+        setLoading(false);
     }
   };
 
@@ -52,7 +56,7 @@ export default function AdminLoginPage() {
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <Link href="/" className="flex justify-center mb-4">
-             <Briefcase className="h-10 w-10 text-primary" />
+             <Shield className="h-10 w-10 text-primary" />
           </Link>
           <CardTitle className="text-2xl">Admin Login</CardTitle>
           <CardDescription>
@@ -70,6 +74,7 @@ export default function AdminLoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  disabled={loading}
                 />
               </div>
               <div className="space-y-2">
@@ -80,11 +85,13 @@ export default function AdminLoginPage() {
                   required 
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  disabled={loading}
+                  onKeyDown={(e) => { if (e.key === 'Enter') handleSignIn()}}
                 />
               </div>
             </div>
-          <Button onClick={handleSignIn} className="w-full mt-6">
-            Sign In
+          <Button onClick={handleSignIn} className="w-full mt-6" disabled={loading}>
+            {loading ? "Signing In..." : "Sign In"}
           </Button>
         </CardContent>
       </Card>
