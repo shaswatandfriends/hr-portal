@@ -12,7 +12,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { auth } from "@/lib/firebase";
-import { GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword } from "firebase/auth";
+import { GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, sendEmailVerification, updateProfile } from "firebase/auth";
 import { Briefcase } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -60,9 +60,10 @@ export default function EmployerSignupPage() {
       return;
     }
     try {
-      await createUserWithEmailAndPassword(auth, email, password);
-      // You might want to save the companyName to Firestore here.
-      router.push("/employer/dashboard");
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(userCredential.user, { displayName: companyName });
+      await sendEmailVerification(userCredential.user);
+      router.push("/verify-email");
     } catch (error: any) {
        console.error("Error during email sign-up:", error);
        toast({
