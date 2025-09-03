@@ -753,7 +753,7 @@ function AddCertificateDialog({ onAdd }: { onAdd: (cert: Omit<Certification, 'id
   const [year, setYear] = React.useState("");
   const { toast } = useToast();
 
-  const handleSubmit = ()_ => {
+  const handleSubmit = () => {
     if (name && organization && year) {
       onAdd({ name, organization, year });
       setIsOpen(false);

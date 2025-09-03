@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/componentsui/input";
+import { Input } from "@/components/ui/input";
 import { ArrowRight, Briefcase, MapPin, Search, Star, Users, Check, ChevronsUpDown, Loader2 } from "lucide-react";
 import Link from "next/link";
 import * as React from 'react';
