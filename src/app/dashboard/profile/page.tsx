@@ -15,10 +15,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { User, onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { allRoles, hrRoles, locations } from "@/lib/roles";
 
 interface WorkExperience {
   id: number;
@@ -57,63 +59,11 @@ const initialProfile = {
   preferences: {
     workArrangement: [] as string[],
     locations: [] as string[],
+    role: "",
+    specialty: "",
   },
   profileCompletion: 0,
 };
-
-const locations = [
-    { value: "Mumbai, MH", label: "Mumbai, MH" },
-    { value: "Delhi, DL", label: "Delhi, DL" },
-    { value: "Bengaluru, KA", label: "Bengaluru, KA" },
-    { value: "Hyderabad, TS", label: "Hyderabad, TS" },
-    { value: "Ahmedabad, GJ", label: "Ahmedabad, GJ" },
-    { value: "Chennai, TN", label: "Chennai, TN" },
-    { value: "Kolkata, WB", label: "Kolkata, WB" },
-    { value: "Surat, GJ", label: "Surat, GJ" },
-    { value: "Pune, MH", label: "Pune, MH" },
-    { value: "Jaipur, RJ", label: "Jaipur, RJ" },
-    { value: "Lucknow, UP", label: "Lucknow, UP" },
-    { value: "Kanpur, UP", label: "Kanpur, UP" },
-    { value: "Nagpur, MH", label: "Nagpur, MH" },
-    { value: "Indore, MP", label: "Indore, MP" },
-    { value: "Thane, MH", label: "Thane, MH" },
-    { value: "Bhopal, MP", label: "Bhopal, MP" },
-    { value: "Visakhapatnam, AP", label: "Visakhapatnam, AP" },
-    { value: "Pimpri-Chinchwad, MH", label: "Pimpri-Chinchwad, MH" },
-    { value: "Patna, BR", label: "Patna, BR" },
-    { value: "Vadodara, GJ", label: "Vadodara, GJ" },
-    { value: "Ghaziabad, UP", label: "Ghaziabad, UP" },
-    { value: "Ludhiana, PB", label: "Ludhiana, PB" },
-    { value: "Agra, UP", label: "Agra, UP" },
-    { value: "Nashik, MH", label: "Nashik, MH" },
-    { value: "Faridabad, HR", label: "Faridabad, HR" },
-    { value: "Meerut, UP", label: "Meerut, UP" },
-    { value: "Rajkot, GJ", label: "Rajkot, GJ" },
-    { value: "Kalyan-Dombivali, MH", label: "Kalyan-Dombivali, MH" },
-    { value: "Vasai-Virar, MH", label: "Vasai-Virar, MH" },
-    { value: "Varanasi, UP", label: "Varanasi, UP" },
-    { value: "Srinagar, JK", label: "Srinagar, JK" },
-    { value: "Aurangabad, MH", label: "Aurangabad, MH" },
-    { value: "Dhanbad, JH", label: "Dhanbad, JH" },
-    { value: "Amritsar, PB", label: "Amritsar, PB" },
-    { value: "Navi Mumbai, MH", label: "Navi Mumbai, MH" },
-    { value: "Allahabad, UP", label: "Allahabad, UP" },
-    { value: "Ranchi, JH", label: "Ranchi, JH" },
-    { value: "Howrah, WB", label: "Howrah, WB" },
-    { value: "Coimbatore, TN", label: "Coimbatore, TN" },
-    { value: "Jabalpur, MP", label: "Jabalpur, MP" },
-    { value: "Gwalior, MP", label: "Gwalior, MP" },
-    { value: "Vijayawada, AP", label: "Vijayawada, AP" },
-    { value: "Jodhpur, RJ", label: "Jodhpur, RJ" },
-    { value: "Madurai, TN", label: "Madurai, TN" },
-    { value: "Raipur, CG", label: "Raipur, CG" },
-    { value: "Kota, RJ", label: "Kota, RJ" },
-    { value: "Guwahati, AS", label: "Guwahati, AS" },
-    { value: "Chandigarh, CH", label: "Chandigarh, CH" },
-    { value: "Noida, UP", label: "Noida, UP" },
-    { value: "Gurugram, HR", label: "Gurugram, HR" },
-    { value: "Remote", label: "Remote" },
-];
 
 
 export default function ProfilePage() {
@@ -125,6 +75,7 @@ export default function ProfilePage() {
   const { toast } = useToast();
   
   const [locationsPopoverOpen, setLocationsPopoverOpen] = React.useState(false);
+  const [specialtyOptions, setSpecialtyOptions] = React.useState<string[]>([]);
 
   React.useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -264,6 +215,21 @@ export default function ProfilePage() {
     });
   };
   
+  const handlePreferenceChange = (field: string, value: string) => {
+      const newPreferences = { ...profile.preferences, [field]: value };
+
+      if (field === 'role') {
+          const selectedRole = value as keyof typeof hrRoles;
+          const newSpecialtyOptions = hrRoles[selectedRole] || [];
+          setSpecialtyOptions(newSpecialtyOptions);
+          // Reset specialty if the new role doesn't have it
+          if (!newSpecialtyOptions.includes(newPreferences.specialty)) {
+              newPreferences.specialty = '';
+          }
+      }
+      setProfile(prev => ({...prev, preferences: newPreferences}));
+  }
+
   const handleSaveChanges = () => {
     // In a real app, this would save the profile data to a database.
     toast({
@@ -393,6 +359,30 @@ export default function ProfilePage() {
             <CardDescription>Help us find the best opportunities for you.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                  <Label htmlFor="role">What role are you looking for?</Label>
+                  <Select onValueChange={(value) => handlePreferenceChange('role', value)} value={profile.preferences.role}>
+                      <SelectTrigger id="role">
+                          <SelectValue placeholder="Select a role" />
+                      </SelectTrigger>
+                      <SelectContent>
+                          {allRoles.map(role => <SelectItem key={role} value={role}>{role}</SelectItem>)}
+                      </SelectContent>
+                  </Select>
+              </div>
+              <div className="space-y-2">
+                  <Label htmlFor="specialty">What is your specialty?</Label>
+                  <Select onValueChange={(value) => handlePreferenceChange('specialty', value)} value={profile.preferences.specialty} disabled={specialtyOptions.length === 0}>
+                      <SelectTrigger id="specialty">
+                          <SelectValue placeholder="Select a specialty" />
+                      </SelectTrigger>
+                      <SelectContent>
+                          {specialtyOptions.map(spec => <SelectItem key={spec} value={spec}>{spec}</SelectItem>)}
+                      </SelectContent>
+                  </Select>
+              </div>
+            </div>
             <div className="space-y-3">
                 <Label>What is your preferred work arrangement?</Label>
                 <div className="flex flex-col md:flex-row gap-4">
