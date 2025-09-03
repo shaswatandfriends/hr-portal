@@ -19,7 +19,7 @@ const initialProfile = {
   name: "TechCorp",
   email: "hr@techcorp.com",
   phone: "+91 98765 43210",
-  logoUrl: "/placeholder.svg?text=TC",
+  logoUrl: "https://picsum.photos/seed/techcorp/100/100",
   website: "https://www.techcorp.com",
   about: "TechCorp is a leading innovator in enterprise software solutions, dedicated to helping businesses streamline their operations and achieve digital transformation. We foster a culture of collaboration and growth.",
   companySize: "501-1000 employees",
@@ -82,7 +82,7 @@ export default function EmployerProfilePage() {
           <CardContent className="space-y-6">
               <div className="flex items-center gap-6">
                   <Avatar className="h-24 w-24 border">
-                      <AvatarImage src={profile.logoUrl} alt={profile.name} className="object-contain"/>
+                      <AvatarImage src={profile.logoUrl} alt={profile.name} className="object-contain" data-ai-hint="logo company" />
                       <AvatarFallback>{profile.name.substring(0, 2).toUpperCase()}</AvatarFallback>
                   </Avatar>
                   <div className="grid gap-2 flex-1">

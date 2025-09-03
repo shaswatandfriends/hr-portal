@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Briefcase, MapPin, Search, DollarSign, Building, Clock } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 
 const jobs = [
   {
@@ -12,7 +13,7 @@ const jobs = [
     location: "Bengaluru, KA",
     salary: "₹18,00,000 - ₹25,00,000 PA",
     type: "Full-time",
-    logo: "/placeholder.svg?text=II"
+    logo: "https://picsum.photos/seed/innovate/50/50"
   },
   {
     title: "Talent Acquisition Specialist",
@@ -20,7 +21,7 @@ const jobs = [
     location: "Pune, MH",
     salary: "₹8,00,000 - ₹12,00,000 PA",
     type: "Full-time",
-    logo: "/placeholder.svg?text=TM"
+    logo: "https://picsum.photos/seed/techmahindra/50/50"
   },
   {
     title: "HR Manager",
@@ -28,7 +29,7 @@ const jobs = [
     location: "Remote",
     salary: "₹15,00,000 - ₹20,00,000 PA",
     type: "Full-time",
-    logo: "/placeholder.svg?text=W"
+    logo: "https://picsum.photos/seed/wipro/50/50"
   },
   {
     title: "Recruitment Coordinator",
@@ -36,7 +37,7 @@ const jobs = [
     location: "Hyderabad, TS",
     salary: "₹5,00,000 - ₹7,00,000 PA",
     type: "Contract",
-    logo: "/placeholder.svg?text=I"
+    logo: "https://picsum.photos/seed/infosys/50/50"
   },
   {
     title: "Learning & Development Lead",
@@ -44,7 +45,7 @@ const jobs = [
     location: "Mumbai, MH",
     salary: "₹20,00,000 - ₹28,00,000 PA",
     type: "Full-time",
-    logo: "/placeholder.svg?text=TCS"
+    logo: "https://picsum.photos/seed/tcs/50/50"
   },
   {
     title: "HR Generalist",
@@ -52,7 +53,7 @@ const jobs = [
     location: "Chennai, TN",
     salary: "₹7,00,000 - ₹10,00,000 PA",
     type: "Full-time",
-    logo: "/placeholder.svg?text=HCL"
+    logo: "https://picsum.photos/seed/hcl/50/50"
   },
 ];
 
@@ -90,9 +91,7 @@ export default function RootPage() {
               {jobs.map((job, index) => (
                 <Card key={index} className="overflow-hidden hover:shadow-lg transition-shadow duration-300 hover:-translate-y-1">
                   <CardHeader className="flex flex-row items-start gap-4 p-6">
-                    <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-muted flex items-center justify-center">
-                      <Briefcase className="h-6 w-6 text-muted-foreground"/>
-                    </div>
+                    <Image src={job.logo} alt={`${job.company} logo`} width={48} height={48} className="rounded-lg" data-ai-hint="logo" />
                     <div className="flex-1">
                       <CardTitle className="text-lg font-bold">{job.title}</CardTitle>
                        <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">

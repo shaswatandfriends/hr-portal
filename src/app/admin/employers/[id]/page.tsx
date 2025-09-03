@@ -19,7 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 const employerData = {
   id: "24/E/0001",
   name: "TechCorp",
-  logo: "/placeholder.svg?text=TC",
+  logo: "https://picsum.photos/seed/techcorp/100/100",
   email: "hr@techcorp.com",
   phone: "+91 98765 43210",
   plan: "Growth",
@@ -64,7 +64,7 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
                     <div className="cursor-pointer">
                       <CircularProgress progress={employer.profileCompletion} size={72} strokeWidth={6} />
                       <Avatar className="h-16 w-16 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border">
-                        <AvatarImage src={employer.logo} alt={employer.name} />
+                        <AvatarImage src={employer.logo} alt={employer.name} data-ai-hint="logo company" />
                         <AvatarFallback>{employer.name.substring(0, 2).toUpperCase()}</AvatarFallback>
                       </Avatar>
                     </div>

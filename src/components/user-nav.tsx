@@ -36,7 +36,7 @@ export function UserNav() {
   const getAvatarFallback = (name: string | null | undefined) => {
     if (!name) return "U";
     const parts = name.split(" ");
-    if (parts.length > 1) {
+    if (parts.length > 1 && parts[0] && parts[1]) {
       return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
     }
     return name.substring(0, 2).toUpperCase();
@@ -56,14 +56,17 @@ export function UserNav() {
           <DropdownMenuItem asChild>
             <Link href={isEmployer ? "/employer/login" : "/login"}>Log In</Link>
           </DropdownMenuItem>
+           <DropdownMenuItem asChild>
+            <Link href={isEmployer ? "/employer/signup" : "/signup"}>Sign Up</Link>
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
      )
   }
 
-  const userName = isEmployer ? user.displayName || "Employer" : user.displayName || "Candidate";
+  const userName = user.displayName || (isAdmin ? "Admin" : isEmployer ? "Employer" : "Candidate");
   const userEmail = user.email || "No email provided";
-  const userAvatar = user.photoURL || (isEmployer ? "/placeholder.svg?text=TC" : `https://i.pravatar.cc/36?u=${user.uid}`);
+  const userAvatar = user.photoURL || (isEmployer ? `https://picsum.photos/seed/${user.uid}/36/36` : `https://i.pravatar.cc/36?u=${user.uid}`);
   const userFallback = getAvatarFallback(userName);
 
   return (
@@ -71,7 +74,7 @@ export function UserNav() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-9 w-9">
-            <AvatarImage src={userAvatar} alt="User avatar" />
+            <AvatarImage src={userAvatar} alt="User avatar" data-ai-hint="avatar person" />
             <AvatarFallback>{userFallback}</AvatarFallback>
           </Avatar>
         </Button>
