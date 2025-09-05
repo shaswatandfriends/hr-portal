@@ -37,15 +37,6 @@ export default function AdminLoginPage() {
         });
         return;
     }
-    // Added check for specific admin email
-    if (email !== "admin@hrjobs.com") {
-      toast({
-        variant: "destructive",
-        title: "Access Denied",
-        description: "This login form is for administrators only.",
-      });
-      return;
-    }
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
@@ -53,7 +44,7 @@ export default function AdminLoginPage() {
         title: "Sign-in Successful",
         description: "Redirecting to the admin dashboard...",
       });
-      // The layout's auth listener will handle redirection.
+      router.push("/admin/dashboard");
     } catch (error: any) {
       console.error("Error during sign-in:", error);
       let description = "An unknown error occurred. Please try again.";
@@ -89,7 +80,7 @@ export default function AdminLoginPage() {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="admin@hrjobs.com"
+                  placeholder="admin@example.com"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}

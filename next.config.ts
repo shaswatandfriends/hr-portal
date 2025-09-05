@@ -28,14 +28,6 @@ const nextConfig: NextConfig = {
   devIndicators: {
     allowedDevOrigins: ['https://*.cloudworkstations.dev'],
   },
-  async rewrites() {
-    return [
-      {
-        source: '/__/auth/:path*',
-        destination: 'https://hr-compass-uamgh.firebaseapp.com/__/auth/:path*',
-      },
-    ];
-  },
 };
 
 export default nextConfig;

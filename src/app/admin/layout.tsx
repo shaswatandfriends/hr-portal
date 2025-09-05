@@ -10,9 +10,11 @@ import { Button } from "@/components/ui/button";
 import { UserNav } from "@/components/user-nav";
 import { AnimatedThemeToggle } from "@/components/animated-theme-toggle";
 import { Logo } from "@/components/logo";
+import { onAuthStateChanged, User } from "firebase/auth";
+import { auth, db } from "@/lib/firebase";
 import { doc, onSnapshot } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { useAuth } from "@/hooks/use-auth";
+import { useRouter } from "next/navigation";
+import { useToast } from "@/hooks/use-toast";
 
 
 const AdminNav = ({ logoUrl }: { logoUrl: string | null }) => {
@@ -80,12 +82,31 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, status } = useAuth({ requiredRole: "admin", toastOnDeny: true, redirect: true });
+  const [user, setUser] = React.useState<User | null>(null);
+  const [loading, setLoading] = React.useState(true);
   const [logoUrl, setLogoUrl] = React.useState<string | null>(null);
+  const router = useRouter();
   const pathname = usePathname();
+  const { toast } = useToast();
 
   React.useEffect(() => {
-    if (status === 'authorized') {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+        if (currentUser) {
+            setUser(currentUser);
+        } else {
+            setUser(null);
+            if (pathname !== '/admin/login') {
+                router.push('/admin/login');
+            }
+        }
+        setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [pathname, router, toast]);
+
+  React.useEffect(() => {
+    if (user) {
         const unsubLogo = onSnapshot(doc(db, "config", "branding"), (doc) => {
           if (doc.exists()) {
             setLogoUrl(doc.data().logoUrl);
@@ -95,18 +116,24 @@ export default function AdminLayout({
         });
         return () => unsubLogo();
     }
-  }, [status]);
+  }, [user]);
 
   if (pathname === '/admin/login') {
     return <>{children}</>;
   }
 
-  if (status !== 'authorized') {
+  if (loading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
       </div>
     );
+  }
+
+  if (!user) {
+    // This case is handled by the redirect in onAuthStateChanged,
+    // but as a fallback, we can render null or a loader.
+    return null;
   }
 
   return (

@@ -7,7 +7,7 @@ import { auth } from "@/lib/firebase";
 import { useRouter, usePathname } from "next/navigation";
 import { useToast } from "./use-toast";
 
-type AuthStatus = 'loading' | 'unauthenticated' | 'authorized' | 'onboarding';
+type AuthStatus = 'loading' | 'unauthenticated' | 'authenticated';
 
 interface UserWithRole extends User {
   role?: string;
@@ -31,21 +31,13 @@ export function useAuth(options: UseAuthOptions = {}) {
   React.useEffect(() => {
     const unsubscribe = onIdTokenChanged(auth, async (currentUser) => {
       if (currentUser) {
-        const tokenResult = await currentUser.getIdTokenResult(true); // Force refresh for latest claims
-        const userRole = tokenResult.claims.role as string || 'candidate';
-        
+        const tokenResult = await currentUser.getIdTokenResult();
         const userWithRole: UserWithRole = {
           ...currentUser,
-          role: userRole,
+          role: (tokenResult.claims.role as string) || 'candidate',
         };
-        
         setUser(userWithRole);
-
-        if (userWithRole.photoURL === 'completed' || userRole === 'admin') {
-           setStatus('authorized');
-        } else {
-           setStatus('onboarding');
-        }
+        setStatus('authenticated');
       } else {
         setUser(null);
         setStatus('unauthenticated');
@@ -56,40 +48,24 @@ export function useAuth(options: UseAuthOptions = {}) {
   }, []);
 
   React.useEffect(() => {
-    if (!redirect || status === 'loading') {
-      return;
-    }
-    
-    const isAuthPage = ['/login', '/signup', '/employer/login', '/employer/signup', '/verify-email', '/admin/login'].includes(pathname);
-    
+    if (status === 'loading' || !redirect) return;
+
+    const isAuthPage = pathname.includes('/login') || pathname.includes('/signup');
+
     if (status === 'unauthenticated' && !isAuthPage) {
-        let redirectPath = '/login';
-        if (pathname.startsWith('/employer')) redirectPath = '/employer/login';
-        if (pathname.startsWith('/admin')) redirectPath = '/admin/login';
-        router.replace(redirectPath);
-    } else if (status === 'authorized' && user) {
-        if (isAuthPage) {
-            let redirectPath = '/dashboard'; // Default for candidate
-            if (user.role === 'admin') redirectPath = '/admin/dashboard';
-            else if (user.role === 'employer') redirectPath = '/employer/dashboard';
-            router.replace(redirectPath);
-        } else if (requiredRole && user.role !== requiredRole) {
-            if (toastOnDeny) {
-                toast({ variant: "destructive", title: "Access Denied", description: "You are not authorized for this page."});
-            }
-            
-            // Redirect to the user's correct dashboard
-            let homePath = '/';
-            if (user.role === 'admin') homePath = '/admin/dashboard';
-            else if(user.role === 'employer') homePath = '/employer/dashboard';
-            else if(user.role === 'candidate') homePath = '/dashboard';
-
-            router.replace(homePath);
+      router.push('/login');
+    } else if (status === 'authenticated') {
+      if (isAuthPage) {
+        router.push('/dashboard');
+      }
+      if (requiredRole && user?.role !== requiredRole) {
+        if (toastOnDeny) {
+          toast({ variant: "destructive", title: "Access Denied", description: "You are not authorized for this page."});
         }
-    } else if (status === 'onboarding' && pathname !== '/onboarding') {
-      router.replace('/onboarding');
+        signOut(auth);
+        router.push('/login');
+      }
     }
-
   }, [status, user, pathname, redirect, requiredRole, router, toast, toastOnDeny]);
 
   return { status, user };
