@@ -20,6 +20,7 @@ import { storage, db } from "@/lib/firebase"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { doc, setDoc, onSnapshot } from "firebase/firestore"
 import { Logo } from "@/components/logo"
+import { Separator } from "@/components/ui/separator"
 
 export default function AdminSettingsPage() {
   const { theme } = useTheme()
@@ -35,12 +36,12 @@ export default function AdminSettingsPage() {
   React.useEffect(() => {
     const docRef = doc(db, "config", "branding");
     const unsubscribe = onSnapshot(docRef, (docSnap) => {
-      setIsLoadingLogo(false);
       if (docSnap.exists()) {
         setLogoPreview(docSnap.data().logoUrl);
       } else {
         setLogoPreview(null);
       }
+      setIsLoadingLogo(false);
     }, (error) => {
       setIsLoadingLogo(false);
       console.error("Error fetching logo from Firestore:", error);
@@ -97,7 +98,7 @@ export default function AdminSettingsPage() {
       toast({
         variant: "destructive",
         title: "Upload Failed",
-        description: `There was an error uploading your logo: ${error.message}. Please check storage rules and try again.`,
+        description: `There was an error uploading your logo: ${error.message}.`,
       });
     } finally {
       setIsUploading(false);
@@ -133,18 +134,15 @@ export default function AdminSettingsPage() {
                 <Loader2 className="h-6 w-6 animate-spin" />
               </div>
             </div>
-          ) : logoPreview ? (
+          ) : (
             <div className="mt-4">
               <Label>Logo Preview</Label>
               <div className="mt-2 p-4 border rounded-md flex justify-center items-center bg-muted/50 h-24">
-                <Logo logoUrl={logoPreview} className="h-12 w-auto" />
-              </div>
-            </div>
-          ) : (
-             <div className="mt-4">
-              <Label>Logo Preview</Label>
-              <div className="mt-2 p-4 border rounded-md flex justify-center items-center bg-muted/50 h-24">
-                <p className="text-sm text-muted-foreground">No logo uploaded</p>
+                 {logoPreview ? (
+                   <Logo logoUrl={logoPreview} className="h-12 w-auto" />
+                 ) : (
+                    <p className="text-sm text-muted-foreground">No logo uploaded</p>
+                 )}
               </div>
             </div>
           )}
