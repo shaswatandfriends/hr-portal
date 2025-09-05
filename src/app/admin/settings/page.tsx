@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -19,10 +20,13 @@ import { storage, db } from "@/lib/firebase"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { doc, setDoc, getDoc } from "firebase/firestore"
 import { Logo } from "@/components/logo"
+import { useAuth } from "@/hooks/use-auth"
 
 export default function AdminSettingsPage() {
   const { theme } = useTheme()
   const { toast } = useToast()
+  const { user } = useAuth();
+
   const [showCurrentPassword, setShowCurrentPassword] = React.useState(false);
   const [showNewPassword, setShowNewPassword] = React.useState(false);
 
@@ -32,29 +36,35 @@ export default function AdminSettingsPage() {
   const [isLoadingLogo, setIsLoadingLogo] = React.useState(true);
 
   React.useEffect(() => {
-    const fetchLogo = async () => {
-      setIsLoadingLogo(true);
-      try {
-        const docRef = doc(db, "config", "branding");
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          setLogoPreview(docSnap.data().logoUrl);
-        } else {
-          setLogoPreview(null);
+    // Only fetch logo if the user is authenticated
+    if (user) {
+      const fetchLogo = async () => {
+        setIsLoadingLogo(true);
+        try {
+          const docRef = doc(db, "config", "branding");
+          const docSnap = await getDoc(docRef);
+          if (docSnap.exists()) {
+            setLogoPreview(docSnap.data().logoUrl);
+          } else {
+            setLogoPreview(null);
+          }
+        } catch (error) {
+          console.error("Error fetching logo:", error);
+          toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Could not fetch current logo. You may not have permissions.",
+          });
+        } finally {
+          setIsLoadingLogo(false);
         }
-      } catch (error) {
-        console.error("Error fetching logo from Firestore:", error);
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: "Could not fetch current logo.",
-        });
-      } finally {
-        setIsLoadingLogo(false);
-      }
-    };
-    fetchLogo();
-  }, [toast]);
+      };
+      fetchLogo();
+    } else {
+      // If user is not authenticated, stop loading.
+      setIsLoadingLogo(false);
+    }
+  }, [user, toast]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -101,7 +111,7 @@ export default function AdminSettingsPage() {
       toast({
         variant: "destructive",
         title: "Upload Failed",
-        description: `There was an error uploading your logo: ${error.message}. Please check storage rules.`,
+        description: `An error occurred: ${error.message}. Please check storage rules and permissions.`,
       });
     } finally {
       setIsUploading(false);

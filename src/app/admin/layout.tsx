@@ -2,8 +2,8 @@
 "use client";
 
 import * as React from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { onAuthStateChanged, User, signOut } from "firebase/auth";
+import { usePathname } from "next/navigation";
+import { signOut } from "firebase/auth";
 import { auth, db } from "@/lib/firebase";
 import { Loader2, Home, CreditCard, Settings } from "lucide-react";
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarFooter, SidebarTrigger } from "@/components/ui/sidebar";
@@ -14,6 +14,7 @@ import { AnimatedThemeToggle } from "@/components/animated-theme-toggle";
 import { useToast } from "@/hooks/use-toast";
 import { Logo } from "@/components/logo";
 import { doc, onSnapshot } from "firebase/firestore";
+import { useAuth } from "@/hooks/use-auth";
 
 
 const AdminNav = ({ logoUrl }: { logoUrl: string | null }) => {
@@ -81,59 +82,24 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const { toast } = useToast();
-  const [authStatus, setAuthStatus] = React.useState<'loading' | 'unauthorized' | 'authorized'>('loading');
+  const { authStatus, user } = useAuth({ redirect: true, requiredRole: "admin", toastOnDeny: true });
   const [logoUrl, setLogoUrl] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    const unsubLogo = onSnapshot(doc(db, "config", "branding"), (doc) => {
-      if (doc.exists()) {
-        setLogoUrl(doc.data().logoUrl);
-      } else {
-        setLogoUrl(null);
-      }
-    });
-    
-    const unsubAuth = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        if (user.email === 'admin@hrjobs.com') {
-          setAuthStatus('authorized');
-        } else {
-          signOut(auth).finally(() => {
-            setAuthStatus('unauthorized');
-            toast({
-              variant: "destructive",
-              title: "Access Denied",
-              description: "You are not authorized to access the admin panel.",
-            });
-          });
-        }
-      } else {
-        setAuthStatus('unauthorized');
-      }
-    });
-
-    return () => {
-      unsubLogo();
-      unsubAuth();
+    if (user) {
+        const unsubLogo = onSnapshot(doc(db, "config", "branding"), (doc) => {
+          if (doc.exists()) {
+            setLogoUrl(doc.data().logoUrl);
+          } else {
+            setLogoUrl(null);
+          }
+        });
+        return () => unsubLogo();
     }
-  }, [toast]);
-
-  React.useEffect(() => {
-    if (authStatus === 'loading') return;
-
-    if (authStatus === 'unauthorized' && pathname !== '/admin/login') {
-      router.replace('/admin/login');
-    } else if (authStatus === 'authorized' && pathname === '/admin/login') {
-      router.replace('/admin/dashboard');
-    }
-  }, [authStatus, pathname, router]);
-
+  }, [user]);
 
   // If we're on the login page, just render the children without the layout
-  if (pathname === '/admin/login') {
+  if (usePathname() === '/admin/login') {
     return <>{children}</>;
   }
 
