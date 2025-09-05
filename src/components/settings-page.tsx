@@ -87,14 +87,6 @@ export function SettingsPage({ userType }: { userType: 'candidate' | 'employer' 
             </div>
           </div>
           <Button className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">Update Password</Button>
-          <Separator />
-           <div className="space-y-2">
-            <Label className="text-destructive">Delete Account</Label>
-            <p className="text-sm text-muted-foreground">
-                Permanently delete your account and all of your data. This action is irreversible.
-            </p>
-            <Button variant="destructive" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">Delete Account</Button>
-           </div>
         </CardContent>
       </Card>
 
