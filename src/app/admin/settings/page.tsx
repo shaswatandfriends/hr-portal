@@ -19,7 +19,6 @@ import { useToast } from "@/hooks/use-toast"
 import { storage, db } from "@/lib/firebase"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { doc, setDoc, onSnapshot } from "firebase/firestore"
-import Image from "next/image"
 import { Logo } from "@/components/logo"
 
 export default function AdminSettingsPage() {
@@ -31,19 +30,26 @@ export default function AdminSettingsPage() {
   const [logoFile, setLogoFile] = React.useState<File | null>(null);
   const [logoPreview, setLogoPreview] = React.useState<string | null>(null);
   const [isUploading, setIsUploading] = React.useState(false);
-  const [currentLogoUrl, setCurrentLogoUrl] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     const docRef = doc(db, "config", "branding");
     const unsubscribe = onSnapshot(docRef, (docSnap) => {
       if (docSnap.exists()) {
         const url = docSnap.data().logoUrl;
-        setCurrentLogoUrl(url);
         setLogoPreview(url);
+      } else {
+        setLogoPreview(null);
       }
+    }, (error) => {
+      console.error("Error fetching logo from Firestore:", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Could not fetch current logo.",
+      });
     });
     return () => unsubscribe();
-  }, []);
+  }, [toast]);
 
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -77,11 +83,13 @@ export default function AdminSettingsPage() {
       const configRef = doc(db, "config", "branding");
       await setDoc(configRef, { logoUrl: downloadURL }, { merge: true });
 
+      setLogoPreview(downloadURL); // Explicitly set the preview to the new URL
+      setLogoFile(null); // Clear the selected file
+
       toast({
         title: "Logo Uploaded Successfully",
         description: "Your new logo is now live across the application.",
       });
-      setLogoFile(null);
       
     } catch (error: any) {
       console.error("Logo upload failed:", error);
@@ -219,3 +227,5 @@ export default function AdminSettingsPage() {
     </div>
   )
 }
+
+    
