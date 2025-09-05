@@ -15,11 +15,11 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import * as React from "react"
 import { auth } from "@/lib/firebase"
-import { useAuth } from "@/hooks/use-auth" // Using the new reliable hook
+import { useAuth } from "@/hooks/use-auth"
 
 export function UserNav() {
   const pathname = usePathname();
-  const { user } = useAuth(); // Using the new reliable hook
+  const { user } = useAuth();
 
   const isEmployer = pathname.startsWith('/employer');
   const isAdmin = pathname.startsWith('/admin');
@@ -61,8 +61,6 @@ export function UserNav() {
   const userName = user.displayName || (isAdmin ? "Admin" : isEmployer ? "Employer" : "Candidate");
   const userEmail = user.email || "No email provided";
   
-  // Use a default pravatar for candidates if no photo exists, otherwise use a generic one.
-  // The Admin settings page will upload a real photo URL.
   const userAvatar = user.photoURL || `https://i.pravatar.cc/36?u=${user.uid}`;
   const userFallback = getAvatarFallback(userName);
 

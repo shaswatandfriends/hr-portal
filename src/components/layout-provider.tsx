@@ -34,8 +34,8 @@ import { Logo } from './logo';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
-const unprotectedRoutes = ['/', '/login', '/signup', '/employer/login', '/employer/signup', '/verify-email', '/admin/login'];
-const authRoutes = ['/login', '/signup', '/employer/login', '/employer/signup', '/admin/login'];
+const unprotectedRoutes = ['/', '/login', '/signup', '/employer/login', '/employer/signup', '/verify-email', '/admin/login', '/admin/signup'];
+const authRoutes = ['/login', '/signup', '/employer/login', '/employer/signup', '/admin/login', '/admin/signup'];
 
 
 const NavContent = ({ logoUrl, isEmployer }: { logoUrl: string | null, isEmployer: boolean }) => {
@@ -158,7 +158,6 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
 
     const isAuthRoute = authRoutes.includes(pathname);
     const isProtectedRoute = !unprotectedRoutes.includes(pathname);
-    const isOnboardingRoute = pathname === '/onboarding';
 
     if (status === 'unauthenticated' && isProtectedRoute) {
         router.push('/login');
@@ -166,17 +165,6 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
 
     if (status === 'authenticated') {
         const dashboardPath = getDashboardPath(user);
-        const profileComplete = user?.photoURL === 'completed';
-
-        if (!profileComplete && !isOnboardingRoute && user.role !== 'admin') {
-            router.push('/onboarding');
-            return;
-        }
-
-        if (profileComplete && isOnboardingRoute) {
-            router.push(dashboardPath);
-            return;
-        }
 
         if (isAuthRoute) {
             router.push(dashboardPath);
@@ -185,7 +173,7 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
 
         const isAdminRoute = pathname.startsWith('/admin');
         const isEmployerRoute = pathname.startsWith('/employer');
-        const isCandidateRoute = pathname.startsWith('/dashboard') || pathname.startsWith('/onboarding');
+        const isCandidateRoute = pathname.startsWith('/dashboard');
 
         if (isAdminRoute && user.role !== 'admin') router.push(getDashboardPath(user));
         if (isEmployerRoute && user.role !== 'employer') router.push(getDashboardPath(user));
