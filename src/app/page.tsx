@@ -17,7 +17,6 @@ const jobs: any[] = [];
 
 export default function RootPage() {
   const [logoUrl, setLogoUrl] = React.useState<string | null>(null);
-  const [loadingLogo, setLoadingLogo] = React.useState(true);
 
   React.useEffect(() => {
     const unsub = onSnapshot(doc(db, "config", "branding"), (doc) => {
@@ -26,7 +25,6 @@ export default function RootPage() {
       } else {
         setLogoUrl(null);
       }
-      setLoadingLogo(false);
     });
     return () => unsub();
   }, []);
@@ -35,11 +33,7 @@ export default function RootPage() {
     <div className="flex flex-col min-h-screen bg-background">
       <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm lg:px-6">
         <Link href="/" className="flex items-center gap-2">
-          {loadingLogo ? (
-            <Loader2 className="h-6 w-6 animate-spin" />
-          ) : (
-            <Logo logoUrl={logoUrl} className="h-8 w-auto" />
-          )}
+          <Logo logoUrl={logoUrl} className="h-8 w-auto" />
           <h1 className="text-xl font-semibold hidden sm:block">DNP HR network</h1>
         </Link>
         <div className="flex items-center gap-2">
@@ -56,8 +50,8 @@ export default function RootPage() {
         <section className="w-full py-12 md:py-24 lg:py-32 bg-primary/10">
           <div className="container px-4 md:px-6 text-center">
             <div className="max-w-3xl mx-auto">
-                <div className="flex justify-center mb-6">
-                  {loadingLogo ? <Loader2 className="h-16 w-16 animate-spin text-primary" /> : <Logo logoUrl={logoUrl} className="h-16 w-auto" />}
+                <div className="flex justify-center mb-6 h-16">
+                  <Logo logoUrl={logoUrl} className="h-16 w-auto" />
                 </div>
               <h1 className="text-4xl font-bold tracking-tight font-heading sm:text-5xl md:text-6xl">
                 Find Your Next HR Opportunity
