@@ -38,8 +38,7 @@ export default function AdminSettingsPage() {
     const unsubscribe = onSnapshot(docRef, (docSnap) => {
       setLoadingLogo(false);
       if (docSnap.exists()) {
-        const url = docSnap.data().logoUrl;
-        setLogoPreview(url);
+        setLogoPreview(docSnap.data().logoUrl);
       } else {
         setLogoPreview(null);
       }
@@ -85,8 +84,6 @@ export default function AdminSettingsPage() {
       const downloadURL = await getDownloadURL(storageRef);
       
       const configRef = doc(db, "config", "branding");
-      // Using setDoc without merge will create the document if it doesn't exist,
-      // or overwrite it if it does. This fixes the bug where the first upload fails.
       await setDoc(configRef, { logoUrl: downloadURL });
 
       setLogoPreview(downloadURL); 
@@ -102,7 +99,7 @@ export default function AdminSettingsPage() {
       toast({
         variant: "destructive",
         title: "Upload Failed",
-        description: "There was an error uploading your logo. Please try again.",
+        description: `There was an error uploading your logo: ${error.message}. Please check storage rules and try again.`,
       });
     } finally {
       setIsUploading(false);

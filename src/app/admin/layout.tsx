@@ -98,27 +98,18 @@ export default function AdminLayout({
       if (user) {
         if (user.email === 'admin@hrjobs.com') {
           setAuthStatus('authorized');
-          if (pathname === '/admin/login') {
-            router.replace('/admin/dashboard');
-          }
         } else {
-          signOut(auth).then(() => {
+          signOut(auth).finally(() => {
             setAuthStatus('unauthorized');
             toast({
               variant: "destructive",
               title: "Access Denied",
               description: "You are not authorized to access the admin panel.",
             });
-             if (pathname !== '/admin/login') {
-              router.replace('/admin/login?error=unauthorized');
-            }
           });
         }
       } else {
         setAuthStatus('unauthorized');
-        if (pathname !== '/admin/login') {
-          router.replace('/admin/login');
-        }
       }
     });
 
@@ -126,7 +117,17 @@ export default function AdminLayout({
       unsubLogo();
       unsubAuth();
     }
-  }, [pathname, router, toast]);
+  }, [toast]);
+
+  React.useEffect(() => {
+    if (authStatus === 'loading') return;
+
+    if (authStatus === 'unauthorized' && pathname !== '/admin/login') {
+      router.replace('/admin/login');
+    } else if (authStatus === 'authorized' && pathname === '/admin/login') {
+      router.replace('/admin/dashboard');
+    }
+  }, [authStatus, pathname, router]);
 
   if (pathname === '/admin/login') {
     return <>{children}</>;
