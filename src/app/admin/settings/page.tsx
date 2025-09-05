@@ -14,13 +14,14 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { AnimatedThemeToggle } from "@/components/animated-theme-toggle"
 import { useTheme } from "next-themes"
-import { Eye, EyeOff, Upload, Loader2 } from "lucide-react"
+import { Eye, EyeOff, Upload, Loader2, Image as ImageIcon } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { storage, db } from "@/lib/firebase"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { doc, setDoc, getDoc } from "firebase/firestore"
 import { Logo } from "@/components/logo"
 import { useAuth } from "@/hooks/use-auth"
+import Image from "next/image"
 
 export default function AdminSettingsPage() {
   const { theme } = useTheme()
@@ -32,6 +33,7 @@ export default function AdminSettingsPage() {
 
   const [logoFile, setLogoFile] = React.useState<File | null>(null);
   const [logoPreview, setLogoPreview] = React.useState<string | null>(null);
+  const [currentLogoUrl, setCurrentLogoUrl] = React.useState<string | null>(null);
   const [isUploading, setIsUploading] = React.useState(false);
   const [isLoadingLogo, setIsLoadingLogo] = React.useState(true);
 
@@ -42,8 +44,10 @@ export default function AdminSettingsPage() {
         try {
           const docRef = doc(db, "config", "branding");
           const docSnap = await getDoc(docRef);
-          if (docSnap.exists()) {
-            setLogoPreview(docSnap.data().logoUrl);
+          if (docSnap.exists() && docSnap.data().logoUrl) {
+            const url = docSnap.data().logoUrl;
+            setCurrentLogoUrl(url);
+            setLogoPreview(url);
           }
         } catch (error) {
           console.error("Error fetching logo:", error);
@@ -75,11 +79,11 @@ export default function AdminSettingsPage() {
   const handleLogoUpload = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!logoFile) {
-      toast({ variant: "destructive", title: "No file selected", description: "Please select a logo file." });
+      toast({ variant: "destructive", title: "No file selected", description: "Please select a logo file to upload." });
       return;
     }
     if (!user) {
-      toast({ variant: "destructive", title: "Authentication Error", description: "You must be logged in." });
+      toast({ variant: "destructive", title: "Authentication Error", description: "You must be logged in to upload a logo." });
       return;
     }
 
@@ -90,13 +94,14 @@ export default function AdminSettingsPage() {
       const downloadURL = await getDownloadURL(storageRef);
       
       const configRef = doc(db, "config", "branding");
-      await setDoc(configRef, { logoUrl: downloadURL });
+      await setDoc(configRef, { logoUrl: downloadURL }, { merge: true });
 
+      setCurrentLogoUrl(downloadURL);
       setLogoPreview(downloadURL);
       setLogoFile(null); 
       toast({
         title: "Logo Uploaded Successfully",
-        description: "Your new logo is now live.",
+        description: "Your new company logo is now live across the site.",
       });
       
     } catch (error: any) {
@@ -104,7 +109,7 @@ export default function AdminSettingsPage() {
       toast({
         variant: "destructive",
         title: "Upload Failed",
-        description: error.message || "An unexpected error occurred.",
+        description: error.message || "An unexpected error occurred. Please check console for details.",
       });
     } finally {
       setIsUploading(false);
@@ -128,26 +133,27 @@ export default function AdminSettingsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleLogoUpload} className="space-y-4">
+          <form onSubmit={handleLogoUpload} className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="logo-upload">Company Logo</Label>
-              <Input id="logo-upload" type="file" accept="image/png, image/jpeg, image/gif, image/svg+xml" onChange={handleFileChange} disabled={isUploading} />
+              <Label>Company Logo</Label>
+              <div className="flex items-center gap-4">
+                <Input id="logo-upload" type="file" accept="image/png, image/jpeg, image/gif, image/svg+xml" onChange={handleFileChange} disabled={isUploading} className="max-w-xs"/>
+                <div className="h-24 w-24 flex-shrink-0 border rounded-md flex items-center justify-center bg-muted/50 overflow-hidden">
+                   {isLoadingLogo ? (
+                      <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                   ) : logoPreview ? (
+                      <Image src={logoPreview} alt="Logo preview" width={96} height={96} className="object-contain h-full w-full" />
+                   ) : (
+                      <div className="text-center text-muted-foreground">
+                        <ImageIcon className="h-8 w-8 mx-auto" />
+                        <p className="text-xs mt-1">Preview</p>
+                      </div>
+                   )}
+                </div>
+              </div>
               <p className="text-xs text-muted-foreground">Upload a PNG, JPG, GIF, or SVG file. Recommended size: 200x50 pixels.</p>
             </div>
             
-            <div className="mt-4">
-              <Label>Logo Preview</Label>
-              <div className="mt-2 p-4 border rounded-md flex justify-center items-center bg-muted/50 h-24">
-                {isLoadingLogo ? (
-                  <Loader2 className="h-6 w-6 animate-spin" />
-                ) : logoPreview ? (
-                  <Logo logoUrl={logoPreview} className="h-12 w-auto" />
-                ) : (
-                  <p className="text-sm text-muted-foreground">No logo uploaded</p>
-                )}
-              </div>
-            </div>
-
             <Button type="submit" disabled={isUploading || !logoFile}>
               {isUploading ? (
                 <>
