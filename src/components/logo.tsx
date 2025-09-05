@@ -9,12 +9,12 @@ import { Building2 } from "lucide-react";
 export const Logo = ({ className, logoUrl, ...props }: React.SVGProps<SVGSVGElement> & { logoUrl?: string | null }) => {
   if (logoUrl) {
     return (
-        <div className={cn("relative h-full w-full", className)}>
+        <div className={cn("relative", className)}>
              <Image 
                 src={logoUrl} 
                 alt="Company Logo" 
                 fill
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                sizes="100vw"
                 style={{ objectFit: 'contain' }}
                 priority
             />

@@ -14,29 +14,28 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { AnimatedThemeToggle } from "@/components/animated-theme-toggle"
 import { useTheme } from "next-themes"
-import { Eye, EyeOff, Upload, Loader2, Image as ImageIcon } from "lucide-react"
+import { Eye, EyeOff, Upload, Loader2, ImageIcon } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { storage, db } from "@/lib/firebase"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { doc, setDoc, getDoc } from "firebase/firestore"
-import { Logo } from "@/components/logo"
 import { useAuth } from "@/hooks/use-auth"
 import Image from "next/image"
 
 export default function AdminSettingsPage() {
   const { theme } = useTheme()
   const { toast } = useToast()
-  const { user } = useAuth();
+  const { user } = useAuth(); // Using the reliable auth hook
 
   const [showCurrentPassword, setShowCurrentPassword] = React.useState(false);
   const [showNewPassword, setShowNewPassword] = React.useState(false);
 
   const [logoFile, setLogoFile] = React.useState<File | null>(null);
   const [logoPreview, setLogoPreview] = React.useState<string | null>(null);
-  const [currentLogoUrl, setCurrentLogoUrl] = React.useState<string | null>(null);
   const [isUploading, setIsUploading] = React.useState(false);
   const [isLoadingLogo, setIsLoadingLogo] = React.useState(true);
 
+  // Fetch the current logo only when an authenticated user is available
   React.useEffect(() => {
     if (user) {
       const fetchLogo = async () => {
@@ -45,17 +44,11 @@ export default function AdminSettingsPage() {
           const docRef = doc(db, "config", "branding");
           const docSnap = await getDoc(docRef);
           if (docSnap.exists() && docSnap.data().logoUrl) {
-            const url = docSnap.data().logoUrl;
-            setCurrentLogoUrl(url);
-            setLogoPreview(url);
+            setLogoPreview(docSnap.data().logoUrl);
           }
         } catch (error) {
           console.error("Error fetching logo:", error);
-          toast({
-            variant: "destructive",
-            title: "Failed to load logo",
-            description: "Could not fetch the current logo from the database.",
-          });
+          // Don't toast here as rules might just not exist yet
         } finally {
           setIsLoadingLogo(false);
         }
@@ -96,8 +89,6 @@ export default function AdminSettingsPage() {
       const configRef = doc(db, "config", "branding");
       await setDoc(configRef, { logoUrl: downloadURL }, { merge: true });
 
-      setCurrentLogoUrl(downloadURL);
-      setLogoPreview(downloadURL);
       setLogoFile(null); 
       toast({
         title: "Logo Uploaded Successfully",
@@ -109,7 +100,7 @@ export default function AdminSettingsPage() {
       toast({
         variant: "destructive",
         title: "Upload Failed",
-        description: error.message || "An unexpected error occurred. Please check console for details.",
+        description: "You may not have the required permissions. Please check your Firebase rules.",
       });
     } finally {
       setIsUploading(false);
@@ -137,7 +128,6 @@ export default function AdminSettingsPage() {
             <div className="space-y-2">
               <Label>Company Logo</Label>
               <div className="flex items-center gap-4">
-                <Input id="logo-upload" type="file" accept="image/png, image/jpeg, image/gif, image/svg+xml" onChange={handleFileChange} disabled={isUploading} className="max-w-xs"/>
                 <div className="h-24 w-24 flex-shrink-0 border rounded-md flex items-center justify-center bg-muted/50 overflow-hidden">
                    {isLoadingLogo ? (
                       <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -150,8 +140,11 @@ export default function AdminSettingsPage() {
                       </div>
                    )}
                 </div>
+                 <div className="flex-1 space-y-2">
+                   <Input id="logo-upload" type="file" accept="image/png, image/jpeg, image/gif, image/svg+xml" onChange={handleFileChange} disabled={isUploading} className="max-w-xs"/>
+                   <p className="text-xs text-muted-foreground">Upload a PNG, JPG, GIF, or SVG file. Recommended size: 200x50 pixels.</p>
+                 </div>
               </div>
-              <p className="text-xs text-muted-foreground">Upload a PNG, JPG, GIF, or SVG file. Recommended size: 200x50 pixels.</p>
             </div>
             
             <Button type="submit" disabled={isUploading || !logoFile}>

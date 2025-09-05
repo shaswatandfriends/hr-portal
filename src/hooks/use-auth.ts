@@ -31,13 +31,20 @@ export function useAuth(options: UseAuthOptions = {}) {
   React.useEffect(() => {
     const unsubscribe = onIdTokenChanged(auth, async (currentUser) => {
       if (currentUser) {
-        const tokenResult = await currentUser.getIdTokenResult();
-        const userWithRole: UserWithRole = {
-          ...currentUser,
-          role: (tokenResult.claims.role as string) || 'candidate',
-        };
-        setUser(userWithRole);
-        setStatus('authenticated');
+        try {
+            const tokenResult = await currentUser.getIdTokenResult(true); // Force refresh
+            const userWithRole: UserWithRole = {
+              ...currentUser,
+              role: (tokenResult.claims.role as string) || 'candidate',
+            };
+            setUser(userWithRole);
+            setStatus('authenticated');
+        } catch (error) {
+            console.error("Error getting user token:", error);
+            // If token fails, treat as unauthenticated
+            setUser(null);
+            setStatus('unauthenticated');
+        }
       } else {
         setUser(null);
         setStatus('unauthenticated');
@@ -51,17 +58,23 @@ export function useAuth(options: UseAuthOptions = {}) {
     if (status === 'loading' || !redirect) return;
 
     const isAuthPage = pathname.includes('/login') || pathname.includes('/signup');
-
+    const isAdminRoute = pathname.startsWith('/admin');
+    
     if (status === 'unauthenticated' && !isAuthPage) {
-      router.push('/login');
+      if (isAdminRoute) {
+        router.push('/admin/login');
+      } else {
+        router.push('/login');
+      }
     } else if (status === 'authenticated') {
       if (isAuthPage) {
-        router.push('/dashboard');
+        router.push(user?.role === 'admin' ? '/admin/dashboard' : '/dashboard');
       }
       if (requiredRole && user?.role !== requiredRole) {
         if (toastOnDeny) {
           toast({ variant: "destructive", title: "Access Denied", description: "You are not authorized for this page."});
         }
+        // Sign out to prevent loops and confusion
         signOut(auth);
         router.push('/login');
       }

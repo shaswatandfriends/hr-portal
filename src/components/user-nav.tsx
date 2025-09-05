@@ -14,19 +14,12 @@ import {
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import * as React from "react"
-import { onAuthStateChanged, User } from "firebase/auth"
 import { auth } from "@/lib/firebase"
+import { useAuth } from "@/hooks/use-auth" // Using the new reliable hook
 
 export function UserNav() {
   const pathname = usePathname();
-  const [user, setUser] = React.useState<User | null>(null);
-
-  React.useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-    });
-    return () => unsubscribe();
-  }, []);
+  const { user } = useAuth(); // Using the new reliable hook
 
   const isEmployer = pathname.startsWith('/employer');
   const isAdmin = pathname.startsWith('/admin');
