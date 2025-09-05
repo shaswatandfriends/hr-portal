@@ -41,7 +41,7 @@ export function useAuth(options: UseAuthOptions = {}) {
         
         setUser(userWithRole);
 
-        if (userWithRole.photoURL === 'completed' || requiredRole === 'admin') {
+        if (userWithRole.photoURL === 'completed' || userRole === 'admin') {
            setStatus('authorized');
         } else {
            setStatus('onboarding');
@@ -56,7 +56,7 @@ export function useAuth(options: UseAuthOptions = {}) {
   }, []);
 
   React.useEffect(() => {
-    if (!redirect || status === 'loading' || !user) {
+    if (!redirect || status === 'loading') {
       return;
     }
     
@@ -67,9 +67,9 @@ export function useAuth(options: UseAuthOptions = {}) {
         if (pathname.startsWith('/employer')) redirectPath = '/employer/login';
         if (pathname.startsWith('/admin')) redirectPath = '/admin/login';
         router.replace(redirectPath);
-    } else if (status === 'authorized') {
+    } else if (status === 'authorized' && user) {
         if (isAuthPage) {
-            let redirectPath = '/dashboard';
+            let redirectPath = '/dashboard'; // Default for candidate
             if (user.role === 'admin') redirectPath = '/admin/dashboard';
             else if (user.role === 'employer') redirectPath = '/employer/dashboard';
             router.replace(redirectPath);
@@ -77,13 +77,14 @@ export function useAuth(options: UseAuthOptions = {}) {
             if (toastOnDeny) {
                 toast({ variant: "destructive", title: "Access Denied", description: "You are not authorized for this page."});
             }
-            let redirectPath = '/';
-            if(user.role === 'candidate') redirectPath = '/dashboard';
-            if(user.role === 'employer') redirectPath = '/employer/dashboard';
+            
+            // Redirect to the user's correct dashboard
+            let homePath = '/';
+            if (user.role === 'admin') homePath = '/admin/dashboard';
+            else if(user.role === 'employer') homePath = '/employer/dashboard';
+            else if(user.role === 'candidate') homePath = '/dashboard';
 
-            signOut(auth).then(() => {
-                router.replace(redirectPath);
-            });
+            router.replace(homePath);
         }
     } else if (status === 'onboarding' && pathname !== '/onboarding') {
       router.replace('/onboarding');
