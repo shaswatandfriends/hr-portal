@@ -36,7 +36,7 @@ export default function AdminSettingsPage() {
   const [isLoadingLogo, setIsLoadingLogo] = React.useState(true);
 
   React.useEffect(() => {
-    // Only fetch logo if the user is authenticated
+    // This effect now ONLY fetches the logo when the user is confirmed to be present.
     if (user) {
       const fetchLogo = async () => {
         setIsLoadingLogo(true);
@@ -45,26 +45,22 @@ export default function AdminSettingsPage() {
           const docSnap = await getDoc(docRef);
           if (docSnap.exists()) {
             setLogoPreview(docSnap.data().logoUrl);
-          } else {
-            setLogoPreview(null);
           }
         } catch (error) {
           console.error("Error fetching logo:", error);
           toast({
             variant: "destructive",
-            title: "Error",
-            description: "Could not fetch current logo. You may not have permissions.",
+            title: "Could not load logo",
+            description: "You may not have permission to view this resource.",
           });
         } finally {
           setIsLoadingLogo(false);
         }
       };
       fetchLogo();
-    } else {
-      // If user is not authenticated, stop loading.
-      setIsLoadingLogo(false);
     }
   }, [user, toast]);
+
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -88,6 +84,10 @@ export default function AdminSettingsPage() {
       });
       return;
     }
+    if (!user) {
+      toast({ variant: "destructive", title: "Authentication Error", description: "You must be logged in to upload a logo."});
+      return;
+    }
 
     setIsUploading(true);
     try {
@@ -96,6 +96,7 @@ export default function AdminSettingsPage() {
       const downloadURL = await getDownloadURL(storageRef);
       
       const configRef = doc(db, "config", "branding");
+      // Using setDoc without merge will create the doc if it's missing, or overwrite it. This is what we want.
       await setDoc(configRef, { logoUrl: downloadURL });
 
       setLogoPreview(downloadURL); 
@@ -108,10 +109,14 @@ export default function AdminSettingsPage() {
       
     } catch (error: any) {
       console.error("Logo upload failed:", error);
+      let description = "An unexpected error occurred during upload.";
+      if (error.code === 'storage/unauthorized' || error.code === 'permission-denied') {
+        description = "You do not have permission to upload this file. Please check Firebase Storage and Firestore rules.";
+      }
       toast({
         variant: "destructive",
         title: "Upload Failed",
-        description: `An error occurred: ${error.message}. Please check storage rules and permissions.`,
+        description: description,
       });
     } finally {
       setIsUploading(false);
@@ -183,7 +188,7 @@ export default function AdminSettingsPage() {
         <CardContent className="space-y-6">
           <div className="space-y-2">
             <Label htmlFor="email">Email Address</Label>
-            <Input id="email" type="email" defaultValue="admin@hrjobs.com" disabled />
+            <Input id="email" type="email" defaultValue={user?.email || ""} disabled />
           </div>
           <div className="space-y-2">
             <Label htmlFor="current-password">Current Password</Label>
