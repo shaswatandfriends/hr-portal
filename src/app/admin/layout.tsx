@@ -80,9 +80,8 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { status, user } = useAuth({ redirect: true, requiredRole: 'admin', toastOnDeny: true });
+  const { user } = useAuth();
   const [logoUrl, setLogoUrl] = React.useState<string | null>(null);
-  const pathname = usePathname();
 
   React.useEffect(() => {
     // This listener will fetch the logo for any user, but the layout is admin-only.
@@ -96,18 +95,6 @@ export default function AdminLayout({
     return () => unsubLogo();
   }, []);
 
-  if (pathname === '/admin/login') {
-    return <>{children}</>;
-  }
-  
-  if (status === 'loading' || !user) {
-    return (
-      <div className="flex h-screen w-full items-center justify-center bg-background">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
-      </div>
-    );
-  }
-  
   return (
         <SidebarProvider>
         <Sidebar>

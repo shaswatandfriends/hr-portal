@@ -1,6 +1,10 @@
 
 'use client';
 
+import * as React from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { useAuth, UserWithRole } from '@/hooks/use-auth';
+import { Loader2 } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -21,19 +25,16 @@ import {
   CreditCard,
   BadgeCheck,
   Users,
-  Loader2,
 } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
 import { UserNav } from './user-nav';
 import { Button } from './ui/button';
 import { AnimatedThemeToggle } from './animated-theme-toggle';
-import * as React from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
-import { auth, db } from '@/lib/firebase';
 import { Logo } from './logo';
 import { doc, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
+const unprotectedRoutes = ['/', '/login', '/signup', '/employer/login', '/employer/signup', '/verify-email', '/admin/login'];
 
 const NavContent = ({ logoUrl, isEmployer }: { logoUrl: string | null, isEmployer: boolean }) => {
   const pathname = usePathname();
@@ -121,56 +122,21 @@ const NavContent = ({ logoUrl, isEmployer }: { logoUrl: string | null, isEmploye
   );
 };
 
-function AuthGuard({ children }: { children: React.ReactNode }) {
-    const router = useRouter();
-    const pathname = usePathname();
-    const [authStatus, setAuthStatus] = React.useState<'loading' | 'unauthenticated' | 'onboarding' | 'authenticated'>('loading');
 
-    React.useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (user) => {
-            if (user) {
-                if (user.photoURL === 'completed') {
-                    setAuthStatus('authenticated');
-                } else {
-                    setAuthStatus('onboarding');
-                }
-            } else {
-                setAuthStatus('unauthenticated');
-            }
-        });
-        return () => unsubscribe();
-    }, []);
-
-    React.useEffect(() => {
-        if (authStatus === 'loading') {
-            return;
-        }
-        
-        const isAuthPage = ['/login', '/signup', '/employer/login', '/employer/signup', '/verify-email'].includes(pathname);
-        const isEmployerRoute = pathname.startsWith('/employer');
-
-        if (authStatus === 'unauthenticated' && !isAuthPage) {
-            router.replace(isEmployerRoute ? '/employer/login' : '/login');
-        } else if (authStatus === 'onboarding' && pathname !== '/onboarding') {
-            router.replace('/onboarding');
-        } else if (authStatus === 'authenticated' && (isAuthPage || pathname === '/onboarding')) {
-            router.replace(isEmployerRoute ? '/employer/dashboard' : '/dashboard');
-        }
-    }, [authStatus, pathname, router]);
-
-    if (authStatus === 'authenticated') {
-        return <>{children}</>;
+function getDashboardPath(user: UserWithRole | null) {
+    if (!user) return '/login';
+    switch (user.role) {
+        case 'admin': return '/admin/dashboard';
+        case 'employer': return '/employer/dashboard';
+        case 'candidate': return '/dashboard';
+        default: return '/login';
     }
-
-    return (
-        <div className="flex h-screen w-full items-center justify-center bg-background">
-            <Loader2 className="h-12 w-12 animate-spin text-primary" />
-        </div>
-    );
 }
 
 export function LayoutProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, status } = useAuth();
   const [logoUrl, setLogoUrl] = React.useState<string | null>(null);
 
   React.useEffect(() => {
@@ -182,37 +148,105 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
     return () => unsub();
   }, []);
 
-  const isEmployer = pathname.startsWith('/employer');
-  const isAdmin = pathname.startsWith('/admin');
+  React.useEffect(() => {
+    if (status === 'loading') return;
 
-  const noLayoutPages = ['/login', '/employer/login', '/admin/login', '/signup', '/employer/signup', '/verify-email', '/onboarding', '/'];
-  if (noLayoutPages.includes(pathname)) {
+    const isUnprotected = unprotectedRoutes.some(route => pathname.startsWith(route));
+    const isAuthRoute = pathname.includes('/login') || pathname.includes('/signup');
+    
+    if (status === 'unauthenticated' && !isUnprotected) {
+        router.replace('/login');
+        return;
+    }
+    
+    if (status === 'authenticated') {
+        const dashboardPath = getDashboardPath(user);
+        
+        if (isAuthRoute) {
+            router.replace(dashboardPath);
+            return;
+        }
+
+        const isAdminRoute = pathname.startsWith('/admin');
+        const isEmployerRoute = pathname.startsWith('/employer');
+        const isCandidateRoute = pathname.startsWith('/dashboard') || pathname.startsWith('/onboarding');
+        
+        if (isAdminRoute && user?.role !== 'admin') {
+            router.replace(dashboardPath);
+            return;
+        }
+        if (isEmployerRoute && user?.role !== 'employer') {
+            router.replace(dashboardPath);
+            return;
+        }
+        if (isCandidateRoute && user?.role !== 'candidate') {
+            router.replace(dashboardPath);
+            return;
+        }
+    }
+
+  }, [status, user, pathname, router]);
+
+  const isUnprotected = unprotectedRoutes.some(route => pathname.startsWith(route));
+  
+  if (status === 'loading' && !isUnprotected) {
+    return (
+        <div className="flex h-screen w-full items-center justify-center bg-background">
+            <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        </div>
+    );
+  }
+
+  if (isUnprotected) {
+    // Render auth pages and landing page without any layout
+    if (status === 'authenticated' && isUnprotected) {
+        const dashboardPath = getDashboardPath(user);
+        router.replace(dashboardPath);
+        return (
+             <div className="flex h-screen w-full items-center justify-center bg-background">
+                <Loader2 className="h-12 w-12 animate-spin text-primary" />
+            </div>
+        )
+    }
+    return <>{children}</>;
+  }
+  
+  if (status === 'unauthenticated') {
+      return (
+           <div className="flex h-screen w-full items-center justify-center bg-background">
+                <Loader2 className="h-12 w-12 animate-spin text-primary" />
+            </div>
+      )
+  }
+
+  // At this point, user is authenticated and on a protected route
+  const isAdmin = user?.role === 'admin';
+
+  if (isAdmin) {
+    // Admin layout is handled by src/app/admin/layout.tsx
     return <>{children}</>;
   }
 
-  if (isAdmin) {
-    return <>{children}</>
-  }
+  const isEmployer = user?.role === 'employer';
 
   return (
-    <AuthGuard>
-        <SidebarProvider>
-        <Sidebar>
-            <NavContent logoUrl={logoUrl} isEmployer={isEmployer} />
-        </Sidebar>
-        <SidebarInset>
-            <header className="flex h-16 items-center justify-between border-b bg-card px-4 lg:px-6">
-            <SidebarTrigger className="md:hidden" />
-            <div className="flex w-full items-center justify-end gap-4">
-                <AnimatedThemeToggle />
-                <UserNav />
-            </div>
-            </header>
-            <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
-            {children}
-            </main>
-        </SidebarInset>
-        </SidebarProvider>
-    </AuthGuard>
+    <SidebarProvider>
+    <Sidebar>
+        <NavContent logoUrl={logoUrl} isEmployer={isEmployer} />
+    </Sidebar>
+    <SidebarInset>
+        <header className="flex h-16 items-center justify-between border-b bg-card px-4 lg:px-6">
+        <SidebarTrigger className="md:hidden" />
+        <div className="flex w-full items-center justify-end gap-4">
+            <AnimatedThemeToggle />
+            <UserNav />
+        </div>
+        </header>
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+        {children}
+        </main>
+    </SidebarInset>
+    </SidebarProvider>
   );
 }
+

@@ -44,7 +44,7 @@ export default function AdminLoginPage() {
         title: "Sign-in Successful",
         description: "Redirecting to the admin dashboard...",
       });
-      router.push("/admin/dashboard");
+      // The redirect is handled by the main layout provider now.
     } catch (error: any) {
       console.error("Error during sign-in:", error);
       let description = "An unknown error occurred. Please try again.";
