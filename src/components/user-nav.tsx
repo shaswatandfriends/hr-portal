@@ -60,7 +60,10 @@ export function UserNav() {
 
   const userName = user.displayName || (isAdmin ? "Admin" : isEmployer ? "Employer" : "Candidate");
   const userEmail = user.email || "No email provided";
-  const userAvatar = user.photoURL || (isEmployer ? `https://picsum.photos/seed/${user.uid}/36/36` : `https://i.pravatar.cc/36?u=${user.uid}`);
+  
+  // Use a default pravatar for candidates if no photo exists, otherwise use a generic one.
+  // The Admin settings page will upload a real photo URL.
+  const userAvatar = user.photoURL || `https://i.pravatar.cc/36?u=${user.uid}`;
   const userFallback = getAvatarFallback(userName);
 
   return (

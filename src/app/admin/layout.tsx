@@ -85,18 +85,16 @@ export default function AdminLayout({
   const pathname = usePathname();
 
   React.useEffect(() => {
-    // Only fetch the logo if a user is authenticated.
-    if (user) {
-        const unsubLogo = onSnapshot(doc(db, "config", "branding"), (doc) => {
-          if (doc.exists()) {
-            setLogoUrl(doc.data().logoUrl);
-          } else {
-            setLogoUrl(null);
-          }
-        });
-        return () => unsubLogo();
-    }
-  }, [user]);
+    // This listener will fetch the logo for any user, but the layout is admin-only.
+    const unsubLogo = onSnapshot(doc(db, "config", "branding"), (doc) => {
+      if (doc.exists()) {
+        setLogoUrl(doc.data().logoUrl);
+      } else {
+        setLogoUrl(null);
+      }
+    });
+    return () => unsubLogo();
+  }, []);
 
   if (pathname === '/admin/login') {
     return <>{children}</>;

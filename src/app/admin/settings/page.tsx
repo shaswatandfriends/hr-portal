@@ -37,6 +37,7 @@ export default function AdminSettingsPage() {
 
   // Fetch the current logo only when an authenticated user is available
   React.useEffect(() => {
+    // Only run if the user is authenticated.
     if (user) {
       const fetchLogo = async () => {
         setIsLoadingLogo(true);
@@ -48,14 +49,14 @@ export default function AdminSettingsPage() {
           }
         } catch (error) {
           console.error("Error fetching logo:", error);
-          // Don't toast here as rules might just not exist yet
+          // This might happen if the doc doesn't exist yet, which is fine.
         } finally {
           setIsLoadingLogo(false);
         }
       };
       fetchLogo();
     }
-  }, [user, toast]);
+  }, [user]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -82,10 +83,12 @@ export default function AdminSettingsPage() {
 
     setIsUploading(true);
     try {
+      // The path must match the Storage security rules
       const storageRef = ref(storage, 'branding/logo');
       await uploadBytes(storageRef, logoFile);
       const downloadURL = await getDownloadURL(storageRef);
       
+      // The path must match the Firestore security rules
       const configRef = doc(db, "config", "branding");
       await setDoc(configRef, { logoUrl: downloadURL }, { merge: true });
 
@@ -100,7 +103,7 @@ export default function AdminSettingsPage() {
       toast({
         variant: "destructive",
         title: "Upload Failed",
-        description: "You may not have the required permissions. Please check your Firebase rules.",
+        description: "An error occurred. Please check the console and ensure your security rules are published.",
       });
     } finally {
       setIsUploading(false);
