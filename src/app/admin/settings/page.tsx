@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -18,9 +17,8 @@ import { Eye, EyeOff, Upload, Loader2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { storage, db } from "@/lib/firebase"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
-import { doc, setDoc, onSnapshot } from "firebase/firestore"
+import { doc, setDoc, getDoc } from "firebase/firestore"
 import { Logo } from "@/components/logo"
-import { Separator } from "@/components/ui/separator"
 
 export default function AdminSettingsPage() {
   const { theme } = useTheme()
@@ -34,24 +32,28 @@ export default function AdminSettingsPage() {
   const [isLoadingLogo, setIsLoadingLogo] = React.useState(true);
 
   React.useEffect(() => {
-    const docRef = doc(db, "config", "branding");
-    const unsubscribe = onSnapshot(docRef, (docSnap) => {
-      if (docSnap.exists()) {
-        setLogoPreview(docSnap.data().logoUrl);
-      } else {
-        setLogoPreview(null);
+    const fetchLogo = async () => {
+      setIsLoadingLogo(true);
+      try {
+        const docRef = doc(db, "config", "branding");
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          setLogoPreview(docSnap.data().logoUrl);
+        } else {
+          setLogoPreview(null);
+        }
+      } catch (error) {
+        console.error("Error fetching logo from Firestore:", error);
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Could not fetch current logo.",
+        });
+      } finally {
+        setIsLoadingLogo(false);
       }
-      setIsLoadingLogo(false);
-    }, (error) => {
-      setIsLoadingLogo(false);
-      console.error("Error fetching logo from Firestore:", error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Could not fetch current logo.",
-      });
-    });
-    return () => unsubscribe();
+    };
+    fetchLogo();
   }, [toast]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -66,7 +68,8 @@ export default function AdminSettingsPage() {
     }
   };
 
-  const handleLogoUpload = async () => {
+  const handleLogoUpload = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
     if (!logoFile) {
       toast({
         variant: "destructive",
@@ -121,44 +124,41 @@ export default function AdminSettingsPage() {
             Customize the application's logo. This will appear for all users.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="logo-upload">Company Logo</Label>
-            <Input id="logo-upload" type="file" accept="image/png, image/jpeg, image/gif, image/svg+xml" onChange={handleFileChange} disabled={isUploading} />
-             <p className="text-xs text-muted-foreground">Upload a PNG, JPG, GIF, or SVG file. Recommended size: 200x50 pixels.</p>
-          </div>
-          {isLoadingLogo ? (
+        <CardContent>
+          <form onSubmit={handleLogoUpload} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="logo-upload">Company Logo</Label>
+              <Input id="logo-upload" type="file" accept="image/png, image/jpeg, image/gif, image/svg+xml" onChange={handleFileChange} disabled={isUploading} />
+              <p className="text-xs text-muted-foreground">Upload a PNG, JPG, GIF, or SVG file. Recommended size: 200x50 pixels.</p>
+            </div>
+            
             <div className="mt-4">
               <Label>Logo Preview</Label>
               <div className="mt-2 p-4 border rounded-md flex justify-center items-center bg-muted/50 h-24">
-                <Loader2 className="h-6 w-6 animate-spin" />
+                {isLoadingLogo ? (
+                  <Loader2 className="h-6 w-6 animate-spin" />
+                ) : logoPreview ? (
+                  <Logo logoUrl={logoPreview} className="h-12 w-auto" />
+                ) : (
+                  <p className="text-sm text-muted-foreground">No logo uploaded</p>
+                )}
               </div>
             </div>
-          ) : (
-            <div className="mt-4">
-              <Label>Logo Preview</Label>
-              <div className="mt-2 p-4 border rounded-md flex justify-center items-center bg-muted/50 h-24">
-                 {logoPreview ? (
-                   <Logo logoUrl={logoPreview} className="h-12 w-auto" />
-                 ) : (
-                    <p className="text-sm text-muted-foreground">No logo uploaded</p>
-                 )}
-              </div>
-            </div>
-          )}
-          <Button onClick={handleLogoUpload} disabled={isUploading || !logoFile} className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-            {isUploading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Uploading...
-              </>
-            ) : (
-               <>
-                <Upload className="mr-2 h-4 w-4" />
-                Upload Logo
-              </>
-            )}
-          </Button>
+
+            <Button type="submit" disabled={isUploading || !logoFile} className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+              {isUploading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Uploading...
+                </>
+              ) : (
+                 <>
+                  <Upload className="mr-2 h-4 w-4" />
+                  Upload Logo
+                </>
+              )}
+            </Button>
+          </form>
         </CardContent>
       </Card>
 
