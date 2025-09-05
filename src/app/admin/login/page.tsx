@@ -40,15 +40,11 @@ export default function AdminLoginPage() {
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      toast({
-        title: "Sign-in Successful",
-        description: "Redirecting to the admin dashboard...",
-      });
-      // The redirect is handled by the main layout provider now.
+      // The redirect is now handled by the LayoutProvider.
     } catch (error: any) {
       console.error("Error during sign-in:", error);
       let description = "An unknown error occurred. Please try again.";
-      if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+      if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-email') {
         description = "Invalid credentials. Please check your email and password.";
       }
        toast({

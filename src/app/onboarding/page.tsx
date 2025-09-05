@@ -11,12 +11,12 @@ import { useToast } from "@/hooks/use-toast";
 import { onAuthStateChanged, User, updateProfile } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function OnboardingPage() {
     const router = useRouter();
     const { toast } = useToast();
-    const [user, setUser] = React.useState<User | null>(null);
-    const [loading, setLoading] = React.useState(true);
+    const { user, status } = useAuth();
     const [formLoading, setFormLoading] = React.useState(false);
 
     // Common fields
@@ -28,24 +28,14 @@ export default function OnboardingPage() {
 
     // Employer specific
     const [website, setWebsite] = React.useState("");
-
-    const [isEmployer, setIsEmployer] = React.useState(false);
+    
+    const isEmployer = user?.role === 'employer';
 
     React.useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-            if (currentUser) {
-                setUser(currentUser);
-                setName(currentUser.displayName || "");
-                const token = await currentUser.getIdTokenResult();
-                const userRole = token.claims.role || 'candidate';
-                setIsEmployer(userRole === 'employer');
-            } else {
-                router.push('/login');
-            }
-            setLoading(false);
-        });
-        return () => unsubscribe();
-    }, [router]);
+        if (user) {
+            setName(user.displayName || "");
+        }
+    }, [user]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -57,10 +47,10 @@ export default function OnboardingPage() {
         }
 
         try {
-            // We use a dummy photoURL to indicate the profile is complete.
-            // In a real app, you might upload a real photo and get the URL.
             await updateProfile(user, {
                 displayName: name,
+                // We use photoURL to store a flag indicating profile completion.
+                // In a real app, this might be a separate field in Firestore.
                 photoURL: 'completed' 
             });
 
@@ -72,7 +62,10 @@ export default function OnboardingPage() {
                 description: "Your profile has been set up successfully.",
             });
 
-            router.push(isEmployer ? '/employer/dashboard' : '/dashboard');
+            // The layout provider will handle the redirect automatically.
+            // Force a reload of the user to get the new 'completed' photoURL flag.
+            await user.reload();
+
 
         } catch (error: any) {
             console.error("Failed to update profile:", error);
@@ -87,7 +80,7 @@ export default function OnboardingPage() {
     };
 
 
-    if (loading) {
+    if (status === 'loading') {
         return (
             <div className="flex h-screen w-full items-center justify-center bg-background">
                 <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -158,4 +151,3 @@ export default function OnboardingPage() {
         </div>
     );
 }
-

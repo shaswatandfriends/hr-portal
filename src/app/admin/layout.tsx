@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { UserNav } from "@/components/user-nav";
 import { AnimatedThemeToggle } from "@/components/animated-theme-toggle";
 import { Logo } from "@/components/logo";
-import { useAuth } from "@/hooks/use-auth";
 import { onSnapshot, doc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
@@ -80,11 +79,9 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user } = useAuth();
   const [logoUrl, setLogoUrl] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    // This listener will fetch the logo for any user, but the layout is admin-only.
     const unsubLogo = onSnapshot(doc(db, "config", "branding"), (doc) => {
       if (doc.exists()) {
         setLogoUrl(doc.data().logoUrl);

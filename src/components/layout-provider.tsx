@@ -35,6 +35,8 @@ import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
 const unprotectedRoutes = ['/', '/login', '/signup', '/employer/login', '/employer/signup', '/verify-email', '/admin/login'];
+const authRoutes = ['/login', '/signup', '/employer/login', '/employer/signup', '/admin/login'];
+
 
 const NavContent = ({ logoUrl, isEmployer }: { logoUrl: string | null, isEmployer: boolean }) => {
   const pathname = usePathname();
@@ -124,7 +126,7 @@ const NavContent = ({ logoUrl, isEmployer }: { logoUrl: string | null, isEmploye
 
 
 function getDashboardPath(user: UserWithRole | null) {
-    if (!user) return '/login';
+    if (!user || !user.role) return '/login';
     switch (user.role) {
         case 'admin': return '/admin/dashboard';
         case 'employer': return '/employer/dashboard';
@@ -140,9 +142,12 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
   const [logoUrl, setLogoUrl] = React.useState<string | null>(null);
 
   React.useEffect(() => {
+    if (typeof window === 'undefined') return;
     const unsub = onSnapshot(doc(db, "config", "branding"), (doc) => {
       if (doc.exists()) {
         setLogoUrl(doc.data().logoUrl);
+      } else {
+        setLogoUrl(null);
       }
     });
     return () => unsub();
@@ -151,45 +156,46 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     if (status === 'loading') return;
 
-    const isUnprotected = unprotectedRoutes.some(route => pathname.startsWith(route));
-    const isAuthRoute = pathname.includes('/login') || pathname.includes('/signup');
-    
-    if (status === 'unauthenticated' && !isUnprotected) {
-        router.replace('/login');
-        return;
+    const isAuthRoute = authRoutes.includes(pathname);
+    const isProtectedRoute = !unprotectedRoutes.includes(pathname);
+    const isOnboardingRoute = pathname === '/onboarding';
+
+    if (status === 'unauthenticated' && isProtectedRoute) {
+        router.push('/login');
     }
-    
+
     if (status === 'authenticated') {
         const dashboardPath = getDashboardPath(user);
-        
+        const profileComplete = user?.photoURL === 'completed';
+
+        if (!profileComplete && !isOnboardingRoute && user.role !== 'admin') {
+            router.push('/onboarding');
+            return;
+        }
+
+        if (profileComplete && isOnboardingRoute) {
+            router.push(dashboardPath);
+            return;
+        }
+
         if (isAuthRoute) {
-            router.replace(dashboardPath);
+            router.push(dashboardPath);
             return;
         }
 
         const isAdminRoute = pathname.startsWith('/admin');
         const isEmployerRoute = pathname.startsWith('/employer');
         const isCandidateRoute = pathname.startsWith('/dashboard') || pathname.startsWith('/onboarding');
-        
-        if (isAdminRoute && user?.role !== 'admin') {
-            router.replace(dashboardPath);
-            return;
-        }
-        if (isEmployerRoute && user?.role !== 'employer') {
-            router.replace(dashboardPath);
-            return;
-        }
-        if (isCandidateRoute && user?.role !== 'candidate') {
-            router.replace(dashboardPath);
-            return;
-        }
-    }
 
+        if (isAdminRoute && user.role !== 'admin') router.push(getDashboardPath(user));
+        if (isEmployerRoute && user.role !== 'employer') router.push(getDashboardPath(user));
+        if (isCandidateRoute && user.role !== 'candidate') router.push(getDashboardPath(user));
+    }
   }, [status, user, pathname, router]);
 
-  const isUnprotected = unprotectedRoutes.some(route => pathname.startsWith(route));
+  const isUnprotected = unprotectedRoutes.includes(pathname);
   
-  if (status === 'loading' && !isUnprotected) {
+  if (status === 'loading' || (status === 'unauthenticated' && !isUnprotected)) {
     return (
         <div className="flex h-screen w-full items-center justify-center bg-background">
             <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -198,27 +204,9 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
   }
 
   if (isUnprotected) {
-    // Render auth pages and landing page without any layout
-    if (status === 'authenticated' && isUnprotected) {
-        const dashboardPath = getDashboardPath(user);
-        router.replace(dashboardPath);
-        return (
-             <div className="flex h-screen w-full items-center justify-center bg-background">
-                <Loader2 className="h-12 w-12 animate-spin text-primary" />
-            </div>
-        )
-    }
     return <>{children}</>;
   }
   
-  if (status === 'unauthenticated') {
-      return (
-           <div className="flex h-screen w-full items-center justify-center bg-background">
-                <Loader2 className="h-12 w-12 animate-spin text-primary" />
-            </div>
-      )
-  }
-
   // At this point, user is authenticated and on a protected route
   const isAdmin = user?.role === 'admin';
 
@@ -249,4 +237,3 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
     </SidebarProvider>
   );
 }
-

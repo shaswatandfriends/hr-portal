@@ -23,6 +23,7 @@ export function useAuth() {
             const tokenResult = await currentUser.getIdTokenResult(true); 
             const userWithRole: UserWithRole = {
               ...currentUser,
+              // Fallback to 'candidate' if no role is explicitly set.
               role: (tokenResult.claims.role as 'admin' | 'employer' | 'candidate') || 'candidate',
             };
             setUser(userWithRole);
