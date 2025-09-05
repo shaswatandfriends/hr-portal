@@ -5,38 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { FileText } from "lucide-react";
 
-const applications = [
-  {
-    jobTitle: "Senior HR Business Partner",
-    company: "Innovate Inc.",
-    dateApplied: "2024-07-15",
-    status: "Under Review",
-  },
-  {
-    jobTitle: "Talent Acquisition Specialist",
-    company: "Tech Mahindra",
-    dateApplied: "2024-07-12",
-    status: "Shortlisted",
-  },
-  {
-    jobTitle: "HR Manager",
-    company: "Wipro",
-    dateApplied: "2024-07-10",
-    status: "Interview Scheduled",
-  },
-  {
-    jobTitle: "Recruitment Coordinator",
-    company: "Infosys",
-    dateApplied: "2024-07-05",
-    status: "Application Viewed",
-  },
-    {
-    jobTitle: "Learning & Development Lead",
-    company: "TCS",
-    dateApplied: "2024-07-01",
-    status: "Not Selected",
-  },
-];
+const applications: any[] = [];
 
 const getStatusVariant = (status: string) => {
   switch (status) {

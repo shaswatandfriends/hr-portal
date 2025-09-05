@@ -2,61 +2,12 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Search, Building, Clock, DollarSign, MapPin } from "lucide-react";
+import { Search, Building, Clock, DollarSign, MapPin, Briefcase } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { Logo } from "@/components/logo";
 
-const jobs = [
-  {
-    title: "Senior HR Business Partner",
-    company: "Innovate Inc.",
-    location: "Bengaluru, KA",
-    salary: "₹18,00,000 - ₹25,00,000 PA",
-    type: "Full-time",
-    logo: "https://picsum.photos/seed/innovate/50/50"
-  },
-  {
-    title: "Talent Acquisition Specialist",
-    company: "Tech Mahindra",
-    location: "Pune, MH",
-    salary: "₹8,00,000 - ₹12,00,000 PA",
-    type: "Full-time",
-    logo: "https://picsum.photos/seed/techmahindra/50/50"
-  },
-  {
-    title: "HR Manager",
-    company: "Wipro",
-    location: "Remote",
-    salary: "₹15,00,000 - ₹20,00,000 PA",
-    type: "Full-time",
-    logo: "https://picsum.photos/seed/wipro/50/50"
-  },
-  {
-    title: "Recruitment Coordinator",
-    company: "Infosys",
-    location: "Hyderabad, TS",
-    salary: "₹5,00,000 - ₹7,00,000 PA",
-    type: "Contract",
-    logo: "https://picsum.photos/seed/infosys/50/50"
-  },
-  {
-    title: "Learning & Development Lead",
-    company: "Tata Consultancy Services",
-    location: "Mumbai, MH",
-    salary: "₹20,00,000 - ₹28,00,000 PA",
-    type: "Full-time",
-    logo: "https://picsum.photos/seed/tcs/50/50"
-  },
-  {
-    title: "HR Generalist",
-    company: "HCLTech",
-    location: "Chennai, TN",
-    salary: "₹7,00,000 - ₹10,00,000 PA",
-    type: "Full-time",
-    logo: "https://picsum.photos/seed/hcl/50/50"
-  },
-];
+const jobs: any[] = [];
 
 export default function RootPage() {
   return (
@@ -91,49 +42,62 @@ export default function RootPage() {
         <section className="py-12 md:py-20">
           <div className="container">
             <h2 className="text-3xl font-bold tracking-tight text-center font-heading mb-10">Featured Jobs</h2>
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {jobs.map((job, index) => (
-                <Card key={index} className="overflow-hidden hover:shadow-lg transition-shadow duration-300 hover:-translate-y-1">
-                  <CardHeader className="flex flex-row items-start gap-4 p-6">
-                    <Image src={job.logo} alt={`${job.company} logo`} width={48} height={48} className="rounded-lg" data-ai-hint="logo" />
-                    <div className="flex-1">
-                      <CardTitle className="text-lg font-bold">{job.title}</CardTitle>
-                       <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
-                        <Building className="h-4 w-4" />
-                        <span>{job.company}</span>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="px-6 pb-6 space-y-3">
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <MapPin className="h-4 w-4" />
-                      <span>{job.location}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <DollarSign className="h-4 w-4" />
-                      <span>{job.salary}</span>
-                    </div>
-                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Clock className="h-4 w-4" />
-                      <span>{job.type}</span>
-                    </div>
-                    <div className="flex gap-2 pt-4">
-                      <Button className="w-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1" asChild>
-                        <Link href="/login">Apply Now</Link>
-                      </Button>
-                      <Button variant="outline" className="w-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1" asChild>
-                         <Link href="/login">View Details</Link>
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-             <div className="text-center mt-12">
-              <Button size="lg" variant="outline" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-                Load More Jobs
-              </Button>
-            </div>
+            {jobs.length > 0 ? (
+              <>
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {jobs.map((job, index) => (
+                    <Card key={index} className="overflow-hidden hover:shadow-lg transition-shadow duration-300 hover:-translate-y-1">
+                      <CardHeader className="flex flex-row items-start gap-4 p-6">
+                        <Image src={job.logo} alt={`${job.company} logo`} width={48} height={48} className="rounded-lg" data-ai-hint="logo" />
+                        <div className="flex-1">
+                          <CardTitle className="text-lg font-bold">{job.title}</CardTitle>
+                          <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+                            <Building className="h-4 w-4" />
+                            <span>{job.company}</span>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="px-6 pb-6 space-y-3">
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <MapPin className="h-4 w-4" />
+                          <span>{job.location}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <DollarSign className="h-4 w-4" />
+                          <span>{job.salary}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <Clock className="h-4 w-4" />
+                          <span>{job.type}</span>
+                        </div>
+                        <div className="flex gap-2 pt-4">
+                          <Button className="w-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1" asChild>
+                            <Link href="/login">Apply Now</Link>
+                          </Button>
+                          <Button variant="outline" className="w-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1" asChild>
+                            <Link href="/login">View Details</Link>
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+                <div className="text-center mt-12">
+                  <Button size="lg" variant="outline" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                    Load More Jobs
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <div className="text-center py-10 border-dashed border-2 rounded-lg col-span-full">
+                  <Briefcase className="mx-auto h-12 w-12 text-muted-foreground" />
+                  <h3 className="mt-2 text-sm font-semibold text-foreground">No jobs available yet</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                      Please check back later for new opportunities.
+                  </p>
+              </div>
+            )}
+            
           </div>
         </section>
       </main>

@@ -13,18 +13,7 @@ import * as React from "react";
 
 
 // This would be fetched from your database for the logged-in employer
-const jobPostings = [
-    {
-        title: "Senior HR Business Partner",
-        applicants: 12,
-        status: "Active",
-    },
-    {
-        title: "HR Analyst (Contract)",
-        applicants: 5,
-        status: "Closed",
-    },
-];
+const jobPostings: any[] = [];
 
 const incompleteSections: string[] = [];
 
@@ -74,7 +63,7 @@ export default function EmployerDashboardPage() {
             <Briefcase className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">1</div>
+            <div className="text-2xl font-bold">0</div>
             <p className="text-xs text-muted-foreground">
               (Growth Plan Limit: 20)
             </p>
@@ -88,9 +77,9 @@ export default function EmployerDashboardPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">17</div>
+            <div className="text-2xl font-bold">0</div>
             <p className="text-xs text-muted-foreground">
-              +5 this week
+              +0 this week
             </p>
           </CardContent>
         </Card>
@@ -102,7 +91,7 @@ export default function EmployerDashboardPage() {
           <CardContent>
             <div className="text-2xl font-bold">Growth</div>
             <p className="text-xs text-muted-foreground">
-               45 credits remaining
+               0 credits remaining
             </p>
           </CardContent>
         </Card>

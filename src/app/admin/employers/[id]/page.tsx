@@ -13,23 +13,7 @@ import { CircularProgress } from "@/components/ui/circular-progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
-const mockEmployer = {
-  id: "innovate-inc",
-  name: "Innovate Inc.",
-  logo: "https://picsum.photos/seed/innovate/200/200",
-  email: "contact@innovate.com",
-  phone: "+91 80 1234 5678",
-  plan: "Growth",
-  memberSince: "2023-11-20",
-  status: "Active" as "Active" | "Pending",
-  credits: 45,
-  profileCompletion: 100,
-  jobs: [
-    { id: 1, title: "Senior HR Business Partner", applications: 12, status: "Active" as "Active" | "Closed" },
-    { id: 2, title: "HR Analyst (Contract)", applications: 5, status: "Closed" as "Active" | "Closed" },
-  ],
-};
-
+const mockEmployer = null;
 
 type Job = {
   id: number;
@@ -58,12 +42,9 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
 
   React.useEffect(() => {
     const fetchEmployer = () => {
-       // Simulating a fetch. If the ID matches our mock employer, we show their data.
-      if (params.id === mockEmployer.id) {
-        setEmployer(mockEmployer);
-      } else {
-        setEmployer(null);
-      }
+       // Simulating a fetch. In a real app, you'd fetch from a DB.
+      // Since we have no mock data, this will always result in not found.
+      setEmployer(mockEmployer);
       setLoading(false);
     };
 
@@ -93,7 +74,7 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
           </CardHeader>
           <CardContent>
             <p>The employer with ID <span className="font-mono bg-muted px-1.5 py-0.5 rounded-sm">{params.id}</span> could not be found.</p>
-            <p className="text-sm text-muted-foreground mt-2">This page is a placeholder. In a real application, it would fetch and display employer data from a database.</p>
+            <p className="text-sm text-muted-foreground mt-2">In a real application, this page would fetch and display employer data from a database.</p>
           </CardContent>
         </Card>
       </div>
