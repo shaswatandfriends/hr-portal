@@ -80,12 +80,12 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { authStatus, user } = useAuth({ redirect: true, requiredRole: "admin", toastOnDeny: true });
+  const { user, status } = useAuth({ requiredRole: "admin", toastOnDeny: true, redirect: true });
   const [logoUrl, setLogoUrl] = React.useState<string | null>(null);
+  const pathname = usePathname();
 
   React.useEffect(() => {
-    // We only attach the logo listener if the user is authorized.
-    if (authStatus === 'authorized' && user) {
+    if (status === 'authorized') {
         const unsubLogo = onSnapshot(doc(db, "config", "branding"), (doc) => {
           if (doc.exists()) {
             setLogoUrl(doc.data().logoUrl);
@@ -95,15 +95,13 @@ export default function AdminLayout({
         });
         return () => unsubLogo();
     }
-  }, [authStatus, user]);
+  }, [status]);
 
-  // If we're on the login page, just render the children without the layout
-  if (usePathname() === '/admin/login') {
+  if (pathname === '/admin/login') {
     return <>{children}</>;
   }
 
-  // While checking auth, show a global loader
-  if (authStatus !== 'authorized') {
+  if (status !== 'authorized') {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -111,7 +109,6 @@ export default function AdminLayout({
     );
   }
 
-  // If authorized, render the full layout
   return (
         <SidebarProvider>
         <Sidebar>

@@ -59,10 +59,23 @@ export default function CandidateSignupPage() {
   
   const isPasswordValid = Object.values(passwordStrength).every(Boolean);
 
+  const setRole = async (uid: string, role: string) => {
+    const response = await fetch('/api/set-role', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uid, role }),
+    });
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || 'Failed to set user role.');
+    }
+  };
+
   const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(auth, provider);
+      await setRole(result.user.uid, 'candidate');
       router.push("/dashboard");
     } catch (error) {
       console.error("Error during Google sign-in:", error);
@@ -86,6 +99,7 @@ export default function CandidateSignupPage() {
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(userCredential.user, { displayName: fullName });
+      await setRole(userCredential.user.uid, 'candidate');
       await sendEmailVerification(userCredential.user);
       
       router.push("/verify-email");

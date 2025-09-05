@@ -2,12 +2,16 @@
 "use client";
 
 import * as React from "react";
-import { onAuthStateChanged, User, signOut } from "firebase/auth";
+import { onIdTokenChanged, User, signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useRouter, usePathname } from "next/navigation";
 import { useToast } from "./use-toast";
 
-type AuthStatus = 'loading' | 'unauthorized' | 'authorized' | 'onboarding';
+type AuthStatus = 'loading' | 'unauthenticated' | 'authorized' | 'onboarding';
+
+interface UserWithRole extends User {
+  role?: string;
+}
 
 interface UseAuthOptions {
   redirect?: boolean;
@@ -21,31 +25,30 @@ export function useAuth(options: UseAuthOptions = {}) {
   const pathname = usePathname();
   const { toast } = useToast();
 
-  const [authStatus, setAuthStatus] = React.useState<AuthStatus>('loading');
-  const [user, setUser] = React.useState<User | null>(null);
-  
+  const [status, setStatus] = React.useState<AuthStatus>('loading');
+  const [user, setUser] = React.useState<UserWithRole | null>(null);
+
   React.useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+    const unsubscribe = onIdTokenChanged(auth, async (currentUser) => {
       if (currentUser) {
-        // Force refresh the token to get the latest claims.
-        await currentUser.getIdToken(true);
-        setUser(currentUser);
-        // Check for special admin case first
-        if (currentUser.email === 'admin@hrjobs.com') {
-          setAuthStatus('authorized');
-          return;
-        }
+        const tokenResult = await currentUser.getIdTokenResult(true); // Force refresh for latest claims
+        const userRole = tokenResult.claims.role as string || 'candidate';
+        
+        const userWithRole: UserWithRole = {
+          ...currentUser,
+          role: userRole,
+        };
+        
+        setUser(userWithRole);
 
-        // Check for onboarding completion using the standard photoURL marker
-        if (currentUser.photoURL === 'completed') {
-           setAuthStatus('authorized');
+        if (userWithRole.photoURL === 'completed' || requiredRole === 'admin') {
+           setStatus('authorized');
         } else {
-           setAuthStatus('onboarding');
+           setStatus('onboarding');
         }
-
       } else {
         setUser(null);
-        setAuthStatus('unauthorized');
+        setStatus('unauthenticated');
       }
     });
 
@@ -53,36 +56,40 @@ export function useAuth(options: UseAuthOptions = {}) {
   }, []);
 
   React.useEffect(() => {
-    // Only perform redirects if the auth check is complete
-    if (!redirect || authStatus === 'loading') {
+    if (!redirect || status === 'loading' || !user) {
       return;
     }
     
     const isAuthPage = ['/login', '/signup', '/employer/login', '/employer/signup', '/verify-email', '/admin/login'].includes(pathname);
     
-    if (authStatus === 'unauthorized' && !isAuthPage) {
+    if (status === 'unauthenticated' && !isAuthPage) {
         let redirectPath = '/login';
-        if (requiredRole === 'employer') redirectPath = '/employer/login';
-        if (requiredRole === 'admin') redirectPath = '/admin/login';
+        if (pathname.startsWith('/employer')) redirectPath = '/employer/login';
+        if (pathname.startsWith('/admin')) redirectPath = '/admin/login';
         router.replace(redirectPath);
-    } else if (authStatus === 'authorized') {
+    } else if (status === 'authorized') {
         if (isAuthPage) {
             let redirectPath = '/dashboard';
-            if (user?.email === 'admin@hrjobs.com') redirectPath = '/admin/dashboard';
-            else if (pathname.startsWith('/employer')) redirectPath = '/employer/dashboard';
+            if (user.role === 'admin') redirectPath = '/admin/dashboard';
+            else if (user.role === 'employer') redirectPath = '/employer/dashboard';
             router.replace(redirectPath);
-        } else if (requiredRole === 'admin' && user?.email !== 'admin@hrjobs.com') {
+        } else if (requiredRole && user.role !== requiredRole) {
             if (toastOnDeny) {
                 toast({ variant: "destructive", title: "Access Denied", description: "You are not authorized for this page."});
             }
-            signOut(auth); // Sign out non-admin trying to access admin pages
-            router.replace('/admin/login');
+            let redirectPath = '/';
+            if(user.role === 'candidate') redirectPath = '/dashboard';
+            if(user.role === 'employer') redirectPath = '/employer/dashboard';
+
+            signOut(auth).then(() => {
+                router.replace(redirectPath);
+            });
         }
-    } else if (authStatus === 'onboarding' && pathname !== '/onboarding') {
+    } else if (status === 'onboarding' && pathname !== '/onboarding') {
       router.replace('/onboarding');
     }
 
-  }, [authStatus, user, pathname, redirect, requiredRole, router, toast, toastOnDeny]);
+  }, [status, user, pathname, redirect, requiredRole, router, toast, toastOnDeny]);
 
-  return { authStatus, user };
+  return { status, user };
 }

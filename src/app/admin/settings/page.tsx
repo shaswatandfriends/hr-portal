@@ -25,7 +25,7 @@ import { useAuth } from "@/hooks/use-auth"
 export default function AdminSettingsPage() {
   const { theme } = useTheme()
   const { toast } = useToast()
-  const { user } = useAuth(); // Use the reliable auth hook
+  const { user } = useAuth();
 
   const [showCurrentPassword, setShowCurrentPassword] = React.useState(false);
   const [showNewPassword, setShowNewPassword] = React.useState(false);
@@ -36,8 +36,6 @@ export default function AdminSettingsPage() {
   const [isLoadingLogo, setIsLoadingLogo] = React.useState(true);
 
   React.useEffect(() => {
-    // Only fetch the logo if we have a user.
-    // The useAuth hook ensures `user` is only populated when auth is confirmed.
     if (user) {
       const fetchLogo = async () => {
         setIsLoadingLogo(true);
@@ -46,12 +44,9 @@ export default function AdminSettingsPage() {
           const docSnap = await getDoc(docRef);
           if (docSnap.exists()) {
             setLogoPreview(docSnap.data().logoUrl);
-          } else {
-            setLogoPreview(null);
           }
         } catch (error) {
           console.error("Error fetching logo:", error);
-          setLogoPreview(null); // Ensure preview is cleared on error
           toast({
             variant: "destructive",
             title: "Failed to load logo",
@@ -62,9 +57,6 @@ export default function AdminSettingsPage() {
         }
       };
       fetchLogo();
-    } else {
-      // If there's no user, we are not loading.
-      setIsLoadingLogo(false);
     }
   }, [user, toast]);
 
@@ -72,7 +64,6 @@ export default function AdminSettingsPage() {
     const file = e.target.files?.[0];
     if (file) {
       setLogoFile(file);
-      // Use FileReader to create a local preview
       const reader = new FileReader();
       reader.onloadend = () => {
         setLogoPreview(reader.result as string);
@@ -82,58 +73,40 @@ export default function AdminSettingsPage() {
   };
 
   const handleLogoUpload = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); // Prevent default form submission
+    e.preventDefault();
     if (!logoFile) {
-      toast({
-        variant: "destructive",
-        title: "No file selected",
-        description: "Please select a logo image to upload.",
-      });
+      toast({ variant: "destructive", title: "No file selected", description: "Please select a logo file." });
       return;
     }
     if (!user) {
-      toast({ variant: "destructive", title: "Authentication Error", description: "You must be logged in to upload a logo."});
+      toast({ variant: "destructive", title: "Authentication Error", description: "You must be logged in." });
       return;
     }
 
     setIsUploading(true);
     try {
-      // 1. Upload to Storage
       const storageRef = ref(storage, 'branding/logo');
       await uploadBytes(storageRef, logoFile);
       const downloadURL = await getDownloadURL(storageRef);
       
-      // 2. Save URL to Firestore
       const configRef = doc(db, "config", "branding");
       await setDoc(configRef, { logoUrl: downloadURL });
 
-      // 3. Update state and notify user
-      setLogoPreview(downloadURL); // Set the preview to the final URL
+      setLogoPreview(downloadURL);
       setLogoFile(null); 
       toast({
         title: "Logo Uploaded Successfully",
-        description: "Your new logo is now live across the application.",
+        description: "Your new logo is now live.",
       });
       
     } catch (error: any) {
       console.error("Logo upload failed:", error);
-      let description = "An unexpected error occurred. Check console for details.";
-      if (error.code) {
-        switch (error.code) {
-          case 'storage/unauthorized':
-          case 'storage/unauthenticated':
-          case 'permission-denied': // Firestore permission error
-            description = "You do not have permission to perform this action. Please check your Firebase rules.";
-            break;
-        }
-      }
       toast({
         variant: "destructive",
         title: "Upload Failed",
-        description: description,
+        description: error.message || "An unexpected error occurred.",
       });
     } finally {
-      // THIS IS CRUCIAL: Ensure the loading state is always turned off.
       setIsUploading(false);
     }
   };
@@ -175,7 +148,7 @@ export default function AdminSettingsPage() {
               </div>
             </div>
 
-            <Button type="submit" disabled={isUploading || !logoFile} className="transition-all duration-300 hover:shadow-lg hover-translate-y-1">
+            <Button type="submit" disabled={isUploading || !logoFile}>
               {isUploading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -245,7 +218,7 @@ export default function AdminSettingsPage() {
               </Button>
             </div>
           </div>
-          <Button className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">Update Password</Button>
+          <Button>Update Password</Button>
         </CardContent>
       </Card>
       
