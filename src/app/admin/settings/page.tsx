@@ -101,7 +101,7 @@ export default function AdminSettingsPage() {
       toast({
         variant: "destructive",
         title: "Upload Failed",
-        description: `There was an error uploading your logo: ${error.message}.`,
+        description: `There was an error uploading your logo: ${error.message}. Please check storage rules.`,
       });
     } finally {
       setIsUploading(false);
