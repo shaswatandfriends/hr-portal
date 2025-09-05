@@ -18,14 +18,14 @@ import { Eye, EyeOff, Upload, Loader2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { storage, db } from "@/lib/firebase"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
-import { doc, setDoc, getDoc, onSnapshot } from "firebase/firestore"
+import { doc, setDoc, getDoc } from "firebase/firestore"
 import { Logo } from "@/components/logo"
 import { useAuth } from "@/hooks/use-auth"
 
 export default function AdminSettingsPage() {
   const { theme } = useTheme()
   const { toast } = useToast()
-  const { user } = useAuth();
+  const { user } = useAuth(); // Use the reliable auth hook
 
   const [showCurrentPassword, setShowCurrentPassword] = React.useState(false);
   const [showNewPassword, setShowNewPassword] = React.useState(false);
@@ -36,24 +36,43 @@ export default function AdminSettingsPage() {
   const [isLoadingLogo, setIsLoadingLogo] = React.useState(true);
 
   React.useEffect(() => {
-    // Use onSnapshot for real-time updates of the logo
-    const unsub = onSnapshot(doc(db, "config", "branding"), (doc) => {
-      setIsLoadingLogo(true);
-      if (doc.exists()) {
-        setLogoPreview(doc.data().logoUrl);
-      } else {
-        setLogoPreview(null);
-      }
+    // Only fetch the logo if we have a user.
+    // The useAuth hook ensures `user` is only populated when auth is confirmed.
+    if (user) {
+      const fetchLogo = async () => {
+        setIsLoadingLogo(true);
+        try {
+          const docRef = doc(db, "config", "branding");
+          const docSnap = await getDoc(docRef);
+          if (docSnap.exists()) {
+            setLogoPreview(docSnap.data().logoUrl);
+          } else {
+            setLogoPreview(null);
+          }
+        } catch (error) {
+          console.error("Error fetching logo:", error);
+          setLogoPreview(null); // Ensure preview is cleared on error
+          toast({
+            variant: "destructive",
+            title: "Failed to load logo",
+            description: "Could not fetch the current logo from the database.",
+          });
+        } finally {
+          setIsLoadingLogo(false);
+        }
+      };
+      fetchLogo();
+    } else {
+      // If there's no user, we are not loading.
       setIsLoadingLogo(false);
-    });
-    return () => unsub();
-  }, []);
-
+    }
+  }, [user, toast]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       setLogoFile(file);
+      // Use FileReader to create a local preview
       const reader = new FileReader();
       reader.onloadend = () => {
         setLogoPreview(reader.result as string);
@@ -63,7 +82,7 @@ export default function AdminSettingsPage() {
   };
 
   const handleLogoUpload = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+    e.preventDefault(); // Prevent default form submission
     if (!logoFile) {
       toast({
         variant: "destructive",
@@ -79,15 +98,18 @@ export default function AdminSettingsPage() {
 
     setIsUploading(true);
     try {
+      // 1. Upload to Storage
       const storageRef = ref(storage, 'branding/logo');
       await uploadBytes(storageRef, logoFile);
       const downloadURL = await getDownloadURL(storageRef);
       
+      // 2. Save URL to Firestore
       const configRef = doc(db, "config", "branding");
       await setDoc(configRef, { logoUrl: downloadURL });
 
+      // 3. Update state and notify user
+      setLogoPreview(downloadURL); // Set the preview to the final URL
       setLogoFile(null); 
-
       toast({
         title: "Logo Uploaded Successfully",
         description: "Your new logo is now live across the application.",
@@ -95,9 +117,15 @@ export default function AdminSettingsPage() {
       
     } catch (error: any) {
       console.error("Logo upload failed:", error);
-      let description = "An unexpected error occurred during upload. Check console for details.";
-      if (error.code === 'storage/unauthorized' || error.code?.includes('permission-denied')) {
-        description = "You do not have permission to upload this file. Please check Firebase Storage and Firestore rules.";
+      let description = "An unexpected error occurred. Check console for details.";
+      if (error.code) {
+        switch (error.code) {
+          case 'storage/unauthorized':
+          case 'storage/unauthenticated':
+          case 'permission-denied': // Firestore permission error
+            description = "You do not have permission to perform this action. Please check your Firebase rules.";
+            break;
+        }
       }
       toast({
         variant: "destructive",
@@ -105,6 +133,7 @@ export default function AdminSettingsPage() {
         description: description,
       });
     } finally {
+      // THIS IS CRUCIAL: Ensure the loading state is always turned off.
       setIsUploading(false);
     }
   };
@@ -146,7 +175,7 @@ export default function AdminSettingsPage() {
               </div>
             </div>
 
-            <Button type="submit" disabled={isUploading || !logoFile} className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+            <Button type="submit" disabled={isUploading || !logoFile} className="transition-all duration-300 hover:shadow-lg hover-translate-y-1">
               {isUploading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

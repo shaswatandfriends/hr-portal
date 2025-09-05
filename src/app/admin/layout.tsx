@@ -3,17 +3,15 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
-import { signOut } from "firebase/auth";
-import { auth, db } from "@/lib/firebase";
 import { Loader2, Home, CreditCard, Settings } from "lucide-react";
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarFooter, SidebarTrigger } from "@/components/ui/sidebar";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { UserNav } from "@/components/user-nav";
 import { AnimatedThemeToggle } from "@/components/animated-theme-toggle";
-import { useToast } from "@/hooks/use-toast";
 import { Logo } from "@/components/logo";
 import { doc, onSnapshot } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 import { useAuth } from "@/hooks/use-auth";
 
 
@@ -86,7 +84,8 @@ export default function AdminLayout({
   const [logoUrl, setLogoUrl] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    if (user) {
+    // We only attach the logo listener if the user is authorized.
+    if (authStatus === 'authorized' && user) {
         const unsubLogo = onSnapshot(doc(db, "config", "branding"), (doc) => {
           if (doc.exists()) {
             setLogoUrl(doc.data().logoUrl);
@@ -96,7 +95,7 @@ export default function AdminLayout({
         });
         return () => unsubLogo();
     }
-  }, [user]);
+  }, [authStatus, user]);
 
   // If we're on the login page, just render the children without the layout
   if (usePathname() === '/admin/login') {

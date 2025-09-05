@@ -27,14 +27,16 @@ export function useAuth(options: UseAuthOptions = {}) {
   React.useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       if (currentUser) {
+        // Force refresh the token to get the latest claims.
+        await currentUser.getIdToken(true);
         setUser(currentUser);
-        // Check for special admin case
+        // Check for special admin case first
         if (currentUser.email === 'admin@hrjobs.com') {
           setAuthStatus('authorized');
           return;
         }
 
-        // Check for onboarding completion
+        // Check for onboarding completion using the standard photoURL marker
         if (currentUser.photoURL === 'completed') {
            setAuthStatus('authorized');
         } else {
@@ -50,8 +52,8 @@ export function useAuth(options: UseAuthOptions = {}) {
     return () => unsubscribe();
   }, []);
 
-
   React.useEffect(() => {
+    // Only perform redirects if the auth check is complete
     if (!redirect || authStatus === 'loading') {
       return;
     }
