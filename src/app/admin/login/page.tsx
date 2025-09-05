@@ -45,7 +45,7 @@ export default function AdminLoginPage() {
       console.error("Error during sign-in:", error);
       let description = "An unknown error occurred. Please try again.";
       if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-email') {
-        description = "Invalid credentials. Please check your email and password.";
+        description = "Invalid credentials. Please check your email and password, or create an admin account if you haven't.";
       }
        toast({
         variant: "destructive",
@@ -116,6 +116,12 @@ export default function AdminLoginPage() {
           <Button onClick={handleSignIn} className="w-full mt-6" disabled={loading}>
             {loading ? "Signing In..." : "Sign In"}
           </Button>
+           <div className="mt-4 text-center text-sm">
+            No admin account?{" "}
+            <Link href="/admin/signup" className="underline">
+              Create one
+            </Link>
+          </div>
         </CardContent>
       </Card>
     </div>
