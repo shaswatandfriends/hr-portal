@@ -230,37 +230,45 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
 
     React.useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (user) => {
-            if (!user) {
-                setAuthStatus('unauthenticated');
-            } else if (!user.photoURL) { // Onboarding flag
-                setAuthStatus('onboarding');
+            if (user) {
+                // Using photoURL as a flag for onboarding completion
+                if (user.photoURL === 'completed') {
+                    setAuthStatus('authenticated');
+                } else {
+                    setAuthStatus('onboarding');
+                }
             } else {
-                setAuthStatus('authenticated');
+                setAuthStatus('unauthenticated');
             }
         });
         return () => unsubscribe();
     }, []);
 
-    const isEmployer = pathname.startsWith('/employer');
-
     React.useEffect(() => {
-        if (authStatus === 'loading') return;
+        if (authStatus === 'loading') {
+            return; // Don't do anything while loading
+        }
+        
+        const isAuthPage = pathname === '/login' || pathname === '/signup' || pathname === '/employer/login' || pathname === '/employer/signup' || pathname === '/verify-email';
+        const isEmployerRoute = pathname.startsWith('/employer');
 
-        if (authStatus === 'unauthenticated') {
-            const loginPath = isEmployer ? '/employer/login' : '/login';
+        if (authStatus === 'unauthenticated' && !isAuthPage) {
+            const loginPath = isEmployerRoute ? '/employer/login' : '/login';
             router.push(loginPath);
         } else if (authStatus === 'onboarding' && pathname !== '/onboarding') {
             router.push('/onboarding');
-        } else if (authStatus === 'authenticated' && pathname === '/onboarding') {
-            const dashboardPath = isEmployer ? '/employer/dashboard' : '/dashboard';
+        } else if (authStatus === 'authenticated' && (pathname === '/onboarding' || isAuthPage)) {
+            const dashboardPath = isEmployerRoute ? '/employer/dashboard' : '/dashboard';
             router.push(dashboardPath);
         }
-    }, [authStatus, pathname, router, isEmployer]);
+    }, [authStatus, pathname, router]);
 
-    if (authStatus === 'authenticated' && pathname !== '/onboarding') {
+    if (authStatus === 'authenticated') {
         return <>{children}</>;
     }
 
+    // Show a loader for 'loading', 'unauthenticated', and 'onboarding' states
+    // to prevent content flash and handle redirection time.
     return (
         <div className="flex h-screen w-full items-center justify-center bg-background">
             <Loader2 className="h-12 w-12 animate-spin text-primary" />

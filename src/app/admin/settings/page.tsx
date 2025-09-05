@@ -1,3 +1,4 @@
+
 "use client"
 
 import {
@@ -17,8 +18,9 @@ import { Eye, EyeOff, Upload, Loader2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { storage, db } from "@/lib/firebase"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
-import { doc, setDoc } from "firebase/firestore"
+import { doc, setDoc, onSnapshot } from "firebase/firestore"
 import Image from "next/image"
+import { Logo } from "@/components/logo"
 
 export default function AdminSettingsPage() {
   const { theme } = useTheme()
@@ -29,6 +31,20 @@ export default function AdminSettingsPage() {
   const [logoFile, setLogoFile] = React.useState<File | null>(null);
   const [logoPreview, setLogoPreview] = React.useState<string | null>(null);
   const [isUploading, setIsUploading] = React.useState(false);
+  const [currentLogoUrl, setCurrentLogoUrl] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    const docRef = doc(db, "config", "branding");
+    const unsubscribe = onSnapshot(docRef, (docSnap) => {
+      if (docSnap.exists()) {
+        const url = docSnap.data().logoUrl;
+        setCurrentLogoUrl(url);
+        setLogoPreview(url);
+      }
+    });
+    return () => unsubscribe();
+  }, []);
+
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -54,10 +70,9 @@ export default function AdminSettingsPage() {
 
     setIsUploading(true);
     try {
-      // Use a consistent name for the logo to overwrite it each time.
       const storageRef = ref(storage, 'branding/logo');
-      const uploadResult = await uploadBytes(storageRef, logoFile);
-      const downloadURL = await getDownloadURL(uploadResult.ref);
+      await uploadBytes(storageRef, logoFile);
+      const downloadURL = await getDownloadURL(storageRef);
       
       const configRef = doc(db, "config", "branding");
       await setDoc(configRef, { logoUrl: downloadURL }, { merge: true });
@@ -66,6 +81,7 @@ export default function AdminSettingsPage() {
         title: "Logo Uploaded Successfully",
         description: "Your new logo is now live across the application.",
       });
+      setLogoFile(null);
       
     } catch (error: any) {
       console.error("Logo upload failed:", error);
@@ -105,7 +121,7 @@ export default function AdminSettingsPage() {
             <div className="mt-4">
               <Label>Logo Preview</Label>
               <div className="mt-2 p-4 border rounded-md flex justify-center items-center bg-muted/50 h-24">
-                <Image src={logoPreview} alt="Logo preview" height={50} width={200} style={{ objectFit: 'contain' }} />
+                <Logo logoUrl={logoPreview} className="h-12 w-auto" />
               </div>
             </div>
           )}

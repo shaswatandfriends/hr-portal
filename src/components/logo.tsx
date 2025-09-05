@@ -3,8 +3,6 @@
 
 import { cn } from "@/lib/utils";
 import * as React from "react";
-import { db } from "@/lib/firebase";
-import { doc, onSnapshot } from "firebase/firestore";
 import Image from "next/image";
 
 const DefaultLogo = (props: React.SVGProps<SVGSVGElement>) => (
@@ -68,36 +66,15 @@ const DefaultLogo = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 
-export const Logo = ({ className, ...props }: React.SVGProps<SVGSVGElement>) => {
-  const [logoUrl, setLogoUrl] = React.useState<string | null>(null);
-  const [loading, setLoading] = React.useState(true);
-
-  React.useEffect(() => {
-    const docRef = doc(db, "config", "branding");
-    const unsubscribe = onSnapshot(docRef, (docSnap) => {
-      if (docSnap.exists()) {
-        setLogoUrl(docSnap.data().logoUrl);
-      } else {
-        setLogoUrl(null);
-      }
-      setLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, []);
-
-  if (loading) {
-    // You can return a placeholder skeleton loader here
-    return <div className={cn("h-12 w-12 bg-muted rounded", className)} />;
-  }
-
+export const Logo = ({ className, logoUrl, ...props }: React.SVGProps<SVGSVGElement> & { logoUrl?: string | null }) => {
   if (logoUrl) {
     return (
-        <div className={cn("relative", className)} style={{height: '48px', width: 'auto'}}>
-            <Image 
+        <div className={cn("relative", className)} style={{height: '48px', width: '200px'}}>
+             <Image 
                 src={logoUrl} 
                 alt="Company Logo" 
                 fill
+                sizes="200px"
                 style={{ objectFit: 'contain' }}
                 priority
             />
