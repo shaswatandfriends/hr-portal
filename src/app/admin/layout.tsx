@@ -91,6 +91,8 @@ export default function AdminLayout({
     const unsubLogo = onSnapshot(doc(db, "config", "branding"), (doc) => {
       if (doc.exists()) {
         setLogoUrl(doc.data().logoUrl);
+      } else {
+        setLogoUrl(null);
       }
     });
     
@@ -129,10 +131,13 @@ export default function AdminLayout({
     }
   }, [authStatus, pathname, router]);
 
+
+  // If we're on the login page, just render the children without the layout
   if (pathname === '/admin/login') {
     return <>{children}</>;
   }
-  
+
+  // While checking auth, show a global loader
   if (authStatus !== 'authorized') {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
@@ -141,6 +146,7 @@ export default function AdminLayout({
     );
   }
 
+  // If authorized, render the full layout
   return (
         <SidebarProvider>
         <Sidebar>

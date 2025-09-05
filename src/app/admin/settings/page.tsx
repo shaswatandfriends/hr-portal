@@ -1,6 +1,7 @@
 
 "use client"
 
+import * as React from "react"
 import {
   Card,
   CardContent,
@@ -13,7 +14,6 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { AnimatedThemeToggle } from "@/components/animated-theme-toggle"
 import { useTheme } from "next-themes"
-import * as React from "react"
 import { Eye, EyeOff, Upload, Loader2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { storage, db } from "@/lib/firebase"
@@ -30,20 +30,19 @@ export default function AdminSettingsPage() {
   const [logoFile, setLogoFile] = React.useState<File | null>(null);
   const [logoPreview, setLogoPreview] = React.useState<string | null>(null);
   const [isUploading, setIsUploading] = React.useState(false);
-  const [loadingLogo, setLoadingLogo] = React.useState(true);
-
+  const [isLoadingLogo, setIsLoadingLogo] = React.useState(true);
 
   React.useEffect(() => {
     const docRef = doc(db, "config", "branding");
     const unsubscribe = onSnapshot(docRef, (docSnap) => {
-      setLoadingLogo(false);
+      setIsLoadingLogo(false);
       if (docSnap.exists()) {
         setLogoPreview(docSnap.data().logoUrl);
       } else {
         setLogoPreview(null);
       }
     }, (error) => {
-      setLoadingLogo(false);
+      setIsLoadingLogo(false);
       console.error("Error fetching logo from Firestore:", error);
       toast({
         variant: "destructive",
@@ -53,7 +52,6 @@ export default function AdminSettingsPage() {
     });
     return () => unsubscribe();
   }, [toast]);
-
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -128,7 +126,7 @@ export default function AdminSettingsPage() {
             <Input id="logo-upload" type="file" accept="image/png, image/jpeg, image/gif, image/svg+xml" onChange={handleFileChange} disabled={isUploading} />
              <p className="text-xs text-muted-foreground">Upload a PNG, JPG, GIF, or SVG file. Recommended size: 200x50 pixels.</p>
           </div>
-          {loadingLogo ? (
+          {isLoadingLogo ? (
             <div className="mt-4">
               <Label>Logo Preview</Label>
               <div className="mt-2 p-4 border rounded-md flex justify-center items-center bg-muted/50 h-24">
