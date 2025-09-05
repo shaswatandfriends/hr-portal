@@ -35,7 +35,7 @@ import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
 const unprotectedRoutes = ['/', '/login', '/signup', '/employer/login', '/employer/signup', '/verify-email', '/admin/login', '/admin/signup'];
-const authRoutes = ['/login', '/signup', '/employer/login', '/employer/signup', '/admin/login', '/admin/signup'];
+const authRoutes = ['/login', '/signup', '/employer/login', '/employer/signup', '/admin/login', '/admin/signup', '/verify-email'];
 
 
 const NavContent = ({ logoUrl, isEmployer }: { logoUrl: string | null, isEmployer: boolean }) => {
@@ -173,17 +173,24 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
 
         const isAdminRoute = pathname.startsWith('/admin');
         const isEmployerRoute = pathname.startsWith('/employer');
-        const isCandidateRoute = pathname.startsWith('/dashboard');
+        const isCandidateRoute = pathname.startsWith('/dashboard') || pathname === '/onboarding';
 
-        if (isAdminRoute && user.role !== 'admin') router.push(getDashboardPath(user));
-        if (isEmployerRoute && user.role !== 'employer') router.push(getDashboardPath(user));
-        if (isCandidateRoute && user.role !== 'candidate') router.push(getDashboardPath(user));
+        if (user.role === 'admin' && !isAdminRoute) {
+          router.push('/admin/dashboard');
+        } else if (user.role === 'employer' && !isEmployerRoute) {
+          router.push('/employer/dashboard');
+        } else if (user.role === 'candidate' && !isCandidateRoute) {
+          router.push('/dashboard');
+        }
     }
   }, [status, user, pathname, router]);
 
   const isUnprotected = unprotectedRoutes.includes(pathname);
   
-  if (status === 'loading' || (status === 'unauthenticated' && !isUnprotected)) {
+  // Show a global loading spinner while auth status is being determined.
+  // Also show it for protected routes if the user is not yet authenticated,
+  // preventing a flash of the login page before the redirect logic runs.
+  if (status === 'loading' || (status !== 'authenticated' && !isUnprotected)) {
     return (
         <div className="flex h-screen w-full items-center justify-center bg-background">
             <Loader2 className="h-12 w-12 animate-spin text-primary" />
