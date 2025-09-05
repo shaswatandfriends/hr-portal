@@ -4,7 +4,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/componentsui/card";
 import { Input } from "@/components/ui/input";
 import { ArrowRight, Briefcase, MapPin, Search, Star, Users, Check, ChevronsUpDown, Loader2 } from "lucide-react";
 import Link from "next/link";
@@ -17,7 +17,68 @@ import { cn } from "@/lib/utils";
 import { allRoles, hrRoles, locations } from "@/lib/roles";
 
 // In a real application, this data would be fetched from your database
-const topTalent: any[] = [];
+const topTalent = [
+    {
+      id: "cand-12345",
+      name: "Anjali Sharma",
+      title: "Talent Acquisition Specialist",
+      location: "Bengaluru, KA",
+      headline: "5+ years of experience in full-cycle recruiting for high-growth tech startups.",
+      skills: ["Sourcing", "Interviewing", "ATS", "Onboarding"],
+      avatarUrl: "https://i.pravatar.cc/150?u=anjalisharma",
+      verified: true,
+    },
+    {
+      id: "cand-24680",
+      name: "Rohan Mehta",
+      title: "HR Business Partner",
+      location: "Mumbai, MH",
+      headline: "Strategic HRBP with a focus on employee relations and performance management.",
+      skills: ["HR Strategy", "Employee Relations", "Coaching", "HR Policies"],
+      avatarUrl: "https://i.pravatar.cc/150?u=rohanmehta",
+      verified: true,
+    },
+    {
+      id: "cand-13579",
+      name: "Priya Singh",
+      title: "Compensation & Benefits Analyst",
+      location: "Gurugram, HR",
+      headline: "Data-driven C&B professional skilled in market analysis and payroll.",
+      skills: ["Compensation", "Benefits Admin", "HRIS", "Data Analysis"],
+      avatarUrl: "https://i.pravatar.cc/150?u=priyasingh",
+      verified: false,
+    },
+    {
+      id: "cand-97531",
+      name: "Vikram Reddy",
+      title: "Learning & Development Manager",
+      location: "Hyderabad, TS",
+      headline: "Designing and delivering impactful training programs to boost employee skills.",
+      skills: ["L&D", "Training", "eLearning", "Leadership"],
+      avatarUrl: "https://i.pravatar.cc/150?u=vikramreddy",
+      verified: true,
+    },
+     {
+      id: "cand-86420",
+      name: "Neha Gupta",
+      title: "HR Generalist",
+      location: "Pune, MH",
+      headline: "Versatile HR professional with a passion for creating positive workplace cultures.",
+      skills: ["HR Operations", "Onboarding", "Payroll", "Compliance"],
+      avatarUrl: "https://i.pravatar.cc/150?u=nehagupta",
+      verified: false,
+    },
+    {
+      id: "cand-11223",
+      name: "Amit Patel",
+      title: "Senior USA Recruiter",
+      location: "Remote",
+      headline: "Expert in sourcing top-tier IT talent for the US market. Well-versed in visa processes.",
+      skills: ["US Recruitment", "IT Sourcing", "Boolean Search", "Client Management"],
+      avatarUrl: "https://i.pravatar.cc/150?u=amitpatel",
+      verified: true,
+    },
+  ];
 
 
 export default function FindCandidatesPage() {
@@ -222,7 +283,7 @@ export default function FindCandidatesPage() {
                     <CardHeader className="flex-1">
                         <div className="flex items-start gap-4">
                             <Avatar className="h-16 w-16 border">
-                                <AvatarImage src={candidate.avatarUrl} alt={candidate.name} />
+                                <AvatarImage src={candidate.avatarUrl} alt={candidate.name} data-ai-hint="avatar person" />
                                 <AvatarFallback>{candidate.name.substring(0, 2).toUpperCase()}</AvatarFallback>
                             </Avatar>
                             <div className="flex-1">
@@ -276,3 +337,5 @@ export default function FindCandidatesPage() {
     </div>
   )
 }
+
+    

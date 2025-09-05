@@ -15,7 +15,29 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { useToast } from "@/hooks/use-toast";
 
 // In a real app, this data would be fetched from a database based on the page's `id` param.
-const mockCandidate = null;
+const mockCandidate = {
+  id: "cand-12345",
+  name: "Anjali Sharma",
+  avatarUrl: "https://i.pravatar.cc/150?u=anjalisharma",
+  email: "anjali.sharma@example.com",
+  phone: "+91 98765 43210",
+  status: "Verified",
+  memberSince: "2024-03-10",
+  headline: "Experienced Talent Acquisition Specialist with 5+ years in the tech industry.",
+  resumeUrl: "#",
+  profileCompletion: 85,
+  verification: {
+    level: "Basic Verified",
+    badge: "Basic Verified",
+    linkedIn: "https://linkedin.com/in/anjalisharma-hr",
+    idUploaded: true,
+    references: [
+      { id: 1, name: "Ravi Kumar", company: "Innovate Inc.", email: "ravi.k@innovate.com", status: "Verified" as const },
+      { id: 2, name: "Sunita Reddy", company: "Tech Solutions", email: "sunita.r@techsolutions.com", status: "Pending" as const },
+    ],
+  },
+};
+
 
 type Candidate = {
   id: string;
@@ -51,7 +73,7 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
   React.useEffect(() => {
     const fetchCandidate = () => {
       // Simulating a fetch. In a real app, you'd fetch from a DB.
-      // Since we have no mock data, this will always result in not found.
+      // For this diagnostic, we'll always return the mock candidate regardless of ID.
       setCandidate(mockCandidate);
       setLoading(false);
     };
@@ -153,7 +175,7 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
 
   const incompleteSections = [];
   if (!candidate.headline) incompleteSections.push("Add a professional headline to stand out.");
-  if (!candidate.resumeUrl) incompleteSections.push("Upload a resume to apply for jobs.");
+  if (candidate.resumeUrl === "#") incompleteSections.push("Upload a resume to apply for jobs.");
   if (candidate.verification.references.some(ref => ref.status === 'Pending')) incompleteSections.push("Complete reference verification to earn the next badge.");
   if (candidate.profileCompletion < 100) incompleteSections.push("Complete all sections in the profile for better visibility.");
 
@@ -174,7 +196,7 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
                     <div className="cursor-pointer">
                       <CircularProgress progress={candidate.profileCompletion} size={72} strokeWidth={6} />
                        <Avatar className="h-16 w-16 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border">
-                        <AvatarImage src={candidate.avatarUrl} alt={candidate.name} />
+                        <AvatarImage src={candidate.avatarUrl} alt={candidate.name} data-ai-hint="avatar person" />
                         <AvatarFallback>{candidate.name.substring(0, 2).toUpperCase()}</AvatarFallback>
                       </Avatar>
                     </div>
@@ -428,3 +450,5 @@ export default function CandidateDetailsPage({ params }: { params: { id: string 
     </div>
   )
 }
+
+    

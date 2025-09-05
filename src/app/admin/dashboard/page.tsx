@@ -11,8 +11,17 @@ import { Input } from "@/components/ui/input";
 import * as React from "react";
 
 // In a real application, this data would be fetched from your database.
-const employers: any[] = [];
-const candidates: any[] = [];
+const employers = [
+  { id: 'emp-67890', name: 'Innovate Inc.', plan: 'Growth', status: 'Active' },
+  { id: 'emp-11223', name: 'Tech Solutions', plan: 'Enterprise', status: 'Active' },
+  { id: 'emp-44556', name: 'Global Connect', plan: 'Starter', status: 'Pending' },
+];
+
+const candidates = [
+  { id: 'cand-12345', name: 'Anjali Sharma', status: 'Verified' },
+  { id: 'cand-67890', name: 'Priya Singh', status: 'Pending' },
+  { id: 'cand-24680', name: 'Rohan Mehta', status: 'Verified' },
+];
 
 export default function AdminDashboardPage() {
   return (
@@ -33,9 +42,9 @@ export default function AdminDashboardPage() {
             <Briefcase className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
+            <div className="text-2xl font-bold">1,254</div>
              <p className="text-xs text-muted-foreground">
-              +0% from last month
+              +15% from last month
             </p>
           </CardContent>
         </Card>
@@ -49,7 +58,7 @@ export default function AdminDashboardPage() {
           <CardContent>
             <div className="text-2xl font-bold">{employers.length}</div>
             <p className="text-xs text-muted-foreground">
-              +0 new accounts this month
+              +3 new accounts this month
             </p>
           </CardContent>
         </Card>
@@ -61,7 +70,7 @@ export default function AdminDashboardPage() {
           <CardContent>
             <div className="text-2xl font-bold">{candidates.length}</div>
             <p className="text-xs text-muted-foreground">
-              +0 new sign-ups this month
+              +12 new sign-ups this month
             </p>
           </CardContent>
         </Card>
@@ -183,3 +192,5 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
+
+    

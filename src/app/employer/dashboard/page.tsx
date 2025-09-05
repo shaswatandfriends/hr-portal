@@ -13,9 +13,16 @@ import * as React from "react";
 
 
 // This would be fetched from your database for the logged-in employer
-const jobPostings: any[] = [];
+const jobPostings = [
+  { title: "Senior HR Business Partner", applicants: 125, status: "Active" },
+  { title: "Recruitment Specialist", applicants: 78, status: "Active" },
+  { title: "L&D Coordinator", applicants: 45, status: "Closed" },
+];
 
-const incompleteSections: string[] = [];
+const incompleteSections = [
+    "Complete company profile to attract more candidates.",
+    "Add company's social media links.",
+];
 
 
 export default function EmployerDashboardPage() {
@@ -63,7 +70,7 @@ export default function EmployerDashboardPage() {
             <Briefcase className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
+            <div className="text-2xl font-bold">{jobPostings.filter(j => j.status === 'Active').length}</div>
             <p className="text-xs text-muted-foreground">
               (Growth Plan Limit: 20)
             </p>
@@ -77,9 +84,9 @@ export default function EmployerDashboardPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
+            <div className="text-2xl font-bold">{jobPostings.reduce((acc, job) => acc + job.applicants, 0)}</div>
             <p className="text-xs text-muted-foreground">
-              +0 this week
+              +52 this week
             </p>
           </CardContent>
         </Card>
@@ -91,7 +98,7 @@ export default function EmployerDashboardPage() {
           <CardContent>
             <div className="text-2xl font-bold">Growth</div>
             <p className="text-xs text-muted-foreground">
-               0 credits remaining
+               45 credits remaining
             </p>
           </CardContent>
         </Card>
@@ -179,3 +186,5 @@ export default function EmployerDashboardPage() {
     </div>
   );
 }
+
+    

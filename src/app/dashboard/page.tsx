@@ -17,7 +17,11 @@ import * as React from "react";
 import { onAuthStateChanged, User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
-const recentApplications: any[] = [];
+const recentApplications = [
+  { jobTitle: "Senior HR Business Partner", company: "Innovate Inc.", status: "Interview Scheduled" },
+  { jobTitle: "Recruitment Specialist", company: "Tech Solutions", status: "Application Viewed" },
+  { jobTitle: "HR Generalist", company: "Data Corp", status: "Shortlisted" },
+];
 
 const getStatusVariant = (status: string) => {
   switch (status) {
@@ -61,9 +65,9 @@ export default function DashboardPage() {
             <Briefcase className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
+            <div className="text-2xl font-bold">5</div>
             <p className="text-xs text-muted-foreground">
-              +0 from last week
+              +2 from last week
             </p>
           </CardContent>
         </Card>
@@ -75,9 +79,9 @@ export default function DashboardPage() {
             <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
+            <div className="text-2xl font-bold">12</div>
             <p className="text-xs text-muted-foreground">
-              Viewed by 0 companies
+              Viewed by 3 companies
             </p>
           </CardContent>
         </Card>
@@ -87,9 +91,9 @@ export default function DashboardPage() {
             <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
+            <div className="text-2xl font-bold">1</div>
             <p className="text-xs text-muted-foreground">
-              No interviews scheduled
+              1 interview scheduled
             </p>
           </CardContent>
         </Card>
@@ -101,7 +105,7 @@ export default function DashboardPage() {
             <Linkedin className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+0</div>
+            <div className="text-2xl font-bold">+50</div>
             <p className="text-xs text-muted-foreground">
               Professional network connections
             </p>
@@ -162,3 +166,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    

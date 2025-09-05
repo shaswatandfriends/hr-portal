@@ -5,7 +5,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { FileText } from "lucide-react";
 
-const applications: any[] = [];
+const applications = [
+  { jobTitle: "Senior HR Business Partner", company: "Innovate Inc.", dateApplied: "2024-07-15", status: "Interview Scheduled" },
+  { jobTitle: "Recruitment Specialist", company: "Tech Solutions", dateApplied: "2024-07-12", status: "Application Viewed" },
+  { jobTitle: "HR Generalist", company: "Data Corp", dateApplied: "2024-07-10", status: "Shortlisted" },
+  { jobTitle: "L&D Coordinator", company: "Creative Minds", dateApplied: "2024-07-05", status: "Not Selected" },
+  { jobTitle: "Talent Sourcer", company: "PeopleFirst HR", dateApplied: "2024-07-01", status: "Applied" },
+];
 
 const getStatusVariant = (status: string) => {
   switch (status) {
@@ -73,3 +79,5 @@ export default function ApplicationsPage() {
     </div>
   )
 }
+
+    

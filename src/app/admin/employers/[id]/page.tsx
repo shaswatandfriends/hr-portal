@@ -13,7 +13,23 @@ import { CircularProgress } from "@/components/ui/circular-progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
-const mockEmployer = null;
+const mockEmployer = {
+  id: "emp-67890",
+  name: "Innovate Inc.",
+  logo: "https://picsum.photos/seed/innovate/100/100",
+  email: "contact@innovate.com",
+  phone: "+91 22 4567 8901",
+  plan: "Growth",
+  memberSince: "2023-08-15",
+  status: "Active" as const,
+  credits: 45,
+  profileCompletion: 90,
+  jobs: [
+    { id: 1, title: "Senior HR Business Partner", applications: 125, status: "Active" as const },
+    { id: 2, title: "Recruitment Specialist", applications: 78, status: "Active" as const },
+    { id: 3, title: "L&D Coordinator", applications: 45, status: "Closed" as const },
+  ],
+};
 
 type Job = {
   id: number;
@@ -43,7 +59,7 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
   React.useEffect(() => {
     const fetchEmployer = () => {
        // Simulating a fetch. In a real app, you'd fetch from a DB.
-      // Since we have no mock data, this will always result in not found.
+       // For this diagnostic, we'll always return the mock employer regardless of ID.
       setEmployer(mockEmployer);
       setLoading(false);
     };
@@ -84,7 +100,7 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
   const incompleteSections = [];
   if (!employer.phone) incompleteSections.push("Add a contact phone number.");
   if (employer.jobs.length === 0) incompleteSections.push("Post the first job to start attracting talent.");
-  if (employer.logo.includes('placeholder')) incompleteSections.push("Upload a company logo to improve brand visibility.");
+  if (employer.logo.includes('picsum')) incompleteSections.push("Upload a company logo to improve brand visibility.");
   if (employer.profileCompletion < 100) incompleteSections.push("Complete all profile sections to build trust with candidates.");
 
 
@@ -321,3 +337,5 @@ export default function EmployerDetailsPage({ params }: { params: { id: string }
     </div>
   )
 }
+
+    

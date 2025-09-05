@@ -13,7 +13,56 @@ import { onSnapshot, doc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { AnimatedThemeToggle } from "@/components/animated-theme-toggle";
 
-const jobs: any[] = [];
+const jobs = [
+  { 
+    title: "Senior HR Business Partner", 
+    company: "Innovate Inc.", 
+    location: "Bengaluru, KA", 
+    salary: "₹18,00,000 - ₹25,00,000 PA", 
+    type: "Full-time", 
+    logo: "https://picsum.photos/seed/innovate/100/100" 
+  },
+  { 
+    title: "Recruitment Specialist", 
+    company: "Tech Solutions", 
+    location: "Pune, MH", 
+    salary: "₹8,00,000 - ₹12,00,000 PA", 
+    type: "Full-time", 
+    logo: "https://picsum.photos/seed/tech/100/100" 
+  },
+  { 
+    title: "USA IT Recruiter", 
+    company: "Global Connect", 
+    location: "Remote", 
+    salary: "Competitive", 
+    type: "Contract", 
+    logo: "https://picsum.photos/seed/global/100/100" 
+  },
+  { 
+    title: "HR Generalist", 
+    company: "Data Corp", 
+    location: "Hyderabad, TS", 
+    salary: "₹6,00,000 - ₹9,00,000 PA", 
+    type: "Full-time", 
+    logo: "https://picsum.photos/seed/data/100/100" 
+  },
+  { 
+    title: "L&D Coordinator", 
+    company: "Creative Minds", 
+    location: "Mumbai, MH", 
+    salary: "Not Disclosed", 
+    type: "Full-time", 
+    logo: "https://picsum.photos/seed/creative/100/100"
+  },
+  { 
+    title: "Payroll Executive", 
+    company: "FinanceFirst", 
+    location: "Noida, UP", 
+    salary: "₹5,00,000 - ₹7,00,000 PA", 
+    type: "Full-time", 
+    logo: "https://picsum.photos/seed/finance/100/100"
+  },
+];
 
 export default function RootPage() {
   const [logoUrl, setLogoUrl] = React.useState<string | null>(null);
@@ -82,7 +131,7 @@ export default function RootPage() {
                   {jobs.map((job, index) => (
                     <Card key={index} className="overflow-hidden hover:shadow-lg transition-shadow duration-300 hover:-translate-y-1">
                       <CardHeader className="flex flex-row items-start gap-4 p-6">
-                        <Image src={job.logo} alt={`${job.company} logo`} width={48} height={48} className="rounded-lg" data-ai-hint="logo" />
+                        <Image src={job.logo} alt={`${job.company} logo`} width={48} height={48} className="rounded-lg" data-ai-hint="logo company" />
                         <div className="flex-1">
                           <CardTitle className="text-lg font-bold">{job.title}</CardTitle>
                           <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
@@ -147,3 +196,5 @@ export default function RootPage() {
     </div>
   );
 }
+
+    
