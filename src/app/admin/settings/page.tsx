@@ -85,7 +85,9 @@ export default function AdminSettingsPage() {
       const downloadURL = await getDownloadURL(storageRef);
       
       const configRef = doc(db, "config", "branding");
-      await setDoc(configRef, { logoUrl: downloadURL }, { merge: true });
+      // Using setDoc without merge will create the document if it doesn't exist,
+      // or overwrite it if it does. This fixes the bug where the first upload fails.
+      await setDoc(configRef, { logoUrl: downloadURL });
 
       setLogoPreview(downloadURL); 
       setLogoFile(null); 
@@ -136,11 +138,18 @@ export default function AdminSettingsPage() {
                 <Loader2 className="h-6 w-6 animate-spin" />
               </div>
             </div>
-          ) : logoPreview && (
+          ) : logoPreview ? (
             <div className="mt-4">
               <Label>Logo Preview</Label>
               <div className="mt-2 p-4 border rounded-md flex justify-center items-center bg-muted/50 h-24">
                 <Logo logoUrl={logoPreview} className="h-12 w-auto" />
+              </div>
+            </div>
+          ) : (
+             <div className="mt-4">
+              <Label>Logo Preview</Label>
+              <div className="mt-2 p-4 border rounded-md flex justify-center items-center bg-muted/50 h-24">
+                <p className="text-sm text-muted-foreground">No logo uploaded</p>
               </div>
             </div>
           )}
