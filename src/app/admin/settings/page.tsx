@@ -18,7 +18,7 @@ import { Eye, EyeOff, Upload, Loader2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { storage, db } from "@/lib/firebase"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
-import { doc, setDoc, getDoc } from "firebase/firestore"
+import { doc, setDoc, getDoc, onSnapshot } from "firebase/firestore"
 import { Logo } from "@/components/logo"
 import { useAuth } from "@/hooks/use-auth"
 
@@ -36,30 +36,18 @@ export default function AdminSettingsPage() {
   const [isLoadingLogo, setIsLoadingLogo] = React.useState(true);
 
   React.useEffect(() => {
-    // This effect now ONLY fetches the logo when the user is confirmed to be present.
-    if (user) {
-      const fetchLogo = async () => {
-        setIsLoadingLogo(true);
-        try {
-          const docRef = doc(db, "config", "branding");
-          const docSnap = await getDoc(docRef);
-          if (docSnap.exists()) {
-            setLogoPreview(docSnap.data().logoUrl);
-          }
-        } catch (error) {
-          console.error("Error fetching logo:", error);
-          toast({
-            variant: "destructive",
-            title: "Could not load logo",
-            description: "You may not have permission to view this resource.",
-          });
-        } finally {
-          setIsLoadingLogo(false);
-        }
-      };
-      fetchLogo();
-    }
-  }, [user, toast]);
+    // Use onSnapshot for real-time updates of the logo
+    const unsub = onSnapshot(doc(db, "config", "branding"), (doc) => {
+      setIsLoadingLogo(true);
+      if (doc.exists()) {
+        setLogoPreview(doc.data().logoUrl);
+      } else {
+        setLogoPreview(null);
+      }
+      setIsLoadingLogo(false);
+    });
+    return () => unsub();
+  }, []);
 
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -96,10 +84,8 @@ export default function AdminSettingsPage() {
       const downloadURL = await getDownloadURL(storageRef);
       
       const configRef = doc(db, "config", "branding");
-      // Using setDoc without merge will create the doc if it's missing, or overwrite it. This is what we want.
       await setDoc(configRef, { logoUrl: downloadURL });
 
-      setLogoPreview(downloadURL); 
       setLogoFile(null); 
 
       toast({
@@ -109,8 +95,8 @@ export default function AdminSettingsPage() {
       
     } catch (error: any) {
       console.error("Logo upload failed:", error);
-      let description = "An unexpected error occurred during upload.";
-      if (error.code === 'storage/unauthorized' || error.code === 'permission-denied') {
+      let description = "An unexpected error occurred during upload. Check console for details.";
+      if (error.code === 'storage/unauthorized' || error.code?.includes('permission-denied')) {
         description = "You do not have permission to upload this file. Please check Firebase Storage and Firestore rules.";
       }
       toast({
