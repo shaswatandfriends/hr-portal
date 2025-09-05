@@ -1,4 +1,3 @@
-
 "use client"
 
 import {
@@ -11,7 +10,6 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Separator } from "@/components/ui/separator"
 import { AnimatedThemeToggle } from "@/components/animated-theme-toggle"
 import { useTheme } from "next-themes"
 import * as React from "react"
@@ -56,7 +54,8 @@ export default function AdminSettingsPage() {
 
     setIsUploading(true);
     try {
-      const storageRef = ref(storage, `branding/logo-${logoFile.name}`);
+      // Use a consistent name for the logo to overwrite it each time.
+      const storageRef = ref(storage, 'branding/logo');
       const uploadResult = await uploadBytes(storageRef, logoFile);
       const downloadURL = await getDownloadURL(uploadResult.ref);
       
@@ -99,7 +98,7 @@ export default function AdminSettingsPage() {
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="logo-upload">Company Logo</Label>
-            <Input id="logo-upload" type="file" accept="image/png, image/jpeg, image/gif, image/svg+xml" onChange={handleFileChange} />
+            <Input id="logo-upload" type="file" accept="image/png, image/jpeg, image/gif, image/svg+xml" onChange={handleFileChange} disabled={isUploading} />
              <p className="text-xs text-muted-foreground">Upload a PNG, JPG, GIF, or SVG file. Recommended size: 200x50 pixels.</p>
           </div>
           {logoPreview && (
