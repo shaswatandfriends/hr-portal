@@ -24,6 +24,7 @@ export const Logo = ({ className, ...props }: React.SVGProps<SVGSVGElement>) => 
         </defs>
 
         <g>
+            {/* Shield */}
             <path
             d="M36.19,2.52 C33.41,0.84 30.07,0 26.52,0 L26.52,0 C11.87,0 0,11.87 0,26.52 L0,116.81 C0,123.64 2.38,130.03 6.64,135.03 L6.64,135.03 C18.73,149.33 36.4,158.00 56.02,158.00 L193.98,158.00 C213.6,158.00 231.27,149.33 243.36,135.03 L243.36,135.03 C247.62,130.03 250,123.64 250,116.81 L250,26.52 C250,11.87 238.13,0 223.48,0 L213.81,0 C210.26,0 206.92,0.84 204.14,2.52 L125,50.33 L36.19,2.52 Z"
             fill="url(#teal-gradient)"
@@ -31,6 +32,7 @@ export const Logo = ({ className, ...props }: React.SVGProps<SVGSVGElement>) => 
             strokeWidth="3"
             />
 
+            {/* Pegasus */}
             <path
             d="M165.8,51.5c-3.1-1.3-6.5-2-10.2-2c-15.4,0-28,12.6-28,28s12.6,28,28,28c3.7,0,7.1-0.7,10.2-2l-10.2,10.2l-28-28l28-28L165.8,51.5z M125,87.5c-6.6,0-12-5.4-12-12s5.4-12,12-12s12,5.4,12,12S131.6,87.5,125,87.5z"
             fill="url(#gold-gradient)"
@@ -46,6 +48,7 @@ export const Logo = ({ className, ...props }: React.SVGProps<SVGSVGElement>) => 
             />
         </g>
         
+        {/* Text */}
         <text x="125" y="210" fontFamily="Space Grotesk, sans-serif" fontSize="60" fontWeight="bold" textAnchor="middle" fill="url(#text-gradient)">
             DNP
         </text>
