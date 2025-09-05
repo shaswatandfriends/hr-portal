@@ -1,11 +1,17 @@
-import { cn } from "@/lib/utils";
 
-export const Logo = ({ className, ...props }: React.SVGProps<SVGSVGElement>) => (
+"use client";
+
+import { cn } from "@/lib/utils";
+import * as React from "react";
+import { db } from "@/lib/firebase";
+import { doc, onSnapshot } from "firebase/firestore";
+import Image from "next/image";
+
+const DefaultLogo = (props: React.SVGProps<SVGSVGElement>) => (
     <svg
       viewBox="0 0 250 280"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={cn("h-12 w-12", className)}
       {...props}
     >
         <defs>
@@ -60,3 +66,44 @@ export const Logo = ({ className, ...props }: React.SVGProps<SVGSVGElement>) => 
         </text>
     </svg>
 );
+
+
+export const Logo = ({ className, ...props }: React.SVGProps<SVGSVGElement>) => {
+  const [logoUrl, setLogoUrl] = React.useState<string | null>(null);
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    const docRef = doc(db, "config", "branding");
+    const unsubscribe = onSnapshot(docRef, (docSnap) => {
+      if (docSnap.exists()) {
+        setLogoUrl(docSnap.data().logoUrl);
+      } else {
+        setLogoUrl(null);
+      }
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  if (loading) {
+    // You can return a placeholder skeleton loader here
+    return <div className={cn("h-12 w-12 bg-muted rounded", className)} />;
+  }
+
+  if (logoUrl) {
+    return (
+        <div className={cn("relative", className)} style={{height: '48px', width: 'auto'}}>
+            <Image 
+                src={logoUrl} 
+                alt="Company Logo" 
+                fill
+                style={{ objectFit: 'contain' }}
+                priority
+            />
+        </div>
+    );
+  }
+
+  return <DefaultLogo className={cn("h-12 w-12", className)} {...props} />;
+};
