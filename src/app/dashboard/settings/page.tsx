@@ -1,6 +1,8 @@
 
+"use client";
+
 import { SettingsPage } from "@/components/settings-page";
 
 export default function CandidateSettingsPage() {
-    return <SettingsPage />
+    return <SettingsPage userType="candidate" />
 }

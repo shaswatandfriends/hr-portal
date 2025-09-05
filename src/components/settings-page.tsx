@@ -18,10 +18,12 @@ import { useTheme } from "next-themes"
 import * as React from "react"
 import { Eye, EyeOff } from "lucide-react"
 
-export function SettingsPage() {
+export function SettingsPage({ userType }: { userType: 'candidate' | 'employer' }) {
   const { theme } = useTheme()
   const [showCurrentPassword, setShowCurrentPassword] = React.useState(false);
   const [showNewPassword, setShowNewPassword] = React.useState(false);
+
+  const isCandidate = userType === 'candidate';
 
   return (
     <div className="space-y-8">
@@ -104,13 +106,15 @@ export function SettingsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center justify-between rounded-lg border p-4">
-            <div>
-              <h4 className="font-medium">Job Application Updates</h4>
-              <p className="text-sm text-muted-foreground">Get notified when an employer views or updates your application.</p>
+          {isCandidate && (
+            <div className="flex items-center justify-between rounded-lg border p-4">
+              <div>
+                <h4 className="font-medium">Job Application Updates</h4>
+                <p className="text-sm text-muted-foreground">Get notified when an employer views or updates your application.</p>
+              </div>
+              <Switch defaultChecked />
             </div>
-            <Switch defaultChecked />
-          </div>
+          )}
            <div className="flex items-center justify-between rounded-lg border p-4">
             <div>
               <h4 className="font-medium">New Job Alerts</h4>

@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from "react";
-import { useRouter }from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { onAuthStateChanged, User, signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { Loader2, Home, CreditCard, Settings } from "lucide-react";
@@ -11,7 +11,6 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { UserNav } from "@/components/user-nav";
 import { AnimatedThemeToggle } from "@/components/animated-theme-toggle";
-import { usePathname } from 'next/navigation';
 import { useToast } from "@/hooks/use-toast";
 import { Logo } from "@/components/logo";
 
@@ -89,19 +88,29 @@ export default function AdminLayout({
   React.useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user) {
+        // User is logged in, check if they are the admin
         if (user.email === 'admin@hrjobs.com') {
           setAuthStatus('authorized');
+          // If they are on the login page, redirect them to the dashboard
+          if (pathname === '/admin/login') {
+            router.push('/admin/dashboard');
+          }
         } else {
-          signOut(auth); // Sign out the non-admin user
-          setAuthStatus('unauthorized');
-           toast({
-            variant: "destructive",
-            title: "Access Denied",
-            description: "You are not authorized to access the admin panel.",
-           });
-           router.push('/admin/login?error=unauthorized');
+          // User is not an admin, sign them out and deny access
+          signOut(auth).then(() => {
+            setAuthStatus('unauthorized');
+            toast({
+              variant: "destructive",
+              title: "Access Denied",
+              description: "You are not authorized to access the admin panel.",
+            });
+             if (pathname !== '/admin/login') {
+              router.push('/admin/login?error=unauthorized');
+            }
+          });
         }
       } else {
+        // No user is logged in
         setAuthStatus('unauthorized');
         if (pathname !== '/admin/login') {
           router.push('/admin/login');
@@ -111,8 +120,9 @@ export default function AdminLayout({
 
     return () => unsubscribe();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [pathname]); // Rerun effect if path changes, e.g., to redirect from /login
 
+  // If we are on the login page, let it render while auth check happens
   if (pathname === '/admin/login') {
     return <>{children}</>;
   }

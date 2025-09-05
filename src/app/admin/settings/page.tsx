@@ -11,20 +11,18 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Switch } from "@/components/ui/switch"
 import { Separator } from "@/components/ui/separator"
 import { AnimatedThemeToggle } from "@/components/animated-theme-toggle"
 import { useTheme } from "next-themes"
 import * as React from "react"
 import { Eye, EyeOff, Upload, Loader2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
-import { storage, db } from "@/lib/firebase";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { doc, setDoc } from "firebase/firestore";
-import Image from "next/image";
+import { storage, db } from "@/lib/firebase"
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
+import { doc, setDoc } from "firebase/firestore"
+import Image from "next/image"
 
-
-export function SettingsPage() {
+export default function AdminSettingsPage() {
   const { theme } = useTheme()
   const { toast } = useToast()
   const [showCurrentPassword, setShowCurrentPassword] = React.useState(false);
@@ -82,13 +80,12 @@ export function SettingsPage() {
     }
   };
 
-
   return (
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-bold tracking-tight font-heading">Settings</h1>
         <p className="text-muted-foreground">
-          Manage your account settings and preferences.
+          Manage your admin account and site-wide settings.
         </p>
       </div>
       
@@ -96,7 +93,7 @@ export function SettingsPage() {
         <CardHeader>
           <CardTitle>Branding</CardTitle>
           <CardDescription>
-            Customize the application's logo.
+            Customize the application's logo. This will appear for all users.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -132,15 +129,15 @@ export function SettingsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Account</CardTitle>
+          <CardTitle>Admin Account</CardTitle>
           <CardDescription>
-            Manage your personal information and security settings.
+            Manage your administrator account security settings.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="space-y-2">
             <Label htmlFor="email">Email Address</Label>
-            <Input id="email" type="email" defaultValue="user@example.com" disabled />
+            <Input id="email" type="email" defaultValue="admin@hrjobs.com" disabled />
           </div>
           <div className="space-y-2">
             <Label htmlFor="current-password">Current Password</Label>
@@ -183,46 +180,6 @@ export function SettingsPage() {
             </div>
           </div>
           <Button className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">Update Password</Button>
-          <Separator />
-           <div className="space-y-2">
-            <Label className="text-destructive">Delete Account</Label>
-            <p className="text-sm text-muted-foreground">
-                Permanently delete your account and all of your data. This action is irreversible.
-            </p>
-            <Button variant="destructive" className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">Delete Account</Button>
-           </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Notifications</CardTitle>
-          <CardDescription>
-            Choose what you want to be notified about.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-between rounded-lg border p-4">
-            <div>
-              <h4 className="font-medium">Job Application Updates</h4>
-              <p className="text-sm text-muted-foreground">Get notified when an employer views or updates your application.</p>
-            </div>
-            <Switch defaultChecked />
-          </div>
-           <div className="flex items-center justify-between rounded-lg border p-4">
-            <div>
-              <h4 className="font-medium">New Job Alerts</h4>
-              <p className="text-sm text-muted-foreground">Receive emails about new jobs that match your preferences.</p>
-            </div>
-            <Switch defaultChecked />
-          </div>
-           <div className="flex items-center justify-between rounded-lg border p-4">
-            <div>
-              <h4 className="font-medium">Platform News</h4>
-              <p className="text-sm text-muted-foreground">Get occasional updates about new features and platform announcements.</p>
-            </div>
-            <Switch />
-          </div>
         </CardContent>
       </Card>
       
@@ -230,7 +187,7 @@ export function SettingsPage() {
         <CardHeader>
           <CardTitle>Appearance</CardTitle>
           <CardDescription>
-            Customize the look and feel of the application.
+            Customize the look and feel of the application for your session.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex items-center justify-between">
