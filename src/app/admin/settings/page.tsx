@@ -30,10 +30,13 @@ export default function AdminSettingsPage() {
   const [logoFile, setLogoFile] = React.useState<File | null>(null);
   const [logoPreview, setLogoPreview] = React.useState<string | null>(null);
   const [isUploading, setIsUploading] = React.useState(false);
+  const [loadingLogo, setLoadingLogo] = React.useState(true);
+
 
   React.useEffect(() => {
     const docRef = doc(db, "config", "branding");
     const unsubscribe = onSnapshot(docRef, (docSnap) => {
+      setLoadingLogo(false);
       if (docSnap.exists()) {
         const url = docSnap.data().logoUrl;
         setLogoPreview(url);
@@ -41,6 +44,7 @@ export default function AdminSettingsPage() {
         setLogoPreview(null);
       }
     }, (error) => {
+      setLoadingLogo(false);
       console.error("Error fetching logo from Firestore:", error);
       toast({
         variant: "destructive",
@@ -83,8 +87,8 @@ export default function AdminSettingsPage() {
       const configRef = doc(db, "config", "branding");
       await setDoc(configRef, { logoUrl: downloadURL }, { merge: true });
 
-      setLogoPreview(downloadURL); // Explicitly set the preview to the new URL
-      setLogoFile(null); // Clear the selected file
+      setLogoPreview(downloadURL); 
+      setLogoFile(null); 
 
       toast({
         title: "Logo Uploaded Successfully",
@@ -125,7 +129,14 @@ export default function AdminSettingsPage() {
             <Input id="logo-upload" type="file" accept="image/png, image/jpeg, image/gif, image/svg+xml" onChange={handleFileChange} disabled={isUploading} />
              <p className="text-xs text-muted-foreground">Upload a PNG, JPG, GIF, or SVG file. Recommended size: 200x50 pixels.</p>
           </div>
-          {logoPreview && (
+          {loadingLogo ? (
+            <div className="mt-4">
+              <Label>Logo Preview</Label>
+              <div className="mt-2 p-4 border rounded-md flex justify-center items-center bg-muted/50 h-24">
+                <Loader2 className="h-6 w-6 animate-spin" />
+              </div>
+            </div>
+          ) : logoPreview && (
             <div className="mt-4">
               <Label>Logo Preview</Label>
               <div className="mt-2 p-4 border rounded-md flex justify-center items-center bg-muted/50 h-24">

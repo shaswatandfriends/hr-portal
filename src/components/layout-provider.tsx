@@ -30,198 +30,96 @@ import { Button } from './ui/button';
 import { AnimatedThemeToggle } from './animated-theme-toggle';
 import * as React from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { auth, db } from '@/lib/firebase';
 import { Logo } from './logo';
+import { doc, onSnapshot } from 'firebase/firestore';
 
-const JobSeekerNav = () => {
+
+const NavContent = ({ logoUrl, isEmployer }: { logoUrl: string | null, isEmployer: boolean }) => {
   const pathname = usePathname();
+
+  const commonHeader = (
+    <SidebarHeader>
+      <Link href={isEmployer ? "/employer/dashboard" : "/dashboard"} className="flex items-center gap-2">
+        <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+          <Logo logoUrl={logoUrl} className="h-6 w-6" />
+        </Button>
+        <h1 className="text-xl font-semibold">{isEmployer ? "Employer" : "DNP HR network"}</h1>
+      </Link>
+    </SidebarHeader>
+  );
+
+  const candidateMenu = (
+    <SidebarContent>
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton asChild isActive={pathname === '/dashboard'} tooltip="Dashboard">
+            <Link href="/dashboard"><Home /><span>Dashboard</span></Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/applications')} tooltip="Jobs">
+            <Link href="/dashboard/applications"><Briefcase /><span>My Applications</span></Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/verification')} tooltip="Verification">
+            <Link href="/dashboard/verification"><BadgeCheck /><span>Verification</span></Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    </SidebarContent>
+  );
+
+  const employerMenu = (
+    <SidebarContent>
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton asChild isActive={pathname === '/employer/dashboard'} tooltip="Dashboard">
+            <Link href="/employer/dashboard"><Home /><span>Dashboard</span></Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton asChild isActive={pathname.startsWith('/employer/candidates')} tooltip="Find Candidates">
+            <Link href="/employer/candidates"><Users /><span>Find Candidates</span></Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton asChild isActive={pathname === '/employer/pricing'} tooltip="Billing">
+            <Link href="/employer/pricing"><CreditCard /><span>Billing</span></Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    </SidebarContent>
+  );
+
+  const commonFooter = (
+    <SidebarFooter>
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton asChild isActive={pathname.startsWith(isEmployer ? '/employer/profile' : '/dashboard/profile')} tooltip="Profile">
+            <Link href={isEmployer ? '/employer/profile' : '/dashboard/profile'}>
+              <User /><span>{isEmployer ? 'Company Profile' : 'Profile'}</span>
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton asChild isActive={pathname.startsWith(isEmployer ? '/employer/settings' : '/dashboard/settings')} tooltip="Settings">
+            <Link href={isEmployer ? '/employer/settings' : '/dashboard/settings'}><Settings /><span>Settings</span></Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    </SidebarFooter>
+  );
+
   return (
     <>
-      <SidebarHeader>
-        <Link href="/" className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-            <Logo className="h-6 w-6" />
-          </Button>
-          <h1 className="text-xl font-semibold">DNP HR network</h1>
-        </Link>
-      </SidebarHeader>
-      <SidebarContent>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              isActive={pathname === '/dashboard'}
-              tooltip="Dashboard"
-            >
-              <Link href="/dashboard">
-                <Home />
-                <span>Dashboard</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              isActive={pathname.startsWith('/dashboard/applications')}
-              tooltip="Jobs"
-            >
-              <Link href="/dashboard/applications">
-                <Briefcase />
-                <span>My Applications</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-           <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              isActive={pathname.startsWith('/dashboard/verification')}
-              tooltip="Verification"
-            >
-              <Link href="/dashboard/verification">
-                <BadgeCheck />
-                <span>Verification</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarContent>
-      <SidebarFooter>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              isActive={pathname.startsWith('/dashboard/profile')}
-              tooltip="Profile"
-            >
-              <Link href="/dashboard/profile">
-                <User />
-                <span>Profile</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              isActive={pathname.startsWith('/dashboard/settings')}
-              tooltip="Settings"
-            >
-              <Link href="/dashboard/settings">
-                <Settings />
-                <span>Settings</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
+      {commonHeader}
+      {isEmployer ? employerMenu : candidateMenu}
+      {commonFooter}
     </>
   );
-}
-
-const EmployerNav = () => {
-  const pathname = usePathname();
-  return (
-    <>
-      <SidebarHeader>
-        <Link href="/employer/dashboard" className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-            <Logo className="h-6 w-6" />
-          </Button>
-          <h1 className="text-xl font-semibold">DNP HR network Employer</h1>
-        </Link>
-      </SidebarHeader>
-      <SidebarContent>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              isActive={pathname === '/employer/dashboard'}
-              tooltip="Dashboard"
-            >
-              <Link href="/employer/dashboard">
-                <Home />
-                <span>Dashboard</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              isActive={pathname.startsWith('/employer/candidates')}
-              tooltip="Find Candidates"
-            >
-              <Link href="/employer/candidates">
-                <Users />
-                <span>Find Candidates</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-           <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              isActive={pathname === '/employer/pricing'}
-              tooltip="Billing"
-            >
-              <Link href="/employer/pricing">
-                <CreditCard />
-                <span>Billing</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarContent>
-       <SidebarFooter>
-        <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname.startsWith('/employer/profile')}
-                tooltip="Profile"
-              >
-                <Link href="/employer/profile">
-                  <User />
-                  <span>Company Profile</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname.startsWith('/employer/settings')}
-                tooltip="Settings"
-              >
-                <Link href="/employer/settings">
-                  <Settings />
-                  <span>Settings</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-      </SidebarFooter>
-    </>
-  );
-}
-
-const PublicNav = () => {
-  return (
-     <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm lg:px-6">
-        <Link href="/" className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-            <Logo className="h-6 w-6" />
-          </Button>
-          <h1 className="text-xl font-semibold">DNP HR network</h1>
-        </Link>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-            <Link href="/employer/login">Employer Login</Link>
-          </Button>
-           <Button asChild className="transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-            <Link href="/login">Candidate Login</Link>
-          </Button>
-          <AnimatedThemeToggle />
-        </div>
-      </header>
-  )
-}
+};
 
 function AuthGuard({ children }: { children: React.ReactNode }) {
     const router = useRouter();
@@ -231,7 +129,6 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     React.useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (user) => {
             if (user) {
-                // Using photoURL as a flag for onboarding completion
                 if (user.photoURL === 'completed') {
                     setAuthStatus('authenticated');
                 } else {
@@ -246,20 +143,18 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
 
     React.useEffect(() => {
         if (authStatus === 'loading') {
-            return; // Don't do anything while loading
+            return;
         }
         
-        const isAuthPage = pathname === '/login' || pathname === '/signup' || pathname === '/employer/login' || pathname === '/employer/signup' || pathname === '/verify-email';
+        const isAuthPage = ['/login', '/signup', '/employer/login', '/employer/signup', '/verify-email'].includes(pathname);
         const isEmployerRoute = pathname.startsWith('/employer');
 
         if (authStatus === 'unauthenticated' && !isAuthPage) {
-            const loginPath = isEmployerRoute ? '/employer/login' : '/login';
-            router.push(loginPath);
+            router.replace(isEmployerRoute ? '/employer/login' : '/login');
         } else if (authStatus === 'onboarding' && pathname !== '/onboarding') {
-            router.push('/onboarding');
-        } else if (authStatus === 'authenticated' && (pathname === '/onboarding' || isAuthPage)) {
-            const dashboardPath = isEmployerRoute ? '/employer/dashboard' : '/dashboard';
-            router.push(dashboardPath);
+            router.replace('/onboarding');
+        } else if (authStatus === 'authenticated' && (isAuthPage || pathname === '/onboarding')) {
+            router.replace(isEmployerRoute ? '/employer/dashboard' : '/dashboard');
         }
     }, [authStatus, pathname, router]);
 
@@ -267,8 +162,6 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
         return <>{children}</>;
     }
 
-    // Show a loader for 'loading', 'unauthenticated', and 'onboarding' states
-    // to prevent content flash and handle redirection time.
     return (
         <div className="flex h-screen w-full items-center justify-center bg-background">
             <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -276,23 +169,25 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     );
 }
 
-
 export function LayoutProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [logoUrl, setLogoUrl] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    const unsub = onSnapshot(doc(db, "config", "branding"), (doc) => {
+      if (doc.exists()) {
+        setLogoUrl(doc.data().logoUrl);
+      }
+    });
+    return () => unsub();
+  }, []);
+
   const isEmployer = pathname.startsWith('/employer');
   const isAdmin = pathname.startsWith('/admin');
 
-  if (['/login', '/employer/login', '/admin/login', '/signup', '/employer/signup', '/verify-email', '/onboarding'].includes(pathname)) {
+  const noLayoutPages = ['/login', '/employer/login', '/admin/login', '/signup', '/employer/signup', '/verify-email', '/onboarding', '/'];
+  if (noLayoutPages.includes(pathname)) {
     return <>{children}</>;
-  }
-
-  if (pathname === '/') {
-    return (
-      <div>
-        <PublicNav />
-        <main>{children}</main>
-      </div>
-    )
   }
 
   if (isAdmin) {
@@ -303,7 +198,7 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
     <AuthGuard>
         <SidebarProvider>
         <Sidebar>
-            {isEmployer ? <EmployerNav /> : <JobSeekerNav />}
+            <NavContent logoUrl={logoUrl} isEmployer={isEmployer} />
         </Sidebar>
         <SidebarInset>
             <header className="flex h-16 items-center justify-between border-b bg-card px-4 lg:px-6">

@@ -4,7 +4,7 @@
 import * as React from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { onAuthStateChanged, User, signOut } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
 import { Loader2, Home, CreditCard, Settings } from "lucide-react";
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarFooter, SidebarTrigger } from "@/components/ui/sidebar";
 import Link from "next/link";
@@ -13,16 +13,17 @@ import { UserNav } from "@/components/user-nav";
 import { AnimatedThemeToggle } from "@/components/animated-theme-toggle";
 import { useToast } from "@/hooks/use-toast";
 import { Logo } from "@/components/logo";
+import { doc, onSnapshot } from "firebase/firestore";
 
 
-const AdminNav = () => {
+const AdminNav = ({ logoUrl }: { logoUrl: string | null }) => {
     const pathname = usePathname();
     return (
       <>
         <SidebarHeader>
           <Link href="/admin/dashboard" className="flex items-center gap-2">
             <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-              <Logo className="h-6 w-6" />
+              <Logo logoUrl={logoUrl} className="h-6 w-6" />
             </Button>
             <h1 className="text-xl font-semibold">Admin Panel</h1>
           </Link>
@@ -84,19 +85,23 @@ export default function AdminLayout({
   const pathname = usePathname();
   const { toast } = useToast();
   const [authStatus, setAuthStatus] = React.useState<'loading' | 'unauthorized' | 'authorized'>('loading');
+  const [logoUrl, setLogoUrl] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
+    const unsubLogo = onSnapshot(doc(db, "config", "branding"), (doc) => {
+      if (doc.exists()) {
+        setLogoUrl(doc.data().logoUrl);
+      }
+    });
+    
+    const unsubAuth = onAuthStateChanged(auth, (user) => {
       if (user) {
-        // User is logged in, check if they are the admin
         if (user.email === 'admin@hrjobs.com') {
           setAuthStatus('authorized');
-          // If they are on the login page, redirect them to the dashboard
           if (pathname === '/admin/login') {
-            router.push('/admin/dashboard');
+            router.replace('/admin/dashboard');
           }
         } else {
-          // User is not an admin, sign them out and deny access
           signOut(auth).then(() => {
             setAuthStatus('unauthorized');
             toast({
@@ -105,29 +110,29 @@ export default function AdminLayout({
               description: "You are not authorized to access the admin panel.",
             });
              if (pathname !== '/admin/login') {
-              router.push('/admin/login?error=unauthorized');
+              router.replace('/admin/login?error=unauthorized');
             }
           });
         }
       } else {
-        // No user is logged in
         setAuthStatus('unauthorized');
         if (pathname !== '/admin/login') {
-          router.push('/admin/login');
+          router.replace('/admin/login');
         }
       }
     });
 
-    return () => unsubscribe();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname]); // Rerun effect if path changes, e.g., to redirect from /login
+    return () => {
+      unsubLogo();
+      unsubAuth();
+    }
+  }, [pathname, router, toast]);
 
-  // If we are on the login page, let it render while auth check happens
   if (pathname === '/admin/login') {
     return <>{children}</>;
   }
   
-  if (authStatus === 'loading') {
+  if (authStatus !== 'authorized') {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -135,21 +140,10 @@ export default function AdminLayout({
     );
   }
 
-  if (authStatus === 'unauthorized') {
-     return (
-        <div className="flex h-screen w-full items-center justify-center bg-background">
-             <div className="text-center">
-                <p className="mb-2">Redirecting to login...</p>
-                <Loader2 className="h-8 w-8 mx-auto animate-spin text-primary" />
-            </div>
-        </div>
-    );
-  }
-
   return (
         <SidebarProvider>
         <Sidebar>
-            <AdminNav />
+            <AdminNav logoUrl={logoUrl} />
         </Sidebar>
         <SidebarInset>
             <header className="flex h-16 items-center justify-between border-b bg-card px-4 lg:px-6">
