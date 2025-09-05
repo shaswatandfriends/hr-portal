@@ -243,44 +243,29 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
 
     const isEmployer = pathname.startsWith('/employer');
 
-    if (authStatus === 'loading') {
-        return (
-            <div className="flex h-screen w-full items-center justify-center bg-background">
-                <Loader2 className="h-12 w-12 animate-spin text-primary" />
-            </div>
-        );
+    React.useEffect(() => {
+        if (authStatus === 'loading') return;
+
+        if (authStatus === 'unauthenticated') {
+            const loginPath = isEmployer ? '/employer/login' : '/login';
+            router.push(loginPath);
+        } else if (authStatus === 'onboarding' && pathname !== '/onboarding') {
+            router.push('/onboarding');
+        } else if (authStatus === 'authenticated' && pathname === '/onboarding') {
+            const dashboardPath = isEmployer ? '/employer/dashboard' : '/dashboard';
+            router.push(dashboardPath);
+        }
+    }, [authStatus, pathname, router, isEmployer]);
+
+    if (authStatus === 'authenticated' && pathname !== '/onboarding') {
+        return <>{children}</>;
     }
-    
-    if (authStatus === 'unauthenticated') {
-        const loginPath = isEmployer ? '/employer/login' : '/login';
-        if (typeof window !== 'undefined') router.push(loginPath);
-        return (
-             <div className="flex h-screen w-full items-center justify-center bg-background">
-                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            </div>
-        );
-    }
-    
-    if (authStatus === 'onboarding' && pathname !== '/onboarding') {
-        if (typeof window !== 'undefined') router.push('/onboarding');
-        return (
-             <div className="flex h-screen w-full items-center justify-center bg-background">
-                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            </div>
-        );
-    }
-    
-    if (authStatus === 'authenticated' && pathname === '/onboarding') {
-        const dashboardPath = isEmployer ? '/employer/dashboard' : '/dashboard';
-        if (typeof window !== 'undefined') router.push(dashboardPath);
-         return (
-             <div className="flex h-screen w-full items-center justify-center bg-background">
-                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            </div>
-        );
-    }
-    
-    return <>{children}</>;
+
+    return (
+        <div className="flex h-screen w-full items-center justify-center bg-background">
+            <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        </div>
+    );
 }
 
 
